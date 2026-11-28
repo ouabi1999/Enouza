@@ -234,7 +234,6 @@ const HeaderDescription = styled.p`
 const FAQSection = styled.section`
   overflow: hidden;
   border: 1px solid var(--faq-line);
-  border-radius: 10px;
   background: #fff;
 
   & + & {

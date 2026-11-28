@@ -421,6 +421,7 @@ if (formData.main_image instanceof File) {
       "return_policy",
       "country_of_origin",
       "global_coupon",
+      "isHero"
     ];
 
     fields.forEach((field) => {

@@ -10,15 +10,24 @@ import styled from "styled-components";
 
 import { useTranslation } from "react-i18next";
 
-
-
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
+const slideVariants = {
+  enter: (direction) => ({ x: direction > 0 ? "100%" : "-100%" }),
+  center: { x: "0%" },
+  exit: (direction) => ({ x: direction > 0 ? "-100%" : "100%" }),
+};
 
+const slideTransition = {
+  type: "spring",
+  stiffness: 280,
+  damping: 32,
+  mass: 0.8,
+};
 
 function MainImages(props) {
 
@@ -38,11 +47,7 @@ function MainImages(props) {
 
   } = props;
 
-
-
   const { t, i18n } = useTranslation();
-
-
 
   /*
 
@@ -52,18 +57,14 @@ function MainImages(props) {
 
   */
 
-
-
   const [isFullscreen, setIsFullscreen] = useState(false);
   const swipeStart = useRef(null);
-
-
+  const [direction, setDirection] = useState(1);
+  const visualDirection = i18n.dir() === "rtl" ? -direction : direction;
 
   const images =
 
     productData?.multimediaInfo?.image_urls || [];
-
-
 
   // Resolve the image from the selected SKU itself.
   // Do not depend on colorKey: any selected SKU attribute may carry the image.
@@ -90,24 +91,17 @@ function MainImages(props) {
       ? picsDetailsIndex
       : 0;
 
-
-
   /* =========================================================
 
      OPEN FULLSCREEN
 
   ========================================================= */
 
-
-
   const openFullscreen = () => {
-
 
     setIsFullscreen(true);
 
   };
-
-
 
   /* =========================================================
 
@@ -115,15 +109,11 @@ function MainImages(props) {
 
   ========================================================= */
 
-
-
   const closeFullscreen = () => {
 
     setIsFullscreen(false);
 
   };
-
-
 
   /* =========================================================
 
@@ -131,13 +121,9 @@ function MainImages(props) {
 
   ========================================================= */
 
-
-
   useEffect(() => {
 
     if (!isFullscreen) return;
-
-
 
     const handleKeyDown = (event) => {
 
@@ -147,15 +133,11 @@ function MainImages(props) {
 
       }
 
-
-
       if (event.key === "ArrowLeft") {
 
         handlePrevious();
 
       }
-
-
 
       if (event.key === "ArrowRight") {
 
@@ -165,29 +147,19 @@ function MainImages(props) {
 
     };
 
-
-
     document.addEventListener("keydown", handleKeyDown);
 
-
-
     document.body.style.overflow = "hidden";
-
-
 
     return () => {
 
       document.removeEventListener("keydown", handleKeyDown);
 
-
-
       document.body.style.overflow = "";
 
     };
 
-  }, [isFullscreen, currentIndex, images.length]);
-
-
+  }, [isFullscreen, currentIndex, images.length, selectPicsDetails]);
 
   /* =========================================================
 
@@ -195,13 +167,9 @@ function MainImages(props) {
 
   ========================================================= */
 
-
-
   const handlePrevious = () => {
 
     if (!images.length) return;
-
-
 
     const previousIndex =
 
@@ -211,13 +179,10 @@ function MainImages(props) {
 
         : currentIndex - 1;
 
-
-
+    setDirection(-1);
     selectPicsDetails(previousIndex);
 
   };
-
-
 
   /* =========================================================
 
@@ -225,13 +190,9 @@ function MainImages(props) {
 
   ========================================================= */
 
-
-
   const handleNext = () => {
 
     if (!images.length) return;
-
-
 
     const nextIndex =
 
@@ -241,10 +202,14 @@ function MainImages(props) {
 
         : currentIndex + 1;
 
-
-
+    setDirection(1);
     selectPicsDetails(nextIndex);
 
+  };
+
+  const handleThumbnailSelect = (index) => {
+    setDirection(index >= currentIndex ? 1 : -1);
+    selectPicsDetails(index);
   };
 
   const handleTouchStart = (event) => {
@@ -278,12 +243,6 @@ function MainImages(props) {
     swipeStart.current = null;
   };
 
-
-
-
-
-
-
   return (
 
     <>
@@ -292,15 +251,11 @@ function MainImages(props) {
 
         <Gallery>
 
-
-
           {/* =====================================================
 
               THUMBNAILS
 
           ===================================================== */}
-
-
 
           <ImageDetailsContainer>
 
@@ -314,8 +269,6 @@ function MainImages(props) {
 
                 isPicsDetailsActive;
 
-
-
               return (
 
                 <Thumbnail
@@ -324,11 +277,9 @@ function MainImages(props) {
 
                   $active={isActive}
 
-
-
                   onClick={() =>
 
-                    selectPicsDetails(index)
+                    handleThumbnailSelect(index)
 
                   }
 
@@ -360,23 +311,13 @@ function MainImages(props) {
 
           </ImageDetailsContainer>
 
-
-
           {/* =====================================================
 
               MAIN IMAGE
 
           ===================================================== */}
 
-
-
           <ProductImg>
-
-
-
-
-
-
 
             {/* =================================================
 
@@ -384,15 +325,11 @@ function MainImages(props) {
 
             ================================================= */}
 
-
-
             <ImageViewport
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
               onTouchCancel={handleTouchCancel}
             >
-
-
 
               <NavigationButton
 
@@ -410,89 +347,31 @@ function MainImages(props) {
 
               </NavigationButton>
 
-
-
-              <AnimatePresence mode="wait">
-
-                <motion.div
-
-                  key={activeImage}
-
-                  initial={{
-
-                    opacity: 0,
-
-                    scale: 0.97,
-
-                  }}
-
-                  animate={{
-
-                    opacity: 1,
-
-                    scale: 1,
-
-                  }}
-
-                  exit={{
-
-                    opacity: 0,
-
-                    scale: 0.97,
-
-                  }}
-
-                  transition={{
-
-                    duration: 0.35,
-
-                    ease: [0.22, 1, 0.36, 1],
-
-                  }}
-
-                  style={{
-
-                    width: "100%",
-
-                    height: "100%",
-
-                    display: "flex",
-
-                    alignItems: "center",
-
-                    justifyContent: "center",
-
-                  }}
-
-                >
-
+              <SlideTrack>
+                <AnimatePresence initial={false} mode="sync" custom={visualDirection}>
                   {activeImage && (
-
-                    <MainImage
-
-                      src={activeImage}
-
-                      alt={productData?.name || "Product"}
-
-                      loading="eager"
-
-                      fetchPriority="high"
-
-                      decoding="async"
-
-                      width="1200"
-
-                      height="1200"
-
-                    />
-
+                    <SlideFrame
+                      key={activeImage}
+                      custom={visualDirection}
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={slideTransition}
+                    >
+                      <MainImage
+                        src={activeImage}
+                        alt={productData?.name || "Product"}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                        width="1200"
+                        height="1200"
+                      />
+                    </SlideFrame>
                   )}
-
-                </motion.div>
-
-              </AnimatePresence>
-
-
+                </AnimatePresence>
+              </SlideTrack>
 
               <NavigationButton
 
@@ -508,14 +387,8 @@ function MainImages(props) {
 
               </NavigationButton>
 
-
-
             </ImageViewport>
 
-
-
-
-           
             <ProgressContainer>
 
               <CurrentNumber>
@@ -529,8 +402,6 @@ function MainImages(props) {
                 )}
 
               </CurrentNumber>
-
-
 
               <ProgressTrack>
 
@@ -554,8 +425,6 @@ function MainImages(props) {
 
               </ProgressTrack>
 
-
-
               <TotalNumber>
 
                 {String(images.length).padStart(
@@ -576,8 +445,6 @@ function MainImages(props) {
 
             ================================================= */}
 
-
-
             <FullscreenButton
 
               type="button"
@@ -590,13 +457,7 @@ function MainImages(props) {
 
               <FullscreenIcon />
 
-
-
-              
-
             </FullscreenButton>
-
-
 
           </ProductImg>
 
@@ -604,15 +465,11 @@ function MainImages(props) {
 
       </Container>
 
-
-
       {/* =======================================================
 
           FULLSCREEN OVERLAY
 
       ======================================================= */}
-
-
 
       {isFullscreen &&
 
@@ -648,15 +505,11 @@ function MainImages(props) {
 
           >
 
-
-
             {/* =================================================
 
                     FULLSCREEN TOP
 
                 ================================================= */}
-
-
 
             <FullscreenTop>
 
@@ -669,8 +522,6 @@ function MainImages(props) {
                 )}
 
               </FullscreenCollection>
-
-
 
               <CloseButton
 
@@ -692,15 +543,11 @@ function MainImages(props) {
 
             </FullscreenTop>
 
-
-
             {/* =================================================
 
                     FULLSCREEN CONTENT
 
                 ================================================= */}
-
-
 
             <FullscreenContent>
 
@@ -710,27 +557,21 @@ function MainImages(props) {
                 onTouchCancel={handleTouchCancel}
               >
 
-                <motion.img
-
-                  key={activeImage}
-
-                  src={activeImage}
-
-                  alt={productData?.name || "Product"}
-
-                  initial={{ opacity: 0, scale: 0.96 }}
-
-                  animate={{ opacity: 1, scale: 1 }}
-
-                  transition={{
-
-                    duration: 0.35,
-
-                    ease: [0.22, 1, 0.36, 1],
-
-                  }}
-
-                />
+                <AnimatePresence initial={false} mode="sync" custom={visualDirection}>
+                  {activeImage && (
+                    <FullscreenSlide
+                      key={activeImage}
+                      custom={visualDirection}
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={slideTransition}
+                    >
+                      <img src={activeImage} alt={productData?.name || "Product"} draggable={false} />
+                    </FullscreenSlide>
+                  )}
+                </AnimatePresence>
 
               </FullscreenImage>
 
@@ -760,8 +601,6 @@ function MainImages(props) {
 
                     </FullscreenNavigation>
 
-
-
                     <FullscreenNavigation
 
                       $position="right"
@@ -782,19 +621,13 @@ function MainImages(props) {
 
                 )}
 
-
-
             </FullscreenContent>
-
-
 
             {/* =================================================
 
                     FULLSCREEN BOTTOM
 
                 ================================================= */}
-
-
 
             <FullscreenBottom>
 
@@ -806,11 +639,7 @@ function MainImages(props) {
 
                 ).padStart(2, "0")}
 
-
-
                 <span>/</span>
-
-
 
                 {String(
 
@@ -826,8 +655,6 @@ function MainImages(props) {
 
               </FullscreenCounter>
 
-
-
               <FullscreenHint>
 
                 USE ← → TO NAVIGATE
@@ -835,8 +662,6 @@ function MainImages(props) {
               </FullscreenHint>
 
             </FullscreenBottom>
-
-
 
           </FullscreenOverlay>,
 
@@ -850,10 +675,7 @@ function MainImages(props) {
 
 }
 
-
-
 export default MainImages;
-
 
 /* =========================================================
    CONTAINER
@@ -862,7 +684,6 @@ export default MainImages;
 const Container = styled.div`
   width: 100%;
 `;
-
 
 /* =========================================================
    GALLERY
@@ -887,7 +708,6 @@ const Gallery = styled.div`
     gap: 10px;
   }
 `;
-
 
 /* =========================================================
    THUMBNAILS
@@ -932,7 +752,6 @@ const ImageDetailsContainer = styled.div`
     padding: 2px 0 5px;
   }
 `;
-
 
 /* =========================================================
    THUMBNAIL
@@ -985,7 +804,6 @@ const Thumbnail = styled.button`
   }
 `;
 
-
 /* =========================================================
    MAIN IMAGE
 ========================================================= */
@@ -994,7 +812,6 @@ const ProductImg = styled.div`
   position: relative;
 
   width: 100%;
-
 
   min-height: 500px;
 
@@ -1007,7 +824,7 @@ const ProductImg = styled.div`
   align-items: center;
 
   justify-content: center;
-  
+
   @media (max-width: 1100px) {
     height: min(620px, 72vw);
 
@@ -1025,11 +842,8 @@ const ProductImg = styled.div`
      width: calc(100% + 40px);
   margin-left: -20px;
 
-
-    
   }
 `;
-
 
 /* =========================================================
    IMAGE VIEWPORT
@@ -1053,10 +867,28 @@ const ImageViewport = styled.div`
   }
 `;
 
-
 /* =========================================================
    MAIN IMAGE
 ========================================================= */
+
+// Keep slides in normal layout flow so desktop min-height still works.
+const SlideTrack = styled.div`
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+`;
+
+const SlideFrame = styled(motion.div)`
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
 
 const MainImage = styled.img`
   display: block;
@@ -1083,8 +915,6 @@ const MainImage = styled.img`
   }
 `;
 
-
-
 /* =========================================================
    TOP LEFT TEXT
    RTL SUPPORT ADDED HERE
@@ -1099,7 +929,6 @@ display:none;
 
   z-index: 1;
 
-
   align-items: center;
 
   gap: 10px;
@@ -1107,24 +936,17 @@ display:none;
   pointer-events: none;
   background: rgba(232, 241, 241, 0.13);
 
-
   padding:4px;
 
    @media (max-width: 500px) {
     display: flex;
   }
 
-  
 `;
-
-
-
 
 /* =========================================================
    PROGRESS
 ========================================================= */
-
-
 
 /* =========================================================
    PROGRESS NUMBERS
@@ -1147,7 +969,6 @@ const TotalNumber = styled.span`
 
   letter-spacing: 0.12em;
 `;
-
 
 /* =========================================================
    PROGRESS TRACK
@@ -1183,8 +1004,6 @@ const ProgressBar = styled.span`
 
        background: rgb(134, 108, 50);
 
-
-
   transition: width 0.35s ease;
 `;
 
@@ -1215,9 +1034,7 @@ const FullscreenButton = styled.button`
 
     background: rgb(255, 255, 255);
 
-
   backdrop-filter: blur(10px);
-
 
   color: #1a1917;
 
@@ -1232,10 +1049,7 @@ const FullscreenButton = styled.button`
     font-size: 17px;
   }
 
-  
-
   @media (max-width: 768px) {
-
 
     height: 20px;
 
@@ -1245,10 +1059,6 @@ const FullscreenButton = styled.button`
 
   }
 `;
-
-
-
-
 
 /* =========================================================
    NAVIGATION
@@ -1330,7 +1140,7 @@ const FullscreenOverlay = styled(motion.div)`
 
   width: 100%;
   height: 100%;
- 
+
   display: flex;
   flex-direction: column;
   align-items:center;
@@ -1341,8 +1151,7 @@ const FullscreenOverlay = styled(motion.div)`
   color: #f4f0e9;
 
   overscroll-behavior: contain;
- 
- 
+
 `;
 
 /* =========================================================
@@ -1448,35 +1257,34 @@ const CloseButton = styled.button`
 
 const FullscreenContent = styled.div`
 
-  
-
-
-
-
-
   @media (max-width: 700px) {
-    
 
   }
 
   @media (max-width: 480px) {
   }
-    
+
 `;
 
 /* =========================================================
    FULLSCREEN IMAGE
 ========================================================= */
 
+const FullscreenSlide = styled(motion.div)`
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+`;
+
 const FullscreenImage = styled.div`
-  
-  display:flex;
+
+  display:grid;
+  overflow: hidden;
+  max-width: 100vw;
   justify-content:center;
   align-items:center;
-    
-
-
- 
 
   user-select: none;
 
@@ -1488,7 +1296,7 @@ const FullscreenImage = styled.div`
    img{
     object-fit: contain;
       height: 100vh;
-    
+
    }
     @media (max-width: 700px) {
       img{
@@ -1496,10 +1304,8 @@ const FullscreenImage = styled.div`
       height: 100%;
 }
   }
- 
+
 `;
-
-
 
 /* =========================================================
    FULLSCREEN NAVIGATION

@@ -66,7 +66,7 @@ let sum_stars = Number(productData?.average_rating).toFixed(1) || 0
       setCurrentPage(1);
       setReviewsVersion((version) => version + 1);
       if (currentPage === 1) {
-        reviewsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        reviewsTopRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
       }
     } catch (error) {
       console.error("Failed to submit product review:", error);
@@ -138,7 +138,7 @@ let sum_stars = Number(productData?.average_rating).toFixed(1) || 0
     if (previousPageRef.current !== currentPage) {
       previousPageRef.current = currentPage;
       reviewsTopRef.current?.scrollIntoView({
-        behavior: "smooth",
+        behavior: "auto",
         block: "start",
       });
     }

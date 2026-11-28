@@ -201,38 +201,22 @@ export default function FilterPageStyled() {
         animate="visible"
       >
         <ControlsInner>
+          
           <SortWrapper>
+            
             <bdi>
             <SortLabel>{t("common.sortBy")}</SortLabel>
               </bdi>
             <SortBarContainer>
                <SortButton
                 type="button"
-                $active={
-                  sort === "price_asc" ||
-                  sort === "price_desc"
-                }
-                onClick={() =>
-                  changeSort(sort === "price_asc" ? "price_desc" : "price_asc")
-                }
-              >
-                {t("common.price")}
-
-                <SortArrow
-                  $direction={
-                    sort === "price_desc" ? "desc" : "asc"
-                  }
-                >
-                  {getPriceArrow()}
-                </SortArrow>
-              </SortButton>
-              <SortButton
-                type="button"
                 $active={sort === "best_match"}
                 onClick={() => changeSort("best_match")}
               >
                 {t("common.bestMatch")}
               </SortButton>
+               
+             
 
              
 
@@ -251,6 +235,26 @@ export default function FilterPageStyled() {
                 onClick={() => changeSort("newest")}
               >
                 {t("common.newestFirst")}
+              </SortButton>
+              <SortButton
+                type="button"
+                $active={
+                  sort === "price_asc" ||
+                  sort === "price_desc"
+                }
+                onClick={() =>
+                  changeSort(sort === "price_asc" ? "price_desc" : "price_asc")
+                }
+              >
+                {t("common.price")}
+
+                <SortArrow
+                  $direction={
+                    sort === "price_desc" ? "desc" : "asc"
+                  }
+                >
+                  {getPriceArrow()}
+                </SortArrow>
               </SortButton>
             </SortBarContainer>
           </SortWrapper>
@@ -376,11 +380,10 @@ const CollectionHeader = styled.header`
   isolation: isolate;
   width: 100vw;
   max-width: 100vw;
-
+  height:100vh;
   /* Extend beyond Page's horizontal padding */
   margin-left: calc(50% - 50vw);
 
-  height: 500px;
   padding: 88px 20px 58px;
 
   display: flex;
@@ -565,11 +568,12 @@ const SortWrapper = styled.div`
   font-family: Arial, sans-serif;
 
   @media (max-width: 480px) {
-    gap: 8px;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 10px;
   }
 `;
-
 const SortLabel = styled.span`
   flex-shrink: 0;
 
@@ -599,9 +603,12 @@ const SortBarContainer = styled.div`
   backdrop-filter: blur(8px);
 
   @media (max-width: 480px) {
-    max-width: calc(100vw - 90px);
+    max-width: 100%;
+    width: fit-content;
+    box-sizing: border-box;
+
     overflow-x: auto;
-    justify-content: flex-start;
+    justify-content: safe center;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
