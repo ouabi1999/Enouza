@@ -13,7 +13,7 @@ const Footer = ({footerRef}) => {
   const isRTL = i18n.dir() === "rtl";
 
   return (
-    <FooterContainer ref = {footerRef}>
+    <FooterContainer>
       {/* =====================================================
           NEWSLETTER
       ===================================================== */}
@@ -165,7 +165,7 @@ const Footer = ({footerRef}) => {
         ===================================================== */}
         
 
-        <BottomBar>
+        <BottomBar ref = {footerRef}>
           <SecureText>
             <GppGoodIcon style={{ fontSize: "1.2rem" }} />
 

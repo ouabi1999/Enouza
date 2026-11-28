@@ -28,7 +28,8 @@ function ProductLayout({
   isPopUpShippingOpen,
 
   shippingMethodIndex,
-  footerRef
+  footerRef,
+  scrollToTopRef 
 }) {
   const productData = useSelector(
     (state) => state.product.productData
@@ -75,7 +76,14 @@ const [isColorActive, setIsColorActive] =
     return null;
   }
 
- 
+ useEffect(() => {
+  if (!window.matchMedia("(max-width: 768px)").matches) return;
+
+  scrollToTopRef.current?.scrollIntoView({
+    behavior: "auto",
+    block: "start",
+  });
+}, [currentSku]);
  
   return (
     <Section >

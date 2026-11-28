@@ -92,6 +92,7 @@ function ProductDetailsPage({footerRef}) {
 
 
   const viewedProductRef = useRef(null);
+  const scrollToTopRef = useRef(null)
 
   useEffect(() => {
     if (!productData?.id) return;
@@ -351,7 +352,7 @@ const onClose = ()=>{
   ========================= */
 
   return (
-    <Page>
+    <Page ref = {scrollToTopRef }>
       {isLoading ? (
         <ProductDetailsSkeleton/>
       ) : (
@@ -389,7 +390,8 @@ const onClose = ()=>{
           shippingMethodIndex={
             shippingMethodIndex
           }
-          footerRef
+          footerRef={footerRef}
+          scrollToTopRef= {scrollToTopRef}
         />
       </ProductSection>
 
