@@ -40,7 +40,7 @@ function ProductInfo({
     ? productData.skuInfo
     : [];
 
-  const skuIndexParam = 1;
+  const skuIndexParam = 0;
   const initialSkuIndex =
     skuIndexParam !== null ? Number(skuIndexParam) : null;
 

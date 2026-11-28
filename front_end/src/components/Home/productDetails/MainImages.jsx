@@ -318,7 +318,11 @@ function MainImages(props) {
           ===================================================== */}
 
           <ProductImg>
-
+                {currentSku?.available_stock <= 0 && (
+    <SoldOutBadge>
+      {t("productInfo.soldOut", "Sold Out")}
+    </SoldOutBadge>
+  )}
             {/* =================================================
 
                 CENTER IMAGE
@@ -803,7 +807,37 @@ const Thumbnail = styled.button`
     opacity: 1;
   }
 `;
+const SoldOutBadge = styled.span`
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 3;
 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 9px 16px;
+
+  background: #1a1917;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+
+  @media (max-width: 768px) {
+    top: 12px;
+    right: 12px;
+    padding: 7px 12px;
+    font-size: 9px;
+  }
+`;
 /* =========================================================
    MAIN IMAGE
 ========================================================= */
