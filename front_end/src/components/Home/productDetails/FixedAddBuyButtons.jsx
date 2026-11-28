@@ -415,7 +415,6 @@ const AddButton = styled.button`
 
   @media (max-width: 600px) {
     min-height: 48px;
-border-bottom-right-radius: 8px;
     padding: 0 16px;
 
     font-size: 13px;
