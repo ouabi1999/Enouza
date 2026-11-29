@@ -109,7 +109,7 @@ function NewArrival({
                     </SkeletonCard>
                   </SwiperSlide>
                 ))
-              : productList.map((item) => {
+              : productList.map((item, skuIndex) => {
                   const mainSku = item.skuInfo?.[0];
                   const image = item.multimediaInfo?.main_image;
                   const imageUrls = item.multimediaInfo?.image_urls || [];
@@ -147,7 +147,7 @@ function NewArrival({
                   return (
                     <SwiperSlide key={item.id}>
                       <ProductCard>
-                        <ProductLink to={`/product/${item.slug}`}>
+                        <ProductLink  to={`/product/${item.slug}?index=${skuIndex}`}>
                           <ImageWrapper>
                             {image && (
                               <ProductImage

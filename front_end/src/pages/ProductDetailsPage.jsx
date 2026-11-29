@@ -92,9 +92,10 @@ function ProductDetailsPage({footerRef}) {
 
 
   const viewedProductRef = useRef(null);
-  const scrollToTopRef = useRef(null)
 
   useEffect(() => {
+
+    
     if (!productData?.id) return;
 
     if (viewedProductRef.current === productData.id) return;
@@ -127,11 +128,11 @@ useEffect(() => {
   useEffect(() => {
     window.scrollTo({
       top: 0,
-      left: 0,
+      block: "start",
       behavior: "auto",
     });
 
-  }, [slug]);
+  }, [slug, currentSku]);
 
 
  const [similarProductsLoading, setSimilarProductsLoading] = useState(false);
@@ -352,7 +353,7 @@ const onClose = ()=>{
   ========================= */
 
   return (
-    <Page ref = {scrollToTopRef }>
+    <Page>
       {isLoading ? (
         <ProductDetailsSkeleton/>
       ) : (
@@ -391,7 +392,6 @@ const onClose = ()=>{
             shippingMethodIndex
           }
           footerRef={footerRef}
-          scrollToTopRef= {scrollToTopRef}
         />
       </ProductSection>
 

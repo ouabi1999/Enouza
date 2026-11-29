@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import SideCart from "./SideCart";
 import CurrencyPrice from "../../../../common/CurrencyPrice";
 import Countdown from "../../../../common/CountDown";
+import { useSearchParams } from "react-router-dom";
 
 function ProductInfo({
   productData,
@@ -39,8 +40,8 @@ function ProductInfo({
   const skuInfo = Array.isArray(productData?.skuInfo)
     ? productData.skuInfo
     : [];
-
-  const skuIndexParam = 0;
+   const [searchParams] = useSearchParams()
+  const skuIndexParam = searchParams.get("index") || 0 ;
   const initialSkuIndex =
     skuIndexParam !== null ? Number(skuIndexParam) : null;
 

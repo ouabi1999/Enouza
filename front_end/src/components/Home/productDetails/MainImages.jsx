@@ -38,7 +38,7 @@ function MainImages(props) {
     productData,
 
     picsDetailsIndex,
-
+    parsedIndex,
     selectPicsDetails,
 
     isPicsDetailsActive,
@@ -86,7 +86,7 @@ function MainImages(props) {
       : images[0];
 
   const currentIndex = showSelectedSkuImage
-    ? 0
+    ? parsedIndex
     : isPicsDetailsActive
       ? picsDetailsIndex
       : 0;
@@ -352,13 +352,12 @@ function MainImages(props) {
               </NavigationButton>
 
               <SlideTrack>
-                <AnimatePresence initial={false} mode="sync" custom={visualDirection}>
+                <AnimatePresence  mode="sync" >
                   {activeImage && (
                     <SlideFrame
                       key={activeImage}
                       custom={visualDirection}
                       variants={slideVariants}
-                      initial="enter"
                       animate="center"
                       exit="exit"
                       transition={slideTransition}
@@ -811,7 +810,7 @@ const SoldOutBadge = styled.span`
   position: absolute;
   top: 15px;
   right: 15px;
-  z-index: 3;
+  z-index: 1;
 
   display: flex;
   align-items: center;

@@ -204,7 +204,7 @@ function CollectionProducts({
                 ============================ */}
 
                 <ProductLink
-                  to={`/product/${item.slug}`}
+                  to={`/product/${item.slug}?index=${skuIndex}`}
                 >
                   <ImageWrapper>
                     {/* PRIMARY IMAGE */}

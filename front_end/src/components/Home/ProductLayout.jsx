@@ -29,7 +29,6 @@ function ProductLayout({
 
   shippingMethodIndex,
   footerRef,
-  scrollToTopRef 
 }) {
   const productData = useSelector(
     (state) => state.product.productData
@@ -38,7 +37,8 @@ function ProductLayout({
    let ratings = productData?.ratings;
    const [searchParams] = useSearchParams();
 
-    const hasSkuIndex = searchParams.get("index") !== null;
+    const hasSkuIndex = searchParams.has("index");
+    const parsedIndex = Number(searchParams.get("index"));
 
 
    let sum_stars = ratings?.length > 0 ? ratings?.reduce((total, value) => {
@@ -54,7 +54,7 @@ function ProductLayout({
   const [picsDetailsIndex, setPicsDetailsIndex] = useState(null);
  
   const [isPicsDetailsActive, setIsPicsDetailsActive] =
-  useState(!hasSkuIndex);
+  useState(false);
 
 const [isColorActive, setIsColorActive] =
   useState(hasSkuIndex || true);
@@ -76,14 +76,7 @@ const [isColorActive, setIsColorActive] =
     return null;
   }
 
- useEffect(() => {
-  if (!window.matchMedia("(max-width: 768px)").matches) return;
 
-  scrollToTopRef.current?.scrollIntoView({
-    behavior: "auto",
-    block: "start",
-  });
-}, [currentSku]);
  
   return (
     <Section >
@@ -97,6 +90,7 @@ const [isColorActive, setIsColorActive] =
             selectPicsDetails={selectPicsDetails}
             isPicsDetailsActive={isPicsDetailsActive}
             isColorActive={isColorActive}
+            parsedIndex = {parsedIndex}
           />
         </ImageSide>
 
