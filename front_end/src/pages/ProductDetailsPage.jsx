@@ -368,8 +368,8 @@ const onClose = ()=>{
         <>
         <SlideOutShoppingCart isOpen={isOpen} onClose={onClose}/>
       <SEO
-        title={productData?.name?.en || "Luxury Lamp"}
-        description={productData?.description?.en}
+        title={ productData?.name?.["en"] || "Luxury Lamp"}
+        description={productData?.description?.["en"]}
         canonical={`/Home/${slug}`}
         image={productData?.multimediaInfo?.main_image}
         productData={productData}
