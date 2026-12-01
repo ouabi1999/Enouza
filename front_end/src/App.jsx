@@ -419,7 +419,11 @@ function App() {
                 <Route
                   path="faq"
                   element={
-                    <FAQ />
+                    <FAQ 
+                      title={"Frequently Asked Questions"}
+                      description="Find answers to common questions about Enouza shipping, returns, refunds, orders, and our luxury lighting products."
+                      canonical="/faq"
+                    />
                   }
                 />
 

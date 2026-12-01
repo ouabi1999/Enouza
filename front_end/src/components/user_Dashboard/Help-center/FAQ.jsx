@@ -3,7 +3,7 @@ import styled from "styled-components";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { useTranslation } from "react-i18next";
 import SEO from "../../SEO/SEO"
-function FAQ() {
+function FAQ({  title="", description ="", canonical=""}) {
   const { t: globalT, i18n } = useTranslation();
 
   const { t: shippingT } = useTranslation();
@@ -45,9 +45,9 @@ function FAQ() {
     <Container dir={isRTL ? "rtl" : "ltr"}>
       
      <SEO
-      title="Frequently Asked Questions"
-      description="Find answers to common questions about Enouza shipping, returns, refunds, orders, and our luxury lighting products."
-      canonical="/faq"
+      title={title}
+      description={description}
+      canonical={canonical}
     />
 
       <Header>
