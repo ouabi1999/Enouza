@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 function ProductLayout({
   quantity,
   shippingInfo,
-
+setIsActive,
   currentSku,
   setCurrentSku,
 
@@ -99,7 +99,7 @@ const [isColorActive, setIsColorActive] =
             productData={productData}
             ratings={ratings}
             sum_stars={sum_stars}
-
+            setIsActive={setIsActive}
             selectedAttributes={
               selectedAttributes
             }

@@ -28,7 +28,7 @@ function ProductDetailsPage({footerRef}) {
   const [currentSku, setCurrentSku] = useState(null);
   const [similarProducts, setSimilarProducts] = useState([])
   const [maxOrderWorning, setMaxOrderWorning] = useState(false);
-
+   const [isActive, setIsActive] = useState(1);
   const [isPopUpShippingOpen, setIsPopUpShippingOpen] =
     useState(false);
 
@@ -378,6 +378,7 @@ const onClose = ()=>{
 
       <ProductSection>
         <ProductLayout
+        setIsActive={setIsActive}
           quantity={quantity}
           shippingInfo={shippingInfo}
           checkboxChange={checkboxChange}
@@ -404,7 +405,7 @@ const onClose = ()=>{
       </ProductSection>
 
       <AboutSection>
-        <AboutProductLayout />
+        <AboutProductLayout isActive={isActive} setIsActive={setIsActive} />
       </AboutSection>
       <div style={{background:"#ffff"}}>
        <FAQ/>

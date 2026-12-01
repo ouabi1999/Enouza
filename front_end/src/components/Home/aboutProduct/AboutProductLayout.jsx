@@ -4,8 +4,8 @@ import Description from "./Description";
 import ReviewsLayout from "./reviews/ReviewsLayout";
 import { useTranslation } from "react-i18next";
 
-function AboutProductLayout() {
-  const [isOpen, setIsOpen] = useState(1);
+function AboutProductLayout({ isActive, setIsActive }) {
+ 
   const { t, i18n } = useTranslation();
 
   return (
@@ -14,15 +14,15 @@ function AboutProductLayout() {
         <Tabs dir = {i18n.dir() === "rtl" ? "rtl" : "ltr"}>
            <Tab
             type="button"
-            $active={isOpen === 1}
-            onClick={() => setIsOpen(1)}
+            $active={isActive === 1}
+            onClick={() => setIsActive(1)}
           >
             {t("productInfo.description")}
           </Tab>
           <Tab
             type="button"
-            $active={isOpen === 3}
-            onClick={() => setIsOpen(3)}
+            $active={isActive === 3}
+            onClick={() => setIsActive(3)}
           >
             {t("productInfo.CostumerReviews")}
           </Tab>
@@ -32,8 +32,8 @@ function AboutProductLayout() {
       </TabsWrapper>
 
       <Content>
-        {isOpen === 3 && <ReviewsLayout />}
-        {isOpen === 1 && <Description />}
+        {isActive === 3 && <ReviewsLayout />}
+        {isActive === 1 && <Description />}
       </Content>
     </Container>
   );

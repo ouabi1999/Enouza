@@ -13,7 +13,8 @@ import { useSearchParams } from "react-router-dom";
 
 function ProductInfo({
   productData,
-  
+  setIsActive,
+
   selectedAttributes,
   setSelectedAttributes,
   setAvailableAttributes,
@@ -310,6 +311,7 @@ function ProductInfo({
   };
 
   const handleReviewsClick = () => {
+    setIsActive(3);
     document.getElementById("reviews")?.scrollIntoView({
       behavior: "smooth",
       block: "start",
