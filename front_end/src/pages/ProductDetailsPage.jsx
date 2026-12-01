@@ -132,9 +132,17 @@ useEffect(() => {
       behavior: "auto",
     });
 
-  }, [slug, currentSku]);
+  }, [slug]);
 
-
+// Scroll to top when changing SKU — mobile only
+useEffect(() => {
+  if (window.matchMedia("(max-width: 768px)").matches) {
+    window.scrollTo({
+      top: 0,
+      behavior: "auto",
+    });
+  }
+}, [currentSku]);
  const [similarProductsLoading, setSimilarProductsLoading] = useState(false);
 
 const get_similar_products = async (category) => {
