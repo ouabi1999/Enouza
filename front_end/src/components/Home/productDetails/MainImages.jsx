@@ -318,11 +318,11 @@ function MainImages(props) {
           ===================================================== */}
 
           <ProductImg>
-                {currentSku?.available_stock <= 0 && (
+                {/*{currentSku?.available_stock <= 0 && (
     <SoldOutBadge>
       {t("productInfo.soldOut", "Sold Out")}
     </SoldOutBadge>
-  )}
+  )}*/}
             {/* =================================================
 
                 CENTER IMAGE
