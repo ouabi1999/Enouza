@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import SEO from "../SEO/SEO";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import { trackPurchase } from "../../utilis/analytics";
 
 const OrderSuccess = () => {
      const cartItems = useSelector(
@@ -16,7 +16,7 @@ const OrderSuccess = () => {
       
   const { t } = useTranslation();
   const orderTotal =
-    props.cartItems?.reduce(
+    cartItems?.reduce(
       (total, item) =>
         total + item.price * item.quantity,
       0

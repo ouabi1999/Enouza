@@ -90,7 +90,7 @@ export default function CheckoutForm() {
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
-          return_url: "https://enouza.com/order-success",
+          return_url: "http://localhost:3000/order-success",
         },
       });
 
