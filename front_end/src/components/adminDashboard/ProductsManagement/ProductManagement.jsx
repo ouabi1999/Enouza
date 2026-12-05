@@ -357,6 +357,7 @@ function ProductManagement({
       "available_shipping",
       formData.available_shipping
     );
+      appendJSON(data, "bundle_offers", formData.bundle_offers);
 
     appendJSON(
       data,

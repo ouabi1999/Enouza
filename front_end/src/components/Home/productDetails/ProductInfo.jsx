@@ -14,7 +14,7 @@ import { useSearchParams } from "react-router-dom";
 function ProductInfo({
   productData,
   setIsActive,
-
+add_bundle_to_cart,
   selectedAttributes,
   setSelectedAttributes,
   setAvailableAttributes,
@@ -329,7 +329,7 @@ function ProductInfo({
         <ProductTitle>{productName}</ProductTitle>
          
 
-        <RatingRow>
+        <RatingRow type="button" onClick={handleReviewsClick}>
           {ratingCount > 0 && averageRating !== null && (
             <>
               <Stars aria-label={`${averageRating} out of 5 stars`}>
@@ -343,7 +343,7 @@ function ProductInfo({
 
               <RatingNumber>{averageRating}</RatingNumber>
               <RatingDivider />
-              <RatingCount type="button" onClick={handleReviewsClick}>
+              <RatingCount>
                 {ratingCount === 1
                   ? t("customer_reviews.customer_review", "Customer Review")
                   : t("customer_reviews.customer_reviews", "Customer Reviews")} ({ratingCount})
@@ -480,6 +480,7 @@ function ProductInfo({
         </PurchaseHeading>
 
         <SideCart
+        add_bundle_to_cart={add_bundle_to_cart}
           shippingInfo={shippingInfo}
           addQuantity={addQuantity}
           maxOrderWorning={maxOrderWorning}
@@ -576,7 +577,7 @@ const ProductTitle = styled.h1`
    RATING
 ========================================================= */
 
-const RatingRow = styled.div`
+const RatingRow = styled.button`
   display: flex;
   align-items: center;
 
@@ -585,6 +586,7 @@ const RatingRow = styled.div`
   gap: 8px;
 
   margin: 13px 0;
+  background: none;
 `;
 
 const Stars = styled.div`

@@ -75,7 +75,8 @@ class Products(models.Model):
     orders = models.ManyToManyField("Orders", related_name="products", blank=True)
     supplierName = models.CharField(max_length=100, blank=True, null=True)
     fulFillmentNetworkName = models.CharField(max_length=100, blank=True, null=True)
-    slug = models.SlugField(max_length=255, unique=True, db_index=True)
+    slug = models.SlugField(max_length=255, unique=True, db_index=True )
+    bundle_offers = models.JSONField( default=dict, blank=True)
     def __str__(self):
         if isinstance(self.name, dict):
             # If name is a dictionary, try to extract a readable field

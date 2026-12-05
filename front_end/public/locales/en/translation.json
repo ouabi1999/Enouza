@@ -15,6 +15,36 @@
     "ariaLabel": "Time remaining for this special offer"
   },
 
+
+  
+
+  "offersSection": {
+    "chooseOffer": "Exclusive Holiday Offer",
+    "bundleOffer": "Holiday Offer",
+    "duoOffer": "Duo Offer",
+    "items_one": "Item",
+    "items_other": "Items",
+    "itemNumber": "Item",
+    "extraDiscount": "Extra",
+    "off": "off",
+    "allItemsDiscount": "off all items",
+    "additionalDiscount": "off additional items",
+    "selectVariant": "Select variant",
+    "extraSavings": "Extra Savings:",
+    "bundleDiscount": "Bundle Discount",
+    "bundleSavings": "Bundle Savings",
+    "bundleTotal": "Bundle Total",
+    "subtotalBeforeDiscount": "Subtotal",
+    "removeOffer": "Remove Offer",
+    "addItemsToCart": "Add to Cart",
+    "unavailable": "Unavailable",
+    "insufficientStock": "Not enough stock for the selected items.",
+    "unableToAdd": "Unable to add the selected items to your cart."
+  },
+
+
+
+
   "checkoutPage": {
     "totalToPay": "Total to pay",
     "includingShipping": "Including shipping",

@@ -12,6 +12,7 @@ function ProductLayout({
 setIsActive,
   currentSku,
   setCurrentSku,
+  add_bundle_to_cart,
 
   setShippingInfo,
 
@@ -96,6 +97,7 @@ const [isColorActive, setIsColorActive] =
 
         <InfoSide>
           <ProductInfo
+          add_bundle_to_cart={add_bundle_to_cart}
             productData={productData}
             ratings={ratings}
             sum_stars={sum_stars}

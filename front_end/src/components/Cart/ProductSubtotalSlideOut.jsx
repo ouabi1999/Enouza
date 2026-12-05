@@ -2,46 +2,122 @@ import React from "react";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
+
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+
 import CurrencyPrice from "../../../common/CurrencyPrice";
+import { getCartTotals } from "../../utilis/cartUtils";
 
 function ProductSubtotalSlideOut(props) {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const savedCountry = window.localStorage.getItem("country")
-  const selectedCurrency = useSelector(
-    (state) => state.currency.selectedCurrency
-  );
 
-  const subtotal =
-    props.cartItems?.reduce(
-      (total, item) =>
-        total + item.price * item.quantity,
-      0
-    ) || 0;
-const navigateToCheckout = () => {
-   
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "begin_checkout", {
-        currency:selectedCurrency,
-        value: subtotal,
-        items: props.cartItems.map((item) => ({
-          item_id:  item?.id,
-          item_name:  item?.name?.[i18n.language] ||
-                item?.name?.en
-                 || "Luxury Lamp",
-          price: Number(item?.price || 0),
-          quantity: Number(item?.quantity || 1),
-        })),
-      });
+  const savedCountry =
+    window.localStorage.getItem("country");
+
+  const cartItems = props.cartItems || [];
+
+  /* ================= CART TOTALS ================= */
+
+  const {
+    subtotal,
+    bundleSavings,
+  } = getCartTotals(cartItems);
+
+  const originalSubtotal =
+    Math.round((subtotal + bundleSavings) * 100) / 100;
+
+  const hasBundleDiscount = bundleSavings > 0;
+
+  /* ================= CHECKOUT ================= */
+
+  const navigateToCheckout = () => {
+    if (!cartItems.length) return;
+
+    try {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "begin_checkout", {
+          currency: "USD",
+
+          value: subtotal,
+
+          items: cartItems.map((item) => ({
+            item_id: String(
+              item?.selectedSku?.sku_attr ||
+              item?.id
+            ),
+
+            item_name:
+              item?.name?.[i18n.language] ||
+              item?.name?.en ||
+              "Product",
+
+            price: Number(item?.price || 0),
+
+            quantity: Number(item?.quantity || 1),
+
+            discount: Math.max(
+              0,
+              Math.round(
+                (
+                  Number(item.originalPrice ?? item.price) -
+                  Number(item.price)
+                ) * 100
+              ) / 100
+            ),
+          })),
+        });
+      }
+    } catch (error) {
+      console.error("Checkout analytics error:", error);
     }
-     navigate("/checkout");
+
+    navigate("/checkout");
   };
 
+  /* ================= RENDER ================= */
 
   return (
-    <Container dir={i18n.dir() === "rtl" ? "rtl" : "ltr"}>
+    <Container dir={i18n.dir()}>
+
+      {/* BUNDLE DISCOUNT SUMMARY */}
+
+      {hasBundleDiscount && (
+        <BundleSummary>
+
+          <SummaryRow>
+            <SummaryLabel>
+              {props.t("bundle.subtotalBeforeDiscount", {
+                defaultValue: "Subtotal",
+              })}
+            </SummaryLabel>
+
+            <SummaryPrice>
+              <CurrencyPrice
+                price={originalSubtotal}
+              />
+            </SummaryPrice>
+          </SummaryRow>
+
+          <SavingsRow>
+            <SummaryLabel>
+              {props.t("bundle.bundleDiscount", {
+                defaultValue: "Bundle discount",
+              })}
+            </SummaryLabel>
+
+            <SummaryPrice>
+              <bdi>
+                −<CurrencyPrice price={bundleSavings} />
+              </bdi>
+            </SummaryPrice>
+          </SavingsRow>
+
+        </BundleSummary>
+      )}
+
+      {/* FINAL TOTAL */}
+
       <TotalRow>
         <TotalLabel>
           {props.t("common.total")}
@@ -52,15 +128,21 @@ const navigateToCheckout = () => {
         </TotalPrice>
       </TotalRow>
 
+      {/* SHIPPING */}
+
       <Shipping>
         <bdi>
-        <ShippingIcon>📦</ShippingIcon>
+          <ShippingIcon>📦</ShippingIcon>
 
-        <ShippingText>
-          {props.t("shoppingCart.freeExpressTo")} {props.t(`countries.${savedCountry}`)}
-        </ShippingText>
+          <ShippingText>
+            {props.t("shoppingCart.freeExpressTo")}{" "}
+            {savedCountry &&
+              props.t(`countries.${savedCountry}`)}
+          </ShippingText>
         </bdi>
       </Shipping>
+
+      {/* CONTINUE SHOPPING */}
 
       <ContinueButton
         type="button"
@@ -69,9 +151,12 @@ const navigateToCheckout = () => {
         {props.t("common.continueShopping")}
       </ContinueButton>
 
+      {/* CHECKOUT */}
+
       <CheckoutButton
         type="button"
         onClick={navigateToCheckout}
+        disabled={!cartItems.length}
       >
         <LockOutlinedIcon />
 
@@ -79,6 +164,7 @@ const navigateToCheckout = () => {
           {props.t("common.checkout")}
         </span>
       </CheckoutButton>
+
     </Container>
   );
 }
@@ -98,6 +184,82 @@ const Container = styled.div`
   background: #f7f7f4;
 
   box-sizing: border-box;
+`;
+
+
+/* ============================================================
+   BUNDLE SUMMARY
+============================================================ */
+
+const BundleSummary = styled.div`
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+
+  border-bottom: 1px solid #e1ddd6;
+
+  box-sizing: border-box;
+`;
+
+
+/* ============================================================
+   SUMMARY ROW
+============================================================ */
+
+const SummaryRow = styled.div`
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  color: #777;
+`;
+
+
+/* ============================================================
+   SUMMARY LABEL
+============================================================ */
+
+const SummaryLabel = styled.span`
+  flex: 1;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+`;
+
+
+/* ============================================================
+   SUMMARY PRICE
+============================================================ */
+
+const SummaryPrice = styled.span`
+  flex: 0 0 auto;
+
+  white-space: nowrap;
+`;
+
+
+/* ============================================================
+   SAVINGS ROW
+============================================================ */
+
+const SavingsRow = styled(SummaryRow)`
+  color: #52734d;
+
+  font-weight: 500;
 `;
 
 
@@ -182,6 +344,8 @@ const ShippingIcon = styled.span`
   font-size: 16px;
 
   line-height: 1;
+
+  margin-inline-end: 6px;
 `;
 
 
@@ -267,12 +431,17 @@ const CheckoutButton = styled.button`
     font-size: 21px;
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #fff;
     color: #111;
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 `;

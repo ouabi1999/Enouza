@@ -1,136 +1,604 @@
+
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
-
 import { useTranslation } from "react-i18next";
+
 import CurrencyPrice from "../../../../common/CurrencyPrice";
+
+import {
+  getSkuImage,
+  getSkuLabel,
+} from "../../../utilis/bundleUtils";
+
+import {
+  roundPrice,
+} from "../../../utilis/cartUtils";
 
 export default function FixedAddBuyButtons({
   available,
   currentSku,
   productData,
   shippingInfo,
+  quantity = 1,
+  hasBundleOffers = false,
+  bundleSelection = null,
+  onAddToCart,
   add_item_to_cart,
   purchaseRef,
   bottomRef,
 }) {
   const { t, i18n } = useTranslation();
+
   const [showFixed, setShowFixed] = useState(false);
 
-  /* ---------- Availability ---------- */
+  /* =====================================================
+     PURCHASE MODE
+  ===================================================== */
+
+  const isBundleSelected =
+    hasBundleOffers &&
+    bundleSelection?.offerId != null &&
+    bundleSelection.offerId !== "single" &&
+    Number(bundleSelection.quantity) > 1;
+
+  const isSelectionReady =
+    !hasBundleOffers ||
+    Boolean(bundleSelection);
+
+  /* =====================================================
+     SELECTED QUANTITY
+  ===================================================== */
+
+  const normalQuantity = Math.max(
+    1,
+    Number(quantity) || 1
+  );
+
+  const selectedQuantity =
+    hasBundleOffers
+      ? Number(bundleSelection?.quantity ?? 1)
+      : normalQuantity;
+
+  /* =====================================================
+     SELECTED VARIANTS
+  ===================================================== */
+
+  const selectedSkus =
+    hasBundleOffers
+      ? Array.isArray(bundleSelection?.selectedSkus)
+        ? bundleSelection.selectedSkus.filter(Boolean)
+        : []
+      : currentSku
+        ? [currentSku]
+        : [];
+
+  const displaySku =
+    selectedSkus[0] || currentSku;
+
+  /* =====================================================
+     AVAILABILITY
+  ===================================================== */
+
   const resolvedAvailable =
-    typeof available === "number"
-      ? available
-      : currentSku?.available_stock || 0;
+    available != null
+      ? Number(available)
+      : Number(currentSku?.available_stock ?? 0);
 
-  /* ---------- Product display data (real skuInfo shape) ---------- */
-  const attrs = currentSku?.attributes || {};
+  const isOutOfStock =
+    !hasBundleOffers &&
+    Number(currentSku?.available_stock ?? 0) < 1;
 
-  // Color attribute (image source + variant label)
-  const colorAttr = Object.entries(attrs).find(([key]) =>
-    key.toLowerCase().includes("color")
-  )?.[1];
+  const canPurchase =
+    Boolean(productData?.id) &&
+    isSelectionReady &&
+    !isOutOfStock &&
+    (
+      hasBundleOffers
+        ? bundleSelection?.available === true &&
+          selectedSkus.length === selectedQuantity
+        : Boolean(currentSku) &&
+          Number.isFinite(resolvedAvailable) &&
+          resolvedAvailable > 0
+    );
 
-  const productImage =
-    colorAttr?.image ||
-    colorAttr?.sku_image ||
-    currentSku?.image ||
-    currentSku?.images?.[0] ||
+  /* =====================================================
+     PRODUCT NAME
+  ===================================================== */
+
+  const productName =
+    (
+      typeof productData?.name === "object"
+        ? productData?.name?.[i18n.language] ||
+          productData?.name?.[
+            i18n.language?.split("-")[0]
+          ] ||
+          productData?.name?.en
+        : productData?.name
+    ) || "";
+
+  /* =====================================================
+     PRODUCT IMAGE FALLBACK
+  ===================================================== */
+
+  const fallbackImage =
+    productData?.multimediaInfo?.main_image ||
     productData?.image ||
     productData?.images?.[0] ||
     "";
 
-  // productData.name is localized: { en, ar, ... }
-  const productName =
-    (typeof productData?.name === "object"
-      ? productData?.name?.[i18n.language] ||
-        productData?.name?.en
-      : productData?.name) || "";
+  /* =====================================================
+     PRODUCT IMAGES
+  ===================================================== */
 
-  // Variant label: join attribute display names (e.g. "Beige · One Size")
-  const variantLabel = Object.values(attrs)
-    .map((a) => a?.definitionName || a?.value || "")
-    .filter(Boolean)
-    .join(" · ");
+  const imageSkus = isBundleSelected
+    ? selectedSkus.slice(0, 2)
+    : displaySku
+      ? [displaySku]
+      : [];
 
-  // Price: SKU sellingPrice wins, else productData.price
+  const productImages = imageSkus.map((sku) => ({
+    image:
+      getSkuImage(sku) ||
+      fallbackImage,
+
+    label:
+      getSkuLabel(sku) ||
+      productName,
+  }));
+
+  /* =====================================================
+     VARIANT LABEL
+  ===================================================== */
+
+  const variantLabel = displaySku
+    ? getSkuLabel(displaySku)
+    : "";
+
+  const bundleVariantLabel =
+    selectedSkus
+      .map((sku) => getSkuLabel(sku))
+      .filter(Boolean)
+      .join(" / ");
+
+  /* =====================================================
+     PURCHASE LABEL
+  ===================================================== */
+
+  const purchaseLabel =
+    isBundleSelected
+      ? selectedQuantity === 2
+        ? t("offersSection.duoOffer", {
+            defaultValue: "Duo Offer",
+          })
+        : t("offersSection.bundleOffer", {
+            defaultValue: "Holiday Offer",
+          })
+      : variantLabel || productName;
+
+  /* =====================================================
+     QUANTITY TRANSLATION
+
+     Numbers are rendered separately from translations.
+  ===================================================== */
+
+  const itemsLabel =
+    selectedQuantity === 1
+      ? t("offersSection.items_one", {
+          defaultValue: "Item",
+        })
+      : t("offersSection.items_other", {
+          defaultValue: "Items",
+        });
+
+  /* =====================================================
+     NORMAL PRODUCT PRICING
+  ===================================================== */
+
+  const skuPrice = Number(
+    displaySku?.sellingPrice ?? 0
+  );
+
+  const normalUnitPrice =
+    Number.isFinite(skuPrice) &&
+    skuPrice > 0
+      ? skuPrice
+      : Number(productData?.price) || 0;
+
+  const normalComparePrice = Math.max(
+    normalUnitPrice,
+
+    Number(
+      displaySku?.comparePrice ||
+      productData?.discount ||
+      0
+    ) || 0
+  );
+
+  /* =====================================================
+     FINAL DISPLAY PRICE
+
+     The displayed price always represents
+     the complete purchase selection.
+  ===================================================== */
+
   const rawPrice =
-    Number(currentSku?.sellingPrice) > 0
-      ? Number(currentSku.sellingPrice)
-      : Number(productData?.price) || null;
-
- 
+    hasBundleOffers
+      ? Number(
+          bundleSelection?.totalPrice ?? 0
+        )
+      : roundPrice(
+          normalUnitPrice * normalQuantity
+        );
 
   const comparePrice =
-    Number(currentSku?.comparePrice) > 0
-      ? Number(currentSku.comparePrice)
-      : Number(productData?.discount) || 0;
+    hasBundleOffers
+      ? Number(
+          bundleSelection?.comparePrice ?? 0
+        )
+      : roundPrice(
+          normalComparePrice * normalQuantity
+        );
+
+  const hasValidPrice =
+    Number.isFinite(rawPrice) &&
+    rawPrice >= 0 &&
+    isSelectionReady &&
+    selectedSkus.length > 0;
+
+  /* =====================================================
+     DISCOUNT PERCENTAGE
+  ===================================================== */
+
   const discountPercent =
-    rawPrice > 0 && Number.isFinite(comparePrice) && comparePrice > rawPrice
-      ? Math.round(((comparePrice - rawPrice) / comparePrice) * 100)
+    hasValidPrice &&
+    Number.isFinite(comparePrice) &&
+    comparePrice > 0 &&
+    comparePrice > rawPrice
+      ? Math.round(
+          (
+            (comparePrice - rawPrice) /
+            comparePrice
+          ) * 100
+        )
       : 0;
 
-  /* ---------- Scroll visibility ---------- */
-  useEffect(() => {
-    const purchaseElement = purchaseRef?.current;
-    const bottomElement = bottomRef?.current;
+  /* =====================================================
+     BUTTON LABEL
 
-    if (!purchaseElement) return;
+     No number interpolation.
+  ===================================================== */
+
+  const buttonLabel = isOutOfStock
+    ? t("productPage.soldOut")
+    : !canPurchase
+      ? t("offersSection.unavailable", {
+          defaultValue: "Unavailable",
+        })
+      : selectedQuantity > 1
+        ? t("offersSection.addItemsToCart", {
+            defaultValue: "Add to Cart",
+          })
+        : t("common.addToCart");
+
+  /* =====================================================
+     ADD TO CART
+
+     SideCart controls the purchase action.
+
+     This prevents the sticky button from adding
+     a normal product when a bundle is selected.
+  ===================================================== */
+
+  const handleAddToCart = () => {
+    if (
+      !canPurchase ||
+      !hasValidPrice
+    ) {
+      return false;
+    }
+
+    /* Preferred purchase handler */
+
+    if (
+      typeof onAddToCart === "function"
+    ) {
+      return onAddToCart();
+    }
+
+    /*
+      Backward compatibility for normal products.
+
+      Never fall back to a normal product handler
+      when a bundle is selected.
+    */
+
+    if (
+      isBundleSelected ||
+      typeof add_item_to_cart !== "function"
+    ) {
+      return false;
+    }
+
+    return add_item_to_cart(
+      displaySku,
+      productData?.id,
+      shippingInfo,
+      productData?.name,
+      selectedQuantity
+    );
+  };
+
+  /* =====================================================
+     SCROLL VISIBILITY
+
+     Show only after the original purchase area
+     has passed above the viewport.
+
+     Hide when reaching the footer.
+  ===================================================== */
+
+  useEffect(() => {
+    let animationFrame = null;
 
     const updateVisibility = () => {
-      const purchaseRect = purchaseElement.getBoundingClientRect();
+      const purchaseElement =
+        purchaseRef?.current;
 
-      const originalButtonsPassed = purchaseRect.bottom <= 0;
+      const bottomElement =
+        bottomRef?.current;
 
-      const reachedBottom = bottomElement
-        ? bottomElement.getBoundingClientRect().top < window.innerHeight
-        : false;
+      if (!purchaseElement) {
+        setShowFixed(false);
+        return;
+      }
 
-      setShowFixed(originalButtonsPassed && !reachedBottom);
+      const purchaseRect =
+        purchaseElement.getBoundingClientRect();
+
+      const originalButtonsPassed =
+        purchaseRect.bottom <= 0;
+
+      const reachedBottom =
+        bottomElement
+          ? bottomElement
+              .getBoundingClientRect()
+              .top < window.innerHeight
+          : false;
+
+      const shouldShow =
+        originalButtonsPassed &&
+        !reachedBottom;
+
+      setShowFixed((previous) =>
+        previous === shouldShow
+          ? previous
+          : shouldShow
+      );
     };
 
-    window.addEventListener("scroll", updateVisibility, { passive: true });
-    window.addEventListener("resize", updateVisibility);
+    const scheduleVisibilityUpdate = () => {
+      if (animationFrame !== null) {
+        return;
+      }
+
+      animationFrame =
+        window.requestAnimationFrame(() => {
+          animationFrame = null;
+
+          updateVisibility();
+        });
+    };
+
+    /* Listen for scroll and viewport changes */
+
+    window.addEventListener(
+      "scroll",
+      scheduleVisibilityUpdate,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "resize",
+      scheduleVisibilityUpdate
+    );
+
+    /*
+      Observe changes in purchase area height.
+
+      Important when switching from a single
+      product to an expanded bundle offer.
+    */
+
+    let resizeObserver = null;
+
+    if (
+      typeof ResizeObserver !== "undefined"
+    ) {
+      resizeObserver = new ResizeObserver(
+        scheduleVisibilityUpdate
+      );
+
+      if (purchaseRef?.current) {
+        resizeObserver.observe(
+          purchaseRef.current
+        );
+      }
+
+      if (bottomRef?.current) {
+        resizeObserver.observe(
+          bottomRef.current
+        );
+      }
+    }
 
     updateVisibility();
 
     return () => {
-      window.removeEventListener("scroll", updateVisibility);
-      window.removeEventListener("resize", updateVisibility);
+      window.removeEventListener(
+        "scroll",
+        scheduleVisibilityUpdate
+      );
+
+      window.removeEventListener(
+        "resize",
+        scheduleVisibilityUpdate
+      );
+
+      resizeObserver?.disconnect();
+
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(
+          animationFrame
+        );
+      }
     };
-  }, [purchaseRef, bottomRef]);
+  }, [
+    purchaseRef,
+    bottomRef,
+    productData?.id,
+    hasBundleOffers,
+    selectedQuantity,
+  ]);
 
-  if (!showFixed) return null;
+  /* =====================================================
+     HIDE WHEN NOT REQUIRED
+  ===================================================== */
 
-  const isOutOfStock = resolvedAvailable < 1;
+  if (
+    !showFixed ||
+    !productData ||
+    !isSelectionReady
+  ) {
+    return null;
+  }
+
+  /* =====================================================
+     RENDER
+  ===================================================== */
 
   return (
     <FixedPurchaseBar>
       <BarInner dir={i18n.dir()}>
-        {/* ---------- PRODUCT INFO ---------- */}
+
+        {/* ================= PRODUCT INFORMATION ================= */}
+
         <ProductInfo>
-          {productImage ? (
-            <ProductImage
-              src={productImage}
-              alt={productName}
-              loading="lazy"
-            />
-          ) : (
-            <ImagePlaceholder />
-          )}
 
-          <ProductMeta>
-           
+          {/* PRODUCT IMAGES */}
 
-            {variantLabel && (
-              <VariantLabel>{variantLabel}</VariantLabel>
+          <ImageGroup
+            $isBundle={isBundleSelected}
+          >
+            {productImages.length > 0 ? (
+              productImages.map((item, index) =>
+                item.image ? (
+                  <ProductImage
+                    key={index}
+                    src={item.image}
+                    alt={item.label}
+                    loading="lazy"
+                    $isBundle={isBundleSelected}
+                  />
+                ) : (
+                  <ImagePlaceholder
+                    key={index}
+                    $isBundle={isBundleSelected}
+                  />
+                )
+              )
+            ) : (
+              <ImagePlaceholder />
             )}
 
-            {rawPrice && (
+            {/* Additional bundle products */}
+
+            {isBundleSelected &&
+              selectedQuantity > 2 && (
+                <MoreImages>
+                  +{selectedQuantity - 2}
+                </MoreImages>
+              )}
+          </ImageGroup>
+
+          {/* ================= PRODUCT META ================= */}
+
+          <ProductMeta>
+
+            {/* Product or offer label */}
+
+            {purchaseLabel && (
+              <VariantLabel
+                title={
+                  isBundleSelected
+                    ? bundleVariantLabel
+                    : variantLabel
+                }
+              >
+                {purchaseLabel}
+
+                {selectedQuantity > 1 && (
+                  <QuantityLabel>
+                    {" · "}
+
+                    <bdi>
+                      {selectedQuantity}
+                    </bdi>
+
+                    {" "}
+
+                    {itemsLabel}
+                  </QuantityLabel>
+                )}
+              </VariantLabel>
+            )}
+
+            {/* Selected bundle variants */}
+
+            {isBundleSelected &&
+              bundleVariantLabel && (
+                <BundleVariantLabel
+                  title={bundleVariantLabel}
+                >
+                  {bundleVariantLabel}
+                </BundleVariantLabel>
+              )}
+
+            {/* ================= PRICE ================= */}
+
+            {hasValidPrice && (
               <PriceLine>
-                <ProductPrice> <CurrencyPrice price={rawPrice} /></ProductPrice>
+                <ProductPrice>
+                  <CurrencyPrice
+                    price={rawPrice}
+                  />
+                </ProductPrice>
+
+                {/* Original bundle price */}
+
+                {isBundleSelected &&
+                  comparePrice > rawPrice && (
+                    <ComparePrice>
+                      <CurrencyPrice
+                        price={comparePrice}
+                      />
+                    </ComparePrice>
+                  )}
+
+                {/* Discount percentage */}
+
                 {discountPercent > 0 && (
-                  <DiscountBadge dir={i18n.dir()}>
-                    {t("productInfo.save")} <bdi>{discountPercent}%</bdi>
+                  <DiscountBadge
+                    dir={i18n.dir()}
+                  >
+                    {t("productInfo.save", {
+                      defaultValue: "Save",
+                    })}
+
+                    {" "}
+
+                    <bdi>
+                      {discountPercent}%
+                    </bdi>
                   </DiscountBadge>
                 )}
               </PriceLine>
@@ -138,28 +606,26 @@ export default function FixedAddBuyButtons({
           </ProductMeta>
         </ProductInfo>
 
-        {/* ---------- ADD TO CART ---------- */}
+        {/* ================= ADD TO CART BUTTON ================= */}
+
         <AddButton
           type="button"
           dir={i18n.dir()}
-          className={isOutOfStock ? "out-of-stock" : ""}
-          disabled={isOutOfStock}
-          onClick={() =>
-            add_item_to_cart(
-              currentSku,
-              productData?.id,
-              shippingInfo,
-              productData?.name
-            )
+          className={
+            isOutOfStock
+              ? "out-of-stock"
+              : ""
           }
+          disabled={
+            !canPurchase ||
+            !hasValidPrice
+          }
+          onClick={handleAddToCart}
+          aria-label={buttonLabel}
         >
           <span>
-            {isOutOfStock
-              ? t("productPage.soldOut")
-              : t("common.addToCart")}
+            {buttonLabel}
           </span>
-
-         
         </AddButton>
       </BarInner>
     </FixedPurchaseBar>
@@ -186,7 +652,8 @@ const FixedPurchaseBar = styled.div`
 
   border-top: 1px solid #e8e4df;
 
-  box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 -5px 20px
+    rgba(0, 0, 0, 0.06);
 
   backdrop-filter: blur(10px);
 
@@ -194,6 +661,15 @@ const FixedPurchaseBar = styled.div`
 
   @media (max-width: 1120px) {
     width: 100%;
+  }
+
+  @media (max-width: 480px) {
+    padding: 10px 12px;
+
+    padding-bottom: max(
+      10px,
+      env(safe-area-inset-bottom)
+    );
   }
 `;
 
@@ -221,6 +697,10 @@ const BarInner = styled.div`
   @media (max-width: 480px) {
     gap: 10px;
   }
+
+  @media (max-width: 360px) {
+    gap: 8px;
+  }
 `;
 
 /* ============================================================
@@ -237,12 +717,45 @@ const ProductInfo = styled.div`
   min-width: 0;
 
   flex: 1 1 auto;
+
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
 `;
 
-const ProductImage = styled.img`
+/* ============================================================
+   PRODUCT IMAGE GROUP
+============================================================ */
+
+const ImageGroup = styled.div`
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
   flex-shrink: 0;
 
-  width: 48px;
+  gap: ${({ $isBundle }) =>
+    $isBundle ? "3px" : "0"};
+
+  @media (max-width: 380px) {
+    gap: 2px;
+  }
+`;
+
+/* ============================================================
+   PRODUCT IMAGE
+============================================================ */
+
+const ProductImage = styled.img`
+  display: block;
+
+  flex-shrink: 0;
+
+  width: ${({ $isBundle }) =>
+    $isBundle ? "34px" : "48px"};
+
   height: 48px;
 
   object-fit: cover;
@@ -253,16 +766,33 @@ const ProductImage = styled.img`
 
   background: #faf8f5;
 
+  box-sizing: border-box;
+
   @media (max-width: 480px) {
-    width: 42px;
+    width: ${({ $isBundle }) =>
+      $isBundle ? "29px" : "42px"};
+
     height: 42px;
   }
+
+  @media (max-width: 380px) {
+    width: ${({ $isBundle }) =>
+      $isBundle ? "25px" : "38px"};
+
+    height: 38px;
+  }
 `;
+
+/* ============================================================
+   IMAGE PLACEHOLDER
+============================================================ */
 
 const ImagePlaceholder = styled.div`
   flex-shrink: 0;
 
-  width: 48px;
+  width: ${({ $isBundle }) =>
+    $isBundle ? "34px" : "48px"};
+
   height: 48px;
 
   border: 1px solid #e8e4df;
@@ -271,28 +801,88 @@ const ImagePlaceholder = styled.div`
 
   background: #faf8f5;
 
+  box-sizing: border-box;
+
   @media (max-width: 480px) {
-    width: 42px;
+    width: ${({ $isBundle }) =>
+      $isBundle ? "29px" : "42px"};
+
     height: 42px;
   }
+
+  @media (max-width: 380px) {
+    width: ${({ $isBundle }) =>
+      $isBundle ? "25px" : "38px"};
+
+    height: 38px;
+  }
 `;
+
+/* ============================================================
+   ADDITIONAL IMAGE COUNT
+============================================================ */
+
+const MoreImages = styled.span`
+  position: absolute;
+
+  inset-inline-end: -4px;
+
+  bottom: -4px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 18px;
+
+  height: 18px;
+
+  padding: 0 3px;
+
+  background: #333;
+
+  color: #fff;
+
+  border: 1px solid #fff;
+
+  border-radius: 3px;
+
+  font-size: 9px;
+
+  font-weight: 500;
+
+  box-sizing: border-box;
+`;
+
+/* ============================================================
+   PRODUCT META
+============================================================ */
 
 const ProductMeta = styled.div`
   display: flex;
 
   flex-direction: column;
 
-  gap: 2px;
+  gap: 3px;
 
   min-width: 0;
+
+  flex: 1;
 `;
 
-
+/* ============================================================
+   VARIANT / OFFER LABEL
+============================================================ */
 
 const VariantLabel = styled.span`
+  display: block;
+
   overflow: hidden;
 
   white-space: nowrap;
+
   text-overflow: ellipsis;
 
   max-width: 260px;
@@ -303,26 +893,57 @@ const VariantLabel = styled.span`
 
   letter-spacing: 0.02em;
 
+  line-height: 1.4;
+
   @media (max-width: 480px) {
     max-width: 160px;
   }
 `;
 
-const PriceLine = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px 6px;
+const QuantityLabel = styled.span`
+  font-size: inherit;
+
+  color: #81786c;
+
+  white-space: nowrap;
 `;
 
-const DiscountBadge = styled.span`
-  padding: 2px 5px;
-  background: #f4e9dc;
-  color: #664627;
-  font-size: 0.68rem;
-  font-weight: 600;
+const BundleVariantLabel = styled.span`
+  display: block;
+
+  min-width: 0;
+
+  overflow: hidden;
+
   white-space: nowrap;
-  text-transform:uppercase;
+
+  text-overflow: ellipsis;
+
+  font-size: 0.62rem;
+
+  color: #96918a;
+
+  line-height: 1.4;
+
+  @media (max-width: 380px) {
+    font-size: 0.58rem;
+  }
+`;
+
+/* ============================================================
+   PRICE LINE
+============================================================ */
+
+const PriceLine = styled.div`
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 3px 6px;
+
+  min-width: 0;
 `;
 
 const ProductPrice = styled.span`
@@ -332,8 +953,42 @@ const ProductPrice = styled.span`
 
   color: #cc3000;
 
+  white-space: nowrap;
+
   @media (max-width: 480px) {
     font-size: 0.78rem;
+  }
+`;
+
+const ComparePrice = styled.span`
+  font-size: 0.65rem;
+
+  color: #96918a;
+
+  text-decoration: line-through;
+
+  white-space: nowrap;
+`;
+
+const DiscountBadge = styled.span`
+  padding: 2px 5px;
+
+  background: #f4e9dc;
+
+  color: #664627;
+
+  font-size: 0.68rem;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  text-transform: uppercase;
+
+  @media (max-width: 480px) {
+    font-size: 0.6rem;
+
+    padding: 2px 4px;
   }
 `;
 
@@ -342,7 +997,7 @@ const ProductPrice = styled.span`
 ============================================================ */
 
 const AddButton = styled.button`
-  flex-shrink: 0;
+  flex: 0 0 auto;
 
   display: flex;
 
@@ -354,13 +1009,17 @@ const AddButton = styled.button`
 
   min-height: 50px;
 
-  padding: 0 26px;
+  max-width: 52%;
+
+  padding: 8px 26px;
 
   border: 1px solid #111;
 
   background: #111;
 
   color: #fff;
+
+  font-family: inherit;
 
   font-size: 14px;
 
@@ -370,12 +1029,26 @@ const AddButton = styled.button`
 
   text-transform: uppercase;
 
+  text-align: center;
+
+  line-height: 1.4;
+
   cursor: pointer;
+
+  box-sizing: border-box;
 
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
     opacity 0.2s ease;
+
+  -webkit-tap-highlight-color: transparent;
+
+  span {
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+  }
 
   svg {
     font-size: 13px;
@@ -415,22 +1088,25 @@ const AddButton = styled.button`
 
   @media (max-width: 600px) {
     min-height: 48px;
-    padding: 0 16px;
+
+    padding: 8px 16px;
 
     font-size: 13px;
   }
 
   @media (max-width: 380px) {
-    padding: 0 12px;
+    padding: 8px 10px;
 
-    font-size: 12px;
+    font-size: 11px;
 
     svg {
       display: none;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (
+    prefers-reduced-motion: reduce
+  ) {
     transition: none;
 
     svg {

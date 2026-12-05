@@ -2,104 +2,169 @@ import React from "react";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
+
 import CurrencyPrice from "../../../common/CurrencyPrice";
+import { getCartTotals } from "../../utilis/cartUtils";
+
 function ProductSubtotal(props) {
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation()
-  const selectedCurrency = useSelector(
-    (state) => state.currency.selectedCurrency
-  );  
-  
-  const subtotal =
-    props.cartItems?.reduce(
-      (total, item) =>
-        total + item.price * item.quantity,
-      0
-    ) || 0;
+  const { t, i18n } = useTranslation();
+
+  const cartItems = props.cartItems || [];
+
+  /* ================= CART TOTALS ================= */
+
+  const {
+    subtotal,
+    bundleSavings,
+  } = getCartTotals(cartItems);
+
+  const originalSubtotal =
+    Math.round((subtotal + bundleSavings) * 100) / 100;
+
+  const hasBundleDiscount = bundleSavings > 0;
+
+  const shippingPrice = 0;
+
+  const total =
+    Math.round((subtotal + shippingPrice) * 100) / 100;
+
+  /* ================= CHECKOUT ================= */
+
   const navigateTo = () => {
-   
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "begin_checkout", {
-        currency:selectedCurrency,
-        value: subtotal,
-        items: props.cartItems.map((item) => ({
-          item_id:  item?.id,
-          item_name:  item?.name?.[i18n.language] ||
-                item?.name?.en
-                 || "Luxury Lamp",
-          price: Number(item?.price || 0),
-          quantity: Number(item?.quantity || 1),
-        })),
-      });
+    if (!cartItems.length) return;
+
+    try {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "begin_checkout", {
+          currency: "USD",
+
+          value: subtotal,
+
+          items: cartItems.map((item) => ({
+            item_id: String(
+              item?.selectedSku?.sku_attr ||
+              item?.id
+            ),
+
+            item_name:
+              item?.name?.[i18n.language] ||
+              item?.name?.en ||
+              "Product",
+
+            price: Number(item?.price || 0),
+
+            quantity: Number(item?.quantity || 1),
+
+            discount: Math.max(
+              0,
+              Math.round(
+                (
+                  Number(item.originalPrice ?? item.price) -
+                  Number(item.price)
+                ) * 100
+              ) / 100
+            ),
+          })),
+        });
+      }
+    } catch (error) {
+      console.error("Checkout analytics error:", error);
     }
-     navigate("/checkout");
+
+    navigate("/checkout");
   };
 
-
+  /* ================= RENDER ================= */
 
   return (
-    <Container dir={i18n.dir() === "rtl" ? "rtl" : "ltr"}>
+    <Container dir={i18n.dir()}>
       <Summary>
 
         {/* HEADER */}
 
-
         <Title>
-          {props.t("common.orderSummary")}
+          {t("common.orderSummary")}
         </Title>
-
 
         {/* TOTALS */}
 
         <Totals>
-           <Row>
-            <Label>
-              {props.t("common.shipping")}
-            </Label>
 
-            <Value>
-              <CurrencyPrice  price ={0.00}/>
-              
-            </Value>
-          </Row>
+          {/* SHIPPING */}
 
           <Row>
             <Label>
-              {props.t("common.subtotal")}
+              {t("common.shipping")}
             </Label>
 
             <Value>
-              <CurrencyPrice  price ={subtotal.toFixed(2)}/>
-              
+              <CurrencyPrice price={shippingPrice} />
             </Value>
           </Row>
 
+          {/* SUBTOTAL BEFORE DISCOUNT */}
 
           <Row>
             <Label>
-              {props.t("common.total")}
+              {t("common.subtotal")}
+            </Label>
+
+            <Value>
+              <CurrencyPrice
+                price={
+                  hasBundleDiscount
+                    ? originalSubtotal
+                    : subtotal
+                }
+              />
+            </Value>
+          </Row>
+
+          {/* BUNDLE DISCOUNT */}
+
+          {hasBundleDiscount && (
+            <DiscountRow>
+              <DiscountLabel>
+                {t("offersSection.bundleDiscount", {
+                  defaultValue: "Bundle discount",
+                })}
+              </DiscountLabel>
+
+              <DiscountValue>
+                <bdi>
+                  −<CurrencyPrice price={bundleSavings} />
+                </bdi>
+              </DiscountValue>
+            </DiscountRow>
+          )}
+
+          {/* FINAL TOTAL */}
+
+          <TotalRow>
+            <Label>
+              {t("common.total")}
             </Label>
 
             <TotalValue>
-              <CurrencyPrice  price ={subtotal.toFixed(2)}/>
+              <CurrencyPrice price={total.toFixed(2)} />
             </TotalValue>
-          </Row>
+          </TotalRow>
 
         </Totals>
-
 
         {/* CHECKOUT */}
 
         <CheckoutButton
           type="button"
           onClick={navigateTo}
+          disabled={!cartItems.length}
         >
-          {props.t("common.checkout")}
+          {t("common.checkout")}
         </CheckoutButton>
 
         <SecureText>
-          {props.t("footer.payment.secure")}
+          {t("footer.payment.secure")}
         </SecureText>
 
       </Summary>
@@ -137,25 +202,6 @@ const Summary = styled.div`
   @media (max-width: 500px) {
     padding: 25px 20px;
   }
-`;
-
-
-/* ============================================================
-   EYEBROW
-============================================================ */
-
-const Eyebrow = styled.div`
-  margin-bottom: 10px;
-
-  font-size: 9px;
-
-  font-weight: 600;
-
-  letter-spacing: 3px;
-
-  text-transform: uppercase;
-
-  color: #9a9288;
 `;
 
 
@@ -220,11 +266,15 @@ const Row = styled.div`
 ============================================================ */
 
 const Label = styled.span`
+  min-width: 0;
+
   font-size: 12px;
 
   letter-spacing: 0.3px;
 
   color: #777169;
+
+  overflow-wrap: anywhere;
 `;
 
 
@@ -233,6 +283,8 @@ const Label = styled.span`
 ============================================================ */
 
 const Value = styled.span`
+  flex: 0 0 auto;
+
   font-size: 13px;
 
   color: #333;
@@ -242,10 +294,58 @@ const Value = styled.span`
 
 
 /* ============================================================
+   BUNDLE DISCOUNT ROW
+============================================================ */
+
+const DiscountRow = styled(Row)`
+  margin-top: 12px;
+
+  color: #52734d;
+`;
+
+
+/* ============================================================
+   DISCOUNT LABEL
+============================================================ */
+
+const DiscountLabel = styled(Label)`
+  color: #52734d;
+
+  font-weight: 500;
+`;
+
+
+/* ============================================================
+   DISCOUNT VALUE
+============================================================ */
+
+const DiscountValue = styled(Value)`
+  color: #52734d;
+
+  font-weight: 500;
+`;
+
+
+/* ============================================================
+   TOTAL ROW
+============================================================ */
+
+const TotalRow = styled(Row)`
+  margin-top: 18px;
+
+  padding-top: 16px;
+
+  border-top: 1px solid #ebe7e1;
+`;
+
+
+/* ============================================================
    TOTAL VALUE
 ============================================================ */
 
 const TotalValue = styled.span`
+  flex: 0 0 auto;
+
   font-family:
     Georgia,
     "Times New Roman",
@@ -291,7 +391,7 @@ const CheckoutButton = styled.button`
     color 0.25s ease,
     border-color 0.25s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #fff;
 
     color: #1b1b1b;
@@ -299,8 +399,14 @@ const CheckoutButton = styled.button`
     border-color: #1b1b1b;
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
   }
 `;
 

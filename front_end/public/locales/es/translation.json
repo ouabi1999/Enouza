@@ -15,6 +15,34 @@
     "ariaLabel": "Tiempo restante de esta oferta especial"
   },
 
+
+  "offersSection": {
+    "chooseOffer": "Oferta exclusiva de Navidad",
+    "bundleOffer": "Oferta navideña",
+    "duoOffer": "Oferta dúo",
+    "items_one": "Artículo",
+    "items_other": "Artículos",
+    "itemNumber": "Artículo",
+    "extraDiscount": "",
+    "off": "de descuento extra",
+    "allItemsDiscount": "de descuento en todos los artículos",
+    "additionalDiscount": "de descuento en los artículos adicionales",
+    "selectVariant": "Seleccionar variante",
+    "extraSavings": "Ahorro adicional:",
+    "bundleDiscount": "Descuento del pack",
+    "bundleSavings": "Ahorro del pack",
+    "bundleTotal": "Total del pack",
+    "subtotalBeforeDiscount": "Subtotal",
+    "removeOffer": "Eliminar oferta",
+    "addItemsToCart": "Añadir al carrito",
+    "unavailable": "No disponible",
+    "insufficientStock": "Stock insuficiente para los artículos seleccionados.",
+    "unableToAdd": "No se han podido añadir los artículos seleccionados al carrito."
+  },
+
+
+
+
   "checkoutPage": {
     "totalToPay": "Total a pagar",
     "includingShipping": "Envío incluido",

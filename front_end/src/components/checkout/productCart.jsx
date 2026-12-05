@@ -1,88 +1,230 @@
-import React, { useContext, useState } from "react";
+
+import React, { useContext, useMemo, useState } from "react";
 import styled from "styled-components";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import CircularProgress from "@mui/material/CircularProgress";
 
 import { OrderContext } from "../../App";
-import { FormContext } from "../../pages/CheckoutPage";
 import CurrencyPrice from "../../../common/CurrencyPrice";
 
+import {
+  groupCartItems,
+  getCartTotals,
+} from "../../utilis/cartUtils";
+
 function ProductCart() {
-  const { total } = useContext(FormContext);
   const { formData } = useContext(OrderContext);
+  const { t, i18n } = useTranslation();
 
   const cartItems = useSelector(
     (state) => state.cart.cartItems
   );
 
-  const { t, i18n } = useTranslation();
-
   const [couponCode, setCouponCode] = useState("");
-  const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState("");
-  const [couponSuccess, setCouponSuccess] = useState("");
-  const [discountAmount, setDiscountAmount] = useState(0);
 
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) {
-      setCouponError(
-        t("common.please_enter_coupon_code")
-      );
-      setCouponSuccess("");
-      setDiscountAmount(0);
-      return;
-    }
+  /* ================= CART GROUPS ================= */
 
-    setCouponLoading(true);
-    setCouponError("");
-    setCouponSuccess("");
+  const groups = useMemo(
+    () => groupCartItems(cartItems || []),
+    [cartItems]
+  );
 
-    try {
-      // Temporary loading simulation.
-      // Replace this later with your Django API request.
-      await new Promise((resolve) =>
-        setTimeout(resolve, 1200)
-      );
+  const { subtotal, bundleSavings } = useMemo(
+    () => getCartTotals(cartItems || []),
+    [cartItems]
+  );
 
-      const code = couponCode.trim().toUpperCase();
-
-      if (code === "ENOUZA10") {
-        const discount = Number(total) * 0.1;
-
-        setDiscountAmount(discount);
-        setCouponSuccess(
-          t("common.discount_code_applied")
-        );
-      } else {
-        setDiscountAmount(0);
-        setCouponSuccess("");
-        setCouponError(
-          t("common.invalid_discount_code")
-        );
-      }
-    } catch (error) {
-      setDiscountAmount(0);
-      setCouponSuccess("");
-      setCouponError(
-        t("common.invalid_discount_code")
-      );
-    } finally {
-      setCouponLoading(false);
-    }
-  };
+  const originalSubtotal =
+    Math.round((subtotal + bundleSavings) * 100) / 100;
 
   const shippingPrice = Number(
     formData?.shippingPrice || 0
   );
 
   const finalTotal =
-    Number(total || 0) +
-    shippingPrice -
-    discountAmount;
+    Math.round((subtotal + shippingPrice) * 100) / 100;
+
+  /* ================= TRANSLATION HELPERS ================= */
+
+  const getDiscountLabel = (percentage) => {
+    return [
+      t("offersSection.extraDiscount", {
+        defaultValue: "Extra",
+        returnEmptyString: true,
+      }),
+
+      `${percentage}%`,
+
+      t("offersSection.off", {
+        defaultValue: "off",
+      }),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  };
+
+  const getItemsLabel = (quantity) => {
+    return `${quantity} ${
+      Number(quantity) === 1
+        ? t("offersSection.items_one", {
+            defaultValue: "Item",
+          })
+        : t("offersSection.items_other", {
+            defaultValue: "Items",
+          })
+    }`;
+  };
+
+  /* ================= COUPON ================= */
+
+  const handleApplyCoupon = () => {
+    if (!couponCode.trim()) {
+      setCouponError(
+        t("common.please_enter_coupon_code")
+      );
+
+      return;
+    }
+
+    setCouponError(
+      t("common.couponUnavailable", {
+        defaultValue:
+          "Coupon codes are currently unavailable.",
+      })
+    );
+  };
+
+  /* ================= PRODUCT RENDER ================= */
+
+  const renderProduct = (item, isBundle = false) => {
+    const attributes =
+      item?.selectedSku?.attributes || {};
+
+    const attributeValues = Object.values(attributes);
+
+    const image =
+      attributeValues.find(
+        (attribute) => attribute?.image
+      )?.image ||
+      attributeValues.find(
+        (attribute) => attribute?.sku_image
+      )?.sku_image ||
+      item?.selectedSku?.image ||
+      item?.selectedSku?.images?.[0] ||
+      "";
+
+    const productName =
+      item?.name?.[i18n.language] ||
+      item?.name?.[i18n.language?.split("-")[0]] ||
+      item?.name?.en ||
+      "";
+
+    const variant = attributeValues
+      .map(
+        (attribute) =>
+          attribute?.definitionName ||
+          attribute?.value
+      )
+      .filter(Boolean)
+      .join(" · ");
+
+    const quantity = Number(item.quantity || 0);
+
+    const price = Number(item.price || 0);
+
+    const originalPrice = Number(
+      item.originalPrice ?? item.price ?? 0
+    );
+
+    const itemTotal =
+      Math.round(price * quantity * 100) / 100;
+
+    const originalItemTotal =
+      Math.round(originalPrice * quantity * 100) / 100;
+
+    const hasDiscount =
+      isBundle && originalPrice > price;
+
+    const discountPercentage = hasDiscount
+      ? Math.round(
+          ((originalPrice - price) / originalPrice) * 100
+        )
+      : 0;
+
+    return (
+      <div
+        className="child-container"
+        key={
+          item.bundleId
+            ? `${item.bundleId}-${item.cartIndex}`
+            : `${item.id}-${item.cartIndex}`
+        }
+      >
+        {/* PRODUCT IMAGE */}
+
+        <div className="img-container">
+          {image && (
+            <img
+              src={image}
+              alt={productName || "Product"}
+              loading="lazy"
+            />
+          )}
+
+          <div className="quantity">
+            <span>{quantity}</span>
+          </div>
+        </div>
+
+        {/* PRODUCT INFORMATION */}
+
+        <div className="product-info">
+          <span className="product-title">
+            {productName}
+          </span>
+
+          {variant && (
+            <span className="product-variant">
+              {variant}
+            </span>
+          )}
+
+          {hasDiscount && (
+            <span className="discount-label">
+              {getDiscountLabel(discountPercentage)}
+            </span>
+          )}
+        </div>
+
+        {/* PRODUCT PRICE */}
+
+        <div className="price-wrapper">
+          <span className="price">
+            <CurrencyPrice
+              price={itemTotal.toFixed(2)}
+            />
+          </span>
+
+          {hasDiscount && (
+            <span className="original-price">
+              <CurrencyPrice
+                price={originalItemTotal.toFixed(2)}
+              />
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  /* ================= MAIN RENDER ================= */
 
   return (
-    <Container>
+    <Container dir={i18n.dir()}>
+
+      {/* HEADER */}
+
       <div className="header-container">
         <div>
           <span className="checkout">
@@ -92,77 +234,92 @@ function ProductCart() {
       </div>
 
       <Wrapper>
+
+        {/* PRODUCTS */}
+
         <div className="product-container">
-          {cartItems?.map((item, index) => {
-            const attributes = item?.selectedSku?.attributes || {};
+          {groups.map((group) => {
 
-            const image =
-              Object.values(attributes).find(
-                (attribute) => attribute?.image || attribute?.sku_image
-              )?.image ||
-              Object.values(attributes).find(
-                (attribute) => attribute?.sku_image
-              )?.sku_image ||
-              "";
+            /* NORMAL PRODUCT */
 
+            if (!group.isBundle) {
+              return renderProduct(
+                group.items[0],
+                false
+              );
+            }
 
-            const productName =
-              item?.name?.[i18n.language] ||
-              item?.name?.[
-              i18n.language?.split("-")[0]
-              ] ||
-              item?.name?.en ||
-              "";
+            /* BUNDLE GROUP */
 
             return (
-              <div
-                className="child-container"
-                key={
-                  item?.id
-                    ? `${item.id}-${item?.selectedSku?.sku || index}`
-                    : index
-                }
-              >
-                <div className="img-container">
-                  {image && (
-                    <img
-                      src={image}
-                      alt={
-                        item?.selectedSku?.colorKey ||
-                        productName ||
-                        "Product"
-                      }
-                    />
+              <BundleGroup key={group.id}>
+
+                {/* BUNDLE HEADER */}
+
+                <BundleHeader>
+                  <BundleTitle>
+                    {group.itemsPerBundle === 2
+                      ? t("offersSection.duoOffer", {
+                          defaultValue: "Duo Offer",
+                        })
+                      : t("offersSection.bundleOffer", {
+                          defaultValue: "Holiday Offer",
+                        })}
+                  </BundleTitle>
+
+                  <BundleCount>
+                    {getItemsLabel(group.quantity)}
+                  </BundleCount>
+                </BundleHeader>
+
+                {/* BUNDLE ITEMS */}
+
+                <BundleProducts>
+                  {group.items.map((item) =>
+                    renderProduct(item, true)
+                  )}
+                </BundleProducts>
+
+                {/* BUNDLE FOOTER */}
+
+                <BundleFooter>
+                  {group.savings > 0 && (
+                    <BundleSavings>
+                      <span>
+                        {t("offersSection.bundleSavings", {
+                          defaultValue: "Bundle Savings",
+                        })}
+                      </span>
+
+                      <CurrencyPrice
+                        price={group.savings}
+                      />
+                    </BundleSavings>
                   )}
 
-                  <div className="quantity">
-                    <span>{item.quantity}</span>
-                  </div>
-                </div>
+                  <BundleTotal>
+                    <span>
+                      {t("offersSection.bundleTotal", {
+                        defaultValue: "Bundle Total",
+                      })}
+                    </span>
 
-                <span className="product-title">
-                  {productName}
-                </span>
+                    <CurrencyPrice
+                      price={group.subtotal}
+                    />
+                  </BundleTotal>
+                </BundleFooter>
 
-                <span className="price">
-                  <CurrencyPrice price=
-                    {(
-                      Number(item?.price || 0) *
-                      Number(item?.quantity || 0)
-                    ).toFixed(2)} />
-                </span>
-              </div>
+              </BundleGroup>
             );
           })}
         </div>
 
+        {/* COUPON */}
+
         <div
           className="discount-wrapper"
-          dir={
-            i18n.language?.startsWith("ar")
-              ? "rtl"
-              : "ltr"
-          }
+          dir={i18n.dir()}
         >
           <div className="discount">
             <input
@@ -171,31 +328,15 @@ function ProductCart() {
               onChange={(e) => {
                 setCouponCode(e.target.value);
                 setCouponError("");
-                setCouponSuccess("");
-                setDiscountAmount(0);
               }}
-              placeholder={t(
-                "common.enterCouponCode"
-              )}
-              disabled={couponLoading}
+              placeholder={t("common.enterCouponCode")}
             />
 
             <button
               type="button"
               onClick={handleApplyCoupon}
-              disabled={couponLoading}
             >
-              {couponLoading ? (
-                <CircularProgress
-                  size={18}
-                  thickness={5}
-                  sx={{
-                    color: "#ffffff",
-                  }}
-                />
-              ) : (
-                t("common.apply")
-              )}
+              {t("common.apply")}
             </button>
           </div>
 
@@ -204,57 +345,68 @@ function ProductCart() {
               {couponError}
             </span>
           )}
-
-          {couponSuccess && (
-            <span className="coupon-success">
-              {couponSuccess}
-            </span>
-          )}
         </div>
 
-        <Totals
-          dir={
-            i18n.language?.startsWith("ar")
-              ? "rtl"
-              : "ltr"
-          }
-        >
+        {/* ORDER TOTALS */}
+
+        <Totals dir={i18n.dir()}>
+
+          {/* SUBTOTAL BEFORE DISCOUNT */}
+
           <div>
             <span>{t("common.subtotal")}</span>
 
             <span>
-              <CurrencyPrice price={Number(total || 0).toFixed(2)} />
+              <CurrencyPrice
+                price={originalSubtotal.toFixed(2)}
+              />
             </span>
           </div>
+
+          {/* BUNDLE DISCOUNT */}
+
+          {bundleSavings > 0 && (
+            <div className="discount-total">
+              <span>
+                {t("offersSection.bundleDiscount", {
+                  defaultValue: "Bundle Discount",
+                })}
+              </span>
+
+              <span>
+                <bdi>
+                  −<CurrencyPrice
+                    price={bundleSavings.toFixed(2)}
+                  />
+                </bdi>
+              </span>
+            </div>
+          )}
+
+          {/* SHIPPING */}
 
           <div>
             <span>{t("common.shipping")}</span>
 
             <span>
-              <CurrencyPrice price={shippingPrice.toFixed(2)} />
+              <CurrencyPrice
+                price={shippingPrice.toFixed(2)}
+              />
             </span>
           </div>
 
-          {discountAmount > 0 && (
-            <div className="discount-total">
-              <span>
-                {t("common.discount")}
-              </span>
-
-              <span>
-                -<CurrencyPrice price={discountAmount.toFixed(2)} />
-              </span>
-            </div>
-          )}
+          {/* FINAL TOTAL */}
 
           <div className="Total-price">
-            <span>
-              {t("common.total")}</span>
+            <span>{t("common.total")}</span>
 
             <span>
-              <CurrencyPrice price={finalTotal.toFixed(2)} />
+              <CurrencyPrice
+                price={finalTotal.toFixed(2)}
+              />
             </span>
           </div>
+
         </Totals>
       </Wrapper>
     </Container>
@@ -272,8 +424,8 @@ const Container = styled.div`
   position: sticky;
   top: 0;
 
+  height: 100%;
 
-  height:100%;
   display: flex;
   flex-direction: column;
 
@@ -299,7 +451,8 @@ const Container = styled.div`
 
     background: #f7f5f0;
     border-bottom: 1px solid #e4ded4;
-     font-family:
+
+    font-family:
       "Playfair Display",
       "Cormorant Garamond",
       Georgia,
@@ -333,7 +486,7 @@ const Container = styled.div`
     .header-container {
       min-height: 62px;
       padding: 0 16px;
-      margin:auto;
+      margin: auto;
     }
 
     .checkout {
@@ -361,6 +514,7 @@ const Wrapper = styled.div`
     max-height: 320px;
 
     overflow-y: auto;
+    overflow-x: hidden;
 
     border-bottom: 1px solid #e4ded4;
 
@@ -382,10 +536,15 @@ const Wrapper = styled.div`
     background: #ded4c4;
   }
 
+  /* PRODUCT */
+
   .child-container {
     display: grid;
 
-    grid-template-columns: 74px minmax(0, 1fr) auto;
+    grid-template-columns:
+      74px
+      minmax(0, 1fr)
+      auto;
 
     align-items: center;
     gap: 16px;
@@ -399,6 +558,8 @@ const Wrapper = styled.div`
     border-bottom: none;
   }
 
+  /* PRODUCT IMAGE */
+
   .img-container {
     position: relative;
 
@@ -406,7 +567,10 @@ const Wrapper = styled.div`
     height: 88px;
 
     background: #ffffff;
+
     border: 1px solid #e4ded4;
+
+    box-sizing: border-box;
   }
 
   .product-container img {
@@ -418,11 +582,13 @@ const Wrapper = styled.div`
     object-fit: cover;
   }
 
+  /* QUANTITY */
+
   .quantity {
     position: absolute;
 
     top: -8px;
-    right: -8px;
+    inset-inline-end: -8px;
 
     min-width: 18px;
     height: 18px;
@@ -443,7 +609,21 @@ const Wrapper = styled.div`
     font-weight: 500;
   }
 
+  /* PRODUCT INFORMATION */
+
+  .product-info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 5px;
+  }
+
   .product-title {
+    width: 100%;
     min-width: 0;
 
     color: #1d1c1a;
@@ -458,6 +638,27 @@ const Wrapper = styled.div`
     white-space: nowrap;
   }
 
+  .product-variant {
+    color: #91887c;
+
+    font-size: 11px;
+
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+  }
+
+  /* PRICE */
+
+  .price-wrapper {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-end;
+
+    gap: 5px;
+  }
+
   .price {
     color: #1d1c1a;
 
@@ -467,6 +668,30 @@ const Wrapper = styled.div`
     white-space: nowrap;
   }
 
+  .original-price {
+    color: #999;
+
+    font-size: 11px;
+
+    text-decoration: line-through;
+
+    white-space: nowrap;
+  }
+
+  .discount-label {
+    display: inline-flex;
+
+    padding: 4px 7px;
+
+    background: #f1e9dd;
+
+    color: #795e3e;
+
+    font-size: 10px;
+    font-weight: 500;
+
+    line-height: 1.4;
+  }
 
   /* =========================
      DISCOUNT
@@ -500,6 +725,8 @@ const Wrapper = styled.div`
 
     outline: none;
 
+    box-sizing: border-box;
+
     transition: border-color 0.25s ease;
   }
 
@@ -531,6 +758,7 @@ const Wrapper = styled.div`
     text-transform: uppercase;
 
     white-space: nowrap;
+
     cursor: pointer;
 
     transition: background 0.25s ease;
@@ -562,7 +790,6 @@ const Wrapper = styled.div`
     color: #5d7a5d;
   }
 
-
   /* =========================
      MOBILE
   ========================= */
@@ -585,7 +812,10 @@ const Wrapper = styled.div`
     }
 
     .child-container {
-      grid-template-columns: 64px minmax(0, 1fr) auto;
+      grid-template-columns:
+        64px
+        minmax(0, 1fr)
+        auto;
 
       gap: 12px;
 
@@ -601,8 +831,21 @@ const Wrapper = styled.div`
       font-size: 13px;
     }
 
+    .product-variant {
+      font-size: 10px;
+    }
+
     .price {
       font-size: 13px;
+    }
+
+    .original-price {
+      font-size: 10px;
+    }
+
+    .discount-label {
+      font-size: 9px;
+      padding: 3px 5px;
     }
 
     .discount-wrapper {
@@ -630,6 +873,177 @@ const Wrapper = styled.div`
 
 
 /* =========================
+   BUNDLE GROUP
+========================= */
+
+const BundleGroup = styled.div`
+  width: 100%;
+  min-width: 0;
+
+  margin: 12px 0;
+
+  background: #fff;
+
+  border: 1px solid #ded3c3;
+
+  box-sizing: border-box;
+
+  &:first-child {
+    margin-top: 4px;
+  }
+`;
+
+
+/* =========================
+   BUNDLE HEADER
+========================= */
+
+const BundleHeader = styled.div`
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  padding: 12px 14px;
+
+  background: #f1e9dd;
+
+  border-bottom: 1px solid #ded3c3;
+
+  @media (max-width: 500px) {
+    padding: 10px 12px;
+  }
+`;
+
+
+/* =========================
+   BUNDLE TITLE
+========================= */
+
+const BundleTitle = styled.span`
+  color: #795e3e;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+
+  @media (max-width: 500px) {
+    font-size: 10px;
+  }
+`;
+
+
+/* =========================
+   BUNDLE COUNT
+========================= */
+
+const BundleCount = styled.span`
+  color: #958779;
+
+  font-size: 11px;
+
+  @media (max-width: 500px) {
+    font-size: 10px;
+  }
+`;
+
+
+/* =========================
+   BUNDLE PRODUCTS
+========================= */
+
+const BundleProducts = styled.div`
+  padding: 0 14px;
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  .child-container:last-child {
+    border-bottom: none;
+  }
+
+  @media (max-width: 500px) {
+    padding: 0 10px;
+  }
+`;
+
+
+/* =========================
+   BUNDLE FOOTER
+========================= */
+
+const BundleFooter = styled.div`
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+
+  padding: 14px;
+
+  background: #faf8f4;
+
+  border-top: 1px solid #ded3c3;
+
+  @media (max-width: 500px) {
+    padding: 12px;
+    gap: 8px;
+  }
+`;
+
+
+/* =========================
+   BUNDLE SAVINGS
+========================= */
+
+const BundleSavings = styled.div`
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  color: #52734d;
+
+  font-size: 12px;
+
+  @media (max-width: 500px) {
+    font-size: 11px;
+  }
+`;
+
+
+/* =========================
+   BUNDLE TOTAL
+========================= */
+
+const BundleTotal = styled.div`
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  color: #1d1c1a;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  @media (max-width: 500px) {
+    font-size: 13px;
+  }
+`;
+
+
+/* =========================
    TOTALS
 ========================= */
 
@@ -645,8 +1059,11 @@ const Totals = styled.div`
 
   & > div {
     display: flex;
+
     align-items: center;
     justify-content: space-between;
+
+    gap: 12px;
 
     padding: 9px 0;
 
@@ -655,12 +1072,18 @@ const Totals = styled.div`
     font-size: 14px;
   }
 
-  & > div span:last-child {
+  & > div > span:last-child {
     color: #1d1c1a;
     font-weight: 400;
+
+    white-space: nowrap;
   }
 
-  .discount-total span:last-child {
+  .discount-total {
+    color: #5d7a5d;
+  }
+
+  .discount-total > span:last-child {
     color: #5d7a5d;
   }
 
@@ -677,7 +1100,7 @@ const Totals = styled.div`
     font-weight: 500;
   }
 
-  .Total-price span:last-child {
+  .Total-price > span:last-child {
     font-size: 24px;
     font-weight: 500;
 
@@ -699,9 +1122,8 @@ const Totals = styled.div`
       font-size: 16px;
     }
 
-    .Total-price span:last-child {
+    .Total-price > span:last-child {
       font-size: 22px;
     }
   }
 `;
-
