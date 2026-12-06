@@ -9,6 +9,8 @@ import { FormContext } from "../../../pages/CheckoutPage";
 import SkeletonLoader from "../Skeleton";
 import { OrderContext } from "../../../App";
 import ApiInstance from "../../../../common/baseUrl";
+import { convertPrice, formatPrice} from "../../../utilis/currencyUtils";
+
 
 // Stripe is loaded only when the checkout route/component is loaded.
 // Keeping this outside the component also prevents recreating the promise.
@@ -59,7 +61,7 @@ export default function StripeContanier({ t, i18n }) {
       zipcode: formData.logistics_address?.zip,
       state: formData.logistics_address?.state,
       country: formData.logistics_address?.country,
-      phoneNumber: formData.logistics_address?.phoneNumber,
+      phone_number: formData.logistics_address?.phoneNumber,
       email: formData.logistics_address?.email,
 
       shipping_method: formData.shippingMethod,
@@ -68,8 +70,8 @@ export default function StripeContanier({ t, i18n }) {
       shipping_price: formData.shippingPrice,
       delivery_time: formData.deliveryTime,
 
-      total_price: formData.totalPrice,
-      currency: "usd",
+      total_price: parseInt(formatPrice(formData.totalPrice, selectedCurrency).replace(/[^0-9.]/g, ""), 10),
+      currency: selectedCurrency,
 
       ordered_items: JSON.stringify(ordered_items),
     })

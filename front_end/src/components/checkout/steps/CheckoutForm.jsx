@@ -122,7 +122,7 @@ export default function CheckoutForm() {
         zipcode: formData.logistics_address?.zip,
         state: formData.logistics_address?.state,
         country: formData.logistics_address?.country,
-        phoneNumber: formData.logistics_address?.phoneNumber,
+        phone_number: formData.logistics_address?.phoneNumber,
         email: formData.logistics_address?.email,
         shipping_method: formData.shippingMethod,
         payment_method: "Cash on delivery",
