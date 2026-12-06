@@ -25,43 +25,203 @@ User = get_user_model()
 
 
 
+import json
+
+from django.db import transaction
+from rest_framework import serializers
+
+from .models import Address, Orders
+
+
+# ==========================================
+# ADDRESS SERIALIZER
+# ==========================================
+
 class AddressSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Address
-        fields = "__all__"
 
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone_number",
+            "address1",
+            "address2",
+            "city",
+            "state",
+            "country",
+            "zipcode",
+        ]
+
+        read_only_fields = ["id"]
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+
+# ==========================================
+# CHECKOUT ITEM SERIALIZER
+# ==========================================
+
+class CheckoutItemSerializer(serializers.Serializer):
+
+    id = serializers.IntegerField(min_value=1)
+
+    quantity = serializers.IntegerField(
+        min_value=1
+    )
+
+    sku_attr = serializers.JSONField()
+
+    bundle_id = serializers.CharField(
+        required=False,
+        allow_null=True,
+        allow_blank=True
+    )
+
+    bundle_offer_id = serializers.CharField(
+        required=False,
+        allow_null=True,
+        allow_blank=True
+    )
+
+    def validate(self, attrs):
+
+        bundle_id = attrs.get("bundle_id")
+        bundle_offer_id = attrs.get("bundle_offer_id")
+
+        if bool(bundle_id) != bool(bundle_offer_id):
+
+            raise serializers.ValidationError(
+                "Both bundle_id and bundle_offer_id are required "
+                "for bundle items."
+            )
+
+        return attrs
+
+
+# ==========================================
+# CHECKOUT REQUEST SERIALIZER
+# ==========================================
+
+class CheckoutSerializer(serializers.Serializer):
+
+    checkout_id = serializers.UUIDField()
+
+    address = AddressSerializer()
+
+    ordered_items = CheckoutItemSerializer(
+        many=True,
+        allow_empty=False
+    )
+
+    shipping_method = serializers.CharField(
+        max_length=100
+    )
+
+    currency = serializers.ChoiceField(
+        choices=["usd", "eur", "gbp"],
+        default="usd"
+    )
+
+
+# ==========================================
+# ORDER SERIALIZER
+# ==========================================
 
 class OrderSerializer(serializers.ModelSerializer):
+
     address = AddressSerializer()
 
     class Meta:
         model = Orders
+
         fields = "__all__"
 
-    def create(self, validated_data):
-        ordered_items = validated_data.pop("ordered_items")
+        read_only_fields = [
+            "id",
+            "user",
+            "currency",
+            "payment_provider",
+            "payment_method",
+            "payment_status",
+            "order_status",
+            "total_price",
+            "shipping_price",
+            "delivery_time",
+            "stripe_payment_intent_id",
+            "stripe_payment_method_id",
+            "stripe_charge_id",
+            "checkout_id",
+            "paid_at",
+            "created_at",
+            "updated_at",
+        ]
 
-        # Support JSON strings as well as Python lists
-        if isinstance(ordered_items, str):
+    def validate_ordered_items(self, value):
+
+        if isinstance(value, str):
+
             try:
-                ordered_items = json.loads(ordered_items)
-            except json.JSONDecodeError:
-                raise serializers.ValidationError({
-                    "ordered_items": "Invalid format for ordered_items."
-                })
+                value = json.loads(value)
 
-        if not isinstance(ordered_items, list):
-            raise serializers.ValidationError({
-                "ordered_items": "Must be a list."
-            })
+            except json.JSONDecodeError:
+
+                raise serializers.ValidationError(
+                    "Invalid ordered_items JSON."
+                )
+
+        if not isinstance(value, list):
+
+            raise serializers.ValidationError(
+                "Ordered items must be a list."
+            )
+
+        if not value:
+
+            raise serializers.ValidationError(
+                "The order cannot be empty."
+            )
+
+        for item in value:
+
+            if not isinstance(item, dict):
+
+                raise serializers.ValidationError(
+                    "Each order item must be an object."
+                )
+
+            product_id = item.get("id")
+            quantity = item.get("quantity")
+
+            if type(product_id) is not int or product_id < 1:
+
+                raise serializers.ValidationError(
+                    "Invalid product ID."
+                )
+
+            if type(quantity) is not int or quantity < 1:
+
+                raise serializers.ValidationError(
+                    "Invalid product quantity."
+                )
+
+        return value
+
+    @transaction.atomic
+    def create(self, validated_data):
 
         address_data = validated_data.pop("address")
 
-        address = Address.objects.create(**address_data)
+        address = Address.objects.create(
+            **address_data
+        )
 
         order = Orders.objects.create(
             address=address,
-            ordered_items=ordered_items,
             **validated_data
         )
 

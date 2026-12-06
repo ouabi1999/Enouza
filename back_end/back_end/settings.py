@@ -27,6 +27,15 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 DEBUG = os.getenv("DEBUG")
 
 ENVIRONMENT = os.getenv("DJANGO_ENV", "development")  # default to development
+
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+
+STRIPE_WEBHOOK_SECRET = os.getenv("END_POINT_SECRET")
+
+STRIPE_LIVE_MODE = (
+    os.getenv("STRIPE_LIVE_MODE", "False").strip().lower()
+    == "true"
+)
 CORS_ALLOW_CREDENTIALS = True
 # Allowed Hosts
 if ENVIRONMENT == "production":

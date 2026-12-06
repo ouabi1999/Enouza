@@ -123,6 +123,7 @@ class Address(models.Model):
 
     
 class Orders(models.Model):
+
     id = models.BigAutoField(primary_key=True)
 
     address = models.ForeignKey(
@@ -135,11 +136,32 @@ class Orders(models.Model):
     ordered_items = models.JSONField()
 
     shipping_method = models.CharField(max_length=100)
-    shipping_price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    shipping_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
     delivery_time = models.CharField(max_length=100)
-    total_price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    total_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    currency = models.CharField(
+        max_length=3,
+        null=True,
+        blank=True
+    )
 
     payment_method = models.CharField(max_length=50)
+
+    payment_provider = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True
+    )
 
     order_status = models.CharField(
         max_length=20,
@@ -165,15 +187,51 @@ class Orders(models.Model):
         default="unpaid"
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    stripe_payment_intent_id = models.CharField(
+        max_length=255,
+        unique=True,
+        null=True,
+        blank=True
+    )
+
+    stripe_payment_method_id = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+
+    stripe_charge_id = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+
+    checkout_id = models.UUIDField(
+        unique=True,
+        null=True,
+        blank=True,
+        editable=False
+    )
+
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         related_name="orders",
         blank=True,
-        null=True,
+        null=True
     )
 
     def __str__(self):
@@ -237,6 +295,7 @@ class OrderIntegration(models.Model):
 
     def __str__(self):
         return f"Order {self.order_id} - {self.provider}"
+    
 class Rating(models.Model):
     id = models.BigAutoField(primary_key=True, unique=True)
     stars = models.IntegerField()

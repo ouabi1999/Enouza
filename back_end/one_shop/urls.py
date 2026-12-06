@@ -36,11 +36,7 @@ urlpatterns = [
         name="create_payment_intent",
     ),
     path("webhook/", stripeChechout.StripeWebhookView.as_view(), name="handel_webhook"),
-    path(
-        "handle-payment-success/",
-        stripeChechout.HandlePaymentSuccessView.as_view(),
-        name="handle_payment_success",
-    ),
+   
     path("product-api/", productView.ProductView.as_view(), name="product-api"),
     path(
         "product/<str:pk>/",
