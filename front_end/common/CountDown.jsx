@@ -142,7 +142,6 @@ const Wrapper = styled.section`
   padding: 13px 15px;
   box-sizing: border-box;
 
-  border-top: 1px solid #E6DCC8;
   border-radius: 8px;
 
   color: #1D1C1A;
