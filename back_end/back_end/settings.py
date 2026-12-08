@@ -4,6 +4,7 @@ import os
 import cloudinary
 from dotenv import load_dotenv
 import dj_database_url
+import certifi
 
 # Load environment variables
 load_dotenv()
@@ -19,22 +20,33 @@ cloudinary.config(
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR.parent / "front_end"  # <-- correctly pointing to frontend
-
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG")
-
 ENVIRONMENT = os.getenv("DJANGO_ENV", "development")  # default to development
-
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET")
+STRIPE_LIVE_MODE = (os.getenv("STRIPE_LIVE_MODE", "False").strip().lower() == "true")
 
-STRIPE_WEBHOOK_SECRET = os.getenv("END_POINT_SECRET")
 
-STRIPE_LIVE_MODE = (
-    os.getenv("STRIPE_LIVE_MODE", "False").strip().lower()
-    == "true"
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = "mail.privateemail.com"
+EMAIL_PORT = 465
+
+EMAIL_USE_SSL = True
+EMAIL_USE_TLS = False
+
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+SERVER_EMAIL = EMAIL_HOST_USER
+
+ORDER_NOTIFICATION_EMAIL = os.environ.get(
+    "ORDER_NOTIFICATION_EMAIL",
+    EMAIL_HOST_USER
 )
 CORS_ALLOW_CREDENTIALS = True
 # Allowed Hosts
@@ -44,6 +56,7 @@ if ENVIRONMENT == "production":
         "www.enouza.com",
         "enouza-wlvkc.ondigitalocean.app",
         "enouza-h0mx.onrender.com",
+        
     ]
 
     CSRF_TRUSTED_ORIGINS = [
@@ -68,7 +81,7 @@ if ENVIRONMENT == "production":
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 else:
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "enouza.com", 'www.enouza.com' ]
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "enouza.com", 'www.enouza.com', "5888-2a0c-5a87-8c04-d700-b40d-eb5-b1c5-762f.ngrok-free.app" ]
 
     CSRF_TRUSTED_ORIGINS = [
         "http://localhost:5173",

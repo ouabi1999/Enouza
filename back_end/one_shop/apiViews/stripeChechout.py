@@ -11,134 +11,145 @@ from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
+import os
+from ..models import Orders, StripeWebhookEvent
 
-from ..models import Orders
-from ..serializer import (
-    OrderSerializer,
-    CheckoutSerializer,
-)
+from ..serializer import OrderSerializer, CheckoutSerializer
 
-from ..services.stripe_service import (
-    create_payment_intent,
-    to_stripe_amount,
-    from_stripe_amount,
-    get_payment_method_type,
-)
-
+from ..services.stripe_service import to_stripe_amount, from_stripe_amount, get_payment_method_type
+from ..services.notifications import send_payment_notification
 
 logger = logging.getLogger(__name__)
 
+STRIPE_WEBHOOK_SECRET =  settings.STRIPE_WEBHOOK_SECRET
 
 # ==========================================
 # CREATE PAYMENT INTENT
 # ==========================================
 
+
 class CreatePaymentIntentView(APIView):
     """
     Creates a PaymentIntent with tax calculation.
     """
+
     def post(self, request, *args, **kwargs):
         try:
             data = request.data
             currency = data.get("currency", "usd")
-            items = data.get('ordered_items', [])
+            items = data.get("ordered_items", [])
             locale = data.get("locale", "auto")
 
             # Calculate total order amount including tax
-            
+
             # Create the PaymentIntent
             intent = stripe.PaymentIntent.create(
-                amount=data.get('total_price'),
-                metadata = data,
-                currency= currency,
-                receipt_email =  data["email"],
-                automatic_payment_methods={'enabled': True},
-               
+                amount=data.get("total_price"),
+                metadata=data,
+                currency=currency,
+                receipt_email=data["email"],
+                automatic_payment_methods={"enabled": True},
             )
-            
-            
-            return Response({
-                'clientSecret': intent['client_secret'],
-                # Link for demo purposes only
-                'dpmCheckerLink': f'https://dashboard.stripe.com/settings/payment_methods/review?transaction_id={intent["id"]}',
-            }, status=status.HTTP_200_OK)
-        
+
+            return Response(
+                {
+                    "clientSecret": intent["client_secret"],
+                    # Link for demo purposes only
+                    "dpmCheckerLink": f'https://dashboard.stripe.com/settings/payment_methods/review?transaction_id={intent["id"]}',
+                },
+                status=status.HTTP_200_OK,
+            )
+
         except Exception as e:
-            return Response({'error': str(e)}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
 
 
-# ==========================================
-# STRIPE WEBHOOK
-# ==========================================
+
+
 
 class StripeWebhookView(APIView):
 
     authentication_classes = []
-
     permission_classes = [AllowAny]
+
+    # ==========================================
+    # WEBHOOK ENTRY POINT
+    # ==========================================
 
     def post(self, request, *args, **kwargs):
 
         payload = request.body
+        sig_header = request.META.get("HTTP_STRIPE_SIGNATURE")
+        endpoint_secret = (STRIPE_WEBHOOK_SECRET or "").strip()
 
-        sig_header = request.headers.get(
-            "Stripe-Signature"
-        )
-
-        endpoint_secret = settings.STRIPE_WEBHOOK_SECRET
+        # ==========================================
+        # CHECK WEBHOOK CONFIGURATION
+        # ==========================================
 
         if not endpoint_secret:
 
-            logger.error(
-                "Stripe webhook secret is missing."
-            )
+            logger.error("Stripe webhook secret is missing.")
 
             return Response(
-                {"success": False},
+                {"success": False, "error": "Missing webhook secret."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
         if not sig_header:
 
+            logger.error("Stripe signature header is missing.")
+
             return Response(
-                {
-                    "success": False,
-                    "error": "Missing signature."
-                },
+                {"success": False, "error": "Missing signature."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
         # ==========================================
-        # VERIFY SIGNATURE
+        # VERIFY STRIPE SIGNATURE
         # ==========================================
 
         try:
 
             event = stripe.Webhook.construct_event(
-                payload,
-                sig_header,
-                endpoint_secret
+                payload=payload,
+                sig_header=sig_header,
+                secret=endpoint_secret,
             )
 
-        except ValueError:
+        except stripe.SignatureVerificationError as e:
 
-            logger.warning(
-                "Invalid Stripe webhook payload."
+            logger.exception(
+                "STRIPE SIGNATURE ERROR: %s",
+                str(e)
+            )
+
+            logger.error(
+                "Webhook diagnostics: secret_loaded=%s, "
+                "secret_length=%s, signature_present=%s, "
+                "payload_length=%s",
+                bool(endpoint_secret),
+                len(endpoint_secret),
+                bool(sig_header),
+                len(payload),
             )
 
             return Response(
-                {"success": False},
+                {
+                    "success": False,
+                    "error": "Invalid Stripe webhook signature."
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        except stripe.SignatureVerificationError:
+        except ValueError as e:
 
-            logger.warning(
-                "Invalid Stripe webhook signature."
+            logger.error(
+                "STRIPE PAYLOAD ERROR: %s",
+                str(e)
             )
 
             return Response(
-                {"success": False},
+                {"success": False, "error": "Invalid payload."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -148,61 +159,164 @@ class StripeWebhookView(APIView):
 
         if event["livemode"] != settings.STRIPE_LIVE_MODE:
 
-            logger.error(
-                "Stripe webhook environment mismatch."
-            )
+            logger.error("Stripe webhook environment mismatch.")
 
             return Response(
-                {"success": False},
+                {"success": False, "error": "Environment mismatch."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        event_id = event["id"]
         event_type = event["type"]
-
         event_data = event["data"]["object"]
 
+        logger.info(
+            "Stripe webhook received: %s | Event ID: %s",
+            event_type,
+            event_id
+        )
+
         # ==========================================
-        # PROCESS EVENT
+        # SUPPORTED EVENTS
+        # ==========================================
+
+        supported_events = {
+            "payment_intent.succeeded",
+            "payment_intent.payment_failed",
+            "payment_intent.canceled",
+            "payment_intent.processing",
+        }
+
+        if event_type not in supported_events:
+
+            logger.info(
+                "Unhandled Stripe event: %s",
+                event_type
+            )
+
+            return Response(
+                {"success": True},
+                status=status.HTTP_200_OK
+            )
+
+        # ==========================================
+        # PROCESS EVENT ONCE
         # ==========================================
 
         try:
 
-            if event_type == "payment_intent.succeeded":
+            with transaction.atomic():
 
-                self.handle_payment_succeeded(
-                    event_data
+                # Unique constraint prevents duplicate event processing.
+                StripeWebhookEvent.objects.create(
+                    stripe_event_id=event_id,
+                    event_type=event_type,
                 )
 
-            elif event_type == "payment_intent.payment_failed":
+                # ==========================================
+                # PAYMENT SUCCEEDED
+                # ==========================================
 
-                self.handle_payment_failed(
-                    event_data
+                if event_type == "payment_intent.succeeded":
+
+                    self.handle_payment_succeeded(event_data)
+
+                # ==========================================
+                # PAYMENT FAILED
+                # ==========================================
+
+                elif event_type == "payment_intent.payment_failed":
+
+                    self.handle_payment_failed(event_data)
+
+                # ==========================================
+                # PAYMENT CANCELLED
+                # ==========================================
+
+                elif event_type == "payment_intent.canceled":
+
+                    self.handle_payment_cancelled(event_data)
+
+                # ==========================================
+                # PAYMENT PROCESSING
+                # ==========================================
+
+                elif event_type == "payment_intent.processing":
+
+                    self.handle_payment_processing(event_data)
+
+                # ==========================================
+                # GET UPDATED ORDER
+                # ==========================================
+
+                order = Orders.objects.filter(
+                    stripe_payment_intent_id=event_data["id"]
+                ).first()
+
+                # ==========================================
+                # SEND EMAIL AFTER DATABASE COMMIT
+                # ==========================================
+
+                transaction.on_commit(
+                    lambda event_type=event_type,
+                           event_data=event_data,
+                           order=order: send_payment_notification(
+                               event_type=event_type,
+                               payment_intent=event_data,
+                               order=order,
+                           )
                 )
 
-            elif event_type == "payment_intent.canceled":
+            logger.info(
+                "Stripe event successfully processed: %s",
+                event_id
+            )
 
-                self.handle_payment_cancelled(
-                    event_data
-                )
+        # ==========================================
+        # DUPLICATE EVENT
+        # ==========================================
 
-            elif event_type == "payment_intent.processing":
+        except IntegrityError:
 
-                self.handle_payment_processing(
-                    event_data
-                )
+            # The transaction has already rolled back here.
+            # Check whether this exact Stripe event was processed.
 
-            else:
+            if StripeWebhookEvent.objects.filter(
+                stripe_event_id=event_id
+            ).exists():
 
                 logger.info(
-                    "Unhandled Stripe event: %s",
-                    event_type
+                    "Duplicate Stripe event ignored: %s",
+                    event_id
                 )
+
+                return Response(
+                    {
+                        "success": True,
+                        "duplicate": True
+                    },
+                    status=status.HTTP_200_OK
+                )
+
+            logger.exception(
+                "Database integrity error processing Stripe event: %s",
+                event_id
+            )
+
+            return Response(
+                {"success": False},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        # ==========================================
+        # OTHER PROCESSING ERRORS
+        # ==========================================
 
         except Exception:
 
             logger.exception(
                 "Stripe event processing failed: %s",
-                event["id"]
+                event_id
             )
 
             return Response(
@@ -225,9 +339,7 @@ class StripeWebhookView(APIView):
 
         if payment_intent["status"] != "succeeded":
 
-            raise ValueError(
-                "PaymentIntent has not succeeded."
-            )
+            raise ValueError("PaymentIntent has not succeeded.")
 
         metadata = dict(
             payment_intent.get("metadata") or {}
@@ -242,8 +354,9 @@ class StripeWebhookView(APIView):
                 payment_intent
             )
 
+        # Retrieve payment method type using PaymentIntent ID
         payment_method_type = get_payment_method_type(
-            payment_intent
+            payment_intent_id
         )
 
         with transaction.atomic():
@@ -253,10 +366,7 @@ class StripeWebhookView(APIView):
             )
 
             # Verify PaymentIntent ownership
-            if (
-                order.stripe_payment_intent_id
-                != payment_intent_id
-            ):
+            if order.stripe_payment_intent_id != payment_intent_id:
 
                 raise ValueError(
                     "PaymentIntent does not match order."
@@ -265,19 +375,12 @@ class StripeWebhookView(APIView):
             # Verify payment provider
             if order.payment_provider != "stripe":
 
-                raise ValueError(
-                    "Invalid payment provider."
-                )
+                raise ValueError("Invalid payment provider.")
 
             # Verify currency
-            if (
-                order.currency.lower()
-                != payment_intent["currency"].lower()
-            ):
+            if order.currency.lower() != payment_intent["currency"].lower():
 
-                raise ValueError(
-                    "Payment currency mismatch."
-                )
+                raise ValueError("Payment currency mismatch.")
 
             # Verify expected amount
             expected_amount = to_stripe_amount(
@@ -285,20 +388,12 @@ class StripeWebhookView(APIView):
                 order.currency
             )
 
-            if (
-                payment_intent["amount_received"]
-                != expected_amount
-            ):
+            if payment_intent["amount_received"] != expected_amount:
 
-                raise ValueError(
-                    "Payment amount mismatch."
-                )
+                raise ValueError("Payment amount mismatch.")
 
-            # Prevent duplicate processing
-            if order.payment_status in [
-                "paid",
-                "refunded"
-            ]:
+            # Prevent duplicate payment updates
+            if order.payment_status in ["paid", "refunded"]:
 
                 return
 
@@ -372,9 +467,7 @@ class StripeWebhookView(APIView):
 
         if total_price <= 0:
 
-            raise ValueError(
-                "Invalid legacy payment amount."
-            )
+            raise ValueError("Invalid legacy payment amount.")
 
         ordered_items = metadata.get(
             "ordered_items",
@@ -383,27 +476,73 @@ class StripeWebhookView(APIView):
 
         if isinstance(ordered_items, str):
 
-            ordered_items = json.loads(
-                ordered_items
-            )
+            ordered_items = json.loads(ordered_items)
 
         payment_method_type = get_payment_method_type(
-            payment_intent
+            payment_intent_id
         )
 
+        # ==========================================
+        # CUSTOMER INFORMATION
+        # ==========================================
+
+        first_name = metadata.get(
+            "first_name",
+            ""
+        ).strip()
+
+        last_name = metadata.get(
+            "last_name",
+            ""
+        ).strip()
+
+        client_name = f"{first_name} {last_name}".strip()
+
+        client_email = metadata.get(
+            "email",
+            ""
+        ).strip()
+
+        client_phone_number = (
+            metadata.get("phone_number")
+            or metadata.get("phoneNumber")
+            or ""
+        )
+
+        client_country = metadata.get(
+            "country",
+            ""
+        )
+
+        client_city = metadata.get(
+            "city",
+            ""
+        )
+
+        if not client_name:
+
+            client_name = "Unknown customer"
+
+        if not client_email:
+
+            raise ValueError(
+                "Legacy Stripe payment is missing customer email metadata."
+            )
+
+        # ==========================================
+        # ADDRESS INFORMATION
+        # ==========================================
+
         address = {
-            "first_name": metadata.get("first_name", ""),
-            "last_name": metadata.get("last_name", ""),
-            "email": metadata.get("email", ""),
-            "phone_number": metadata.get(
-                "phone_number",
-                metadata.get("phoneNumber", "")
-            ),
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": client_email,
+            "phone_number": client_phone_number,
             "address1": metadata.get("address1", ""),
             "address2": metadata.get("address2", ""),
-            "city": metadata.get("city", ""),
+            "city": client_city,
             "state": metadata.get("state", ""),
-            "country": metadata.get("country", ""),
+            "country": client_country,
             "zipcode": metadata.get("zipcode", ""),
         }
 
@@ -422,12 +561,24 @@ class StripeWebhookView(APIView):
             raise_exception=True
         )
 
+        # ==========================================
+        # CREATE LEGACY ORDER
+        # ==========================================
+
         try:
 
             with transaction.atomic():
 
                 order = serializer.save(
 
+                    # Customer snapshot fields
+                    client_name=client_name,
+                    client_email=client_email,
+                    client_phone_number=client_phone_number,
+                    client_country=client_country,
+                    client_city=client_city,
+
+                    # Order information
                     total_price=total_price,
 
                     shipping_price=metadata.get(
@@ -442,6 +593,7 @@ class StripeWebhookView(APIView):
 
                     currency=currency,
 
+                    # Payment information
                     payment_provider="stripe",
 
                     payment_method=(
@@ -450,10 +602,10 @@ class StripeWebhookView(APIView):
 
                     payment_status="paid",
 
-                    # Legacy prices were not independently
-                    # validated. Keep pending for manual review.
+                    # Legacy payments require manual review
                     order_status="pending",
 
+                    # Stripe information
                     stripe_payment_intent_id=payment_intent_id,
 
                     stripe_payment_method_id=payment_intent.get(
@@ -474,7 +626,7 @@ class StripeWebhookView(APIView):
 
         except IntegrityError:
 
-            # Handle simultaneous webhook deliveries.
+            # Handle simultaneous order creation
             if Orders.objects.filter(
                 stripe_payment_intent_id=payment_intent_id
             ).exists():
@@ -491,18 +643,18 @@ class StripeWebhookView(APIView):
 
         with transaction.atomic():
 
-            order = Orders.objects.select_for_update().filter(
-                stripe_payment_intent_id=payment_intent["id"]
-            ).first()
+            order = (
+                Orders.objects.select_for_update()
+                .filter(
+                    stripe_payment_intent_id=payment_intent["id"]
+                )
+                .first()
+            )
 
             if not order:
                 return
 
-            if order.payment_status in [
-                "paid",
-                "refunded"
-            ]:
-
+            if order.payment_status in ["paid", "refunded"]:
                 return
 
             if order.order_status == "cancelled":
@@ -525,18 +677,18 @@ class StripeWebhookView(APIView):
 
         with transaction.atomic():
 
-            order = Orders.objects.select_for_update().filter(
-                stripe_payment_intent_id=payment_intent["id"]
-            ).first()
+            order = (
+                Orders.objects.select_for_update()
+                .filter(
+                    stripe_payment_intent_id=payment_intent["id"]
+                )
+                .first()
+            )
 
             if not order:
                 return
 
-            if order.payment_status in [
-                "paid",
-                "refunded"
-            ]:
-
+            if order.payment_status in ["paid", "refunded"]:
                 return
 
             if order.order_status == "cancelled":
@@ -559,22 +711,21 @@ class StripeWebhookView(APIView):
 
         with transaction.atomic():
 
-            order = Orders.objects.select_for_update().filter(
-                stripe_payment_intent_id=payment_intent["id"]
-            ).first()
+            order = (
+                Orders.objects.select_for_update()
+                .filter(
+                    stripe_payment_intent_id=payment_intent["id"]
+                )
+                .first()
+            )
 
             if not order:
                 return
 
-            if order.payment_status in [
-                "paid",
-                "refunded"
-            ]:
-
+            if order.payment_status in ["paid", "refunded"]:
                 return
 
             order.payment_status = "failed"
-
             order.order_status = "cancelled"
 
             order.save(

@@ -128,13 +128,17 @@ class CheckoutSerializer(serializers.Serializer):
     )
 
 
+
 # ==========================================
 # ORDER SERIALIZER
 # ==========================================
 
 class OrderSerializer(serializers.ModelSerializer):
 
-    address = AddressSerializer()
+    address = AddressSerializer(
+        required=False,
+        allow_null=True,
+    )
 
     class Meta:
         model = Orders
@@ -214,11 +218,15 @@ class OrderSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
 
-        address_data = validated_data.pop("address")
+        address_data = validated_data.pop("address", None)
 
-        address = Address.objects.create(
-            **address_data
-        )
+        address = None
+
+        if address_data is not None:
+
+            address = Address.objects.create(
+                **address_data
+            )
 
         order = Orders.objects.create(
             address=address,
@@ -226,6 +234,7 @@ class OrderSerializer(serializers.ModelSerializer):
         )
 
         return order
+
 
 
 class UpdatePasswordSerializer(serializers.Serializer):

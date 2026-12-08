@@ -132,7 +132,12 @@ class Orders(models.Model):
         null=True,
         blank=True
     )
-
+    client_name = models.CharField(max_length=200, blank=True, null=True)
+    client_email = models.EmailField(blank=True, null=True)
+    client_phone_number = models.CharField(max_length=20, blank=True, null=True)
+    client_country = models.CharField(max_length=100, blank=True, null=True)
+    client_city = models.CharField(max_length=100, blank=True, null=True)
+     
     ordered_items = models.JSONField()
 
     shipping_method = models.CharField(max_length=100)
@@ -238,63 +243,30 @@ class Orders(models.Model):
         return f"Order {self.id} - {self.payment_method}"
     
     
-class OrderIntegration(models.Model):
 
-    class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PROCESSING = "processing", "Processing"
-        SYNCED = "synced", "Synced"
-        FAILED = "failed", "Failed"
-        CANCELLED = "cancelled", "Cancelled"
+class StripeWebhookEvent(models.Model):
 
-    order = models.ForeignKey(
-        Orders,
-        on_delete=models.PROTECT,
-        related_name="integrations"
+    stripe_event_id = models.CharField(
+        max_length=255,
+        unique=True,
     )
 
-    provider = models.CharField(max_length=50)
-
-    external_order_id = models.CharField(
-        max_length=150,
-        null=True,
-        blank=True
+    event_type = models.CharField(
+        max_length=100,
     )
 
-    status = models.CharField(
-        max_length=20,
-        choices=Status.choices,
-        default=Status.PENDING
+    processed_at = models.DateTimeField(
+        auto_now_add=True,
     )
-
-    response_data = models.JSONField(
-        null=True,
-        blank=True
-    )
-
-    error_message = models.TextField(
-        null=True,
-        blank=True
-    )
-
-    synced_at = models.DateTimeField(
-        null=True,
-        blank=True
-    )
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["order", "provider"],
-                name="unique_order_provider"
-            )
-        ]
 
     def __str__(self):
-        return f"Order {self.order_id} - {self.provider}"
+        return f"{self.event_type} - {self.stripe_event_id}"
+
+    class Meta:
+        ordering = ["-processed_at"]
+        verbose_name = "Stripe Webhook Event"
+        verbose_name_plural = "Stripe Webhook Events"
+
     
 class Rating(models.Model):
     id = models.BigAutoField(primary_key=True, unique=True)
