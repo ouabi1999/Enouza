@@ -2,7 +2,7 @@
   "header": {},
 
   "countdownSection": {
-    "specialOffer": "BLACK FRIDAY",
+    "specialOffer": "Holiday Special Offer",
     "offerEndsIn": "OFFER ENDS IN",
     "days": "Days",
     "hours": "Hours",
@@ -19,8 +19,8 @@
   
 
   "offersSection": {
-    "chooseOffer": "Black Friday Offer",
-    "bundleOffer": "Black Friday Bundle",
+    "chooseOffer": "Holiday Special Offer",
+    "bundleOffer": "Holiday Bundle",
     "duoOffer": "Duo Offer",
     "items_one": "Item",
     "items_other": "Items",

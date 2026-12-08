@@ -2,7 +2,7 @@
   "header": {},
 
 "countdownSection": {
-  "specialOffer": "BLACK FRIDAY",
+  "specialOffer": "Oferta Especial de Navidad",
   "offerEndsIn": "LA OFERTA TERMINA EN",
   "days": "Días",
   "hours": "Horas",
@@ -10,35 +10,34 @@
   "seconds": "Seg",
   "offerExpired": "La oferta ha terminado",
   "limitedTimeOffer": "Oferta por tiempo limitado",
-  "description": "Aprovecha esta oferta exclusiva antes de que termine la cuenta atrás.",
+  "description": "Disfruta de esta oferta exclusiva antes de que termine.",
   "shopNow": "Comprar ahora",
   "ariaLabel": "¡ÚLTIMA OPORTUNIDAD!"
 },
 
-  "offersSection": {
-    "chooseOffer": "Oferta exclusiva de Black Friday",
-    "bundleOffer": "Oferta de Black Friday",
-    "duoOffer": "Oferta dúo",
-    "items_one": "Artículo",
-    "items_other": "Artículos",
-    "itemNumber": "Artículo",
-    "extraDiscount": "",
-    "off": "de descuento extra",
-    "allItemsDiscount": "de descuento en todos los artículos",
-    "additionalDiscount": "de descuento en los artículos adicionales",
-    "selectVariant": "Seleccionar variante",
-    "extraSavings": "Ahorro adicional:",
-    "bundleDiscount": "Descuento del pack",
-    "bundleSavings": "Ahorro del pack",
-    "bundleTotal": "Total del pack",
-    "subtotalBeforeDiscount": "Subtotal",
-    "removeOffer": "Eliminar oferta",
-    "addItemsToCart": "Añadir al carrito",
-    "unavailable": "No disponible",
-    "insufficientStock": "Stock insuficiente para los artículos seleccionados.",
-    "unableToAdd": "No se han podido añadir los artículos seleccionados al carrito."
-  },
-
+"offersSection": {
+  "chooseOffer": "Oferta Especial de Navidad",
+  "bundleOffer": "Pack de Navidad",
+  "duoOffer": "Oferta Dúo",
+  "items_one": "Artículo",
+  "items_other": "Artículos",
+  "itemNumber": "Artículo",
+  "extraDiscount": "Extra",
+  "off": "de descuento",
+  "allItemsDiscount": "de descuento en todos los artículos",
+  "additionalDiscount": "de descuento en artículos adicionales",
+  "selectVariant": "Seleccionar variante",
+  "extraSavings": "Ahorro adicional:",
+  "bundleDiscount": "Descuento del pack",
+  "bundleSavings": "Ahorro del pack",
+  "bundleTotal": "Total del pack",
+  "subtotalBeforeDiscount": "Subtotal",
+  "removeOffer": "Eliminar oferta",
+  "addItemsToCart": "Añadir al carrito",
+  "unavailable": "No disponible",
+  "insufficientStock": "No hay suficiente stock para los artículos seleccionados.",
+  "unableToAdd": "No se han podido añadir los artículos seleccionados al carrito."
+},
 
 
 
