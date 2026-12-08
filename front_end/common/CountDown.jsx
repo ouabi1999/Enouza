@@ -1,17 +1,33 @@
+
 import React, { useEffect, useState } from "react";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 
 // =========================================================
 // OFFER CONFIGURATION
 // =========================================================
 
-const OFFER_DEADLINE = new Date("2026-12-15T23:59:59+01:00").getTime();
+const OFFER_DEADLINE_ISO = "2026-12-15T23:59:59+01:00";
+const OFFER_DEADLINE = new Date(OFFER_DEADLINE_ISO).getTime();
 
 const pad = (value) => String(value).padStart(2, "0");
 
+// ISO 8601 duration format
+const isoDuration = (value, key) => {
+  if (key === "days") return `P${value}D`;
+
+  const designator = {
+    hours: "H",
+    minutes: "M",
+    seconds: "S",
+  }[key];
+
+  return `PT${value}${designator}`;
+};
+
 const Countdown = () => {
   const { t, i18n } = useTranslation();
+
   const [timeLeft, setTimeLeft] = useState(null);
   const [expired, setExpired] = useState(false);
 
@@ -36,14 +52,16 @@ const Countdown = () => {
     };
 
     tick();
+
     const interval = setInterval(tick, 1000);
+
     return () => clearInterval(interval);
   }, []);
 
-  // Localized deadline label — informational, not promotional
   const deadlineLabel = new Intl.DateTimeFormat(i18n.language, {
     month: "short",
     day: "numeric",
+    year: "numeric",
   }).format(new Date(OFFER_DEADLINE));
 
   const units = [
@@ -53,30 +71,33 @@ const Countdown = () => {
     { value: timeLeft?.seconds ?? 0, key: "seconds" },
   ];
 
+  // =========================================================
+  // EXPIRED STATE
+  // =========================================================
+
   if (expired) {
     return (
-      <Wrapper>
-        <OfferDivider>
-          <DividerLine />
-          <OfferLabel>
-            {t("countdownSection.limitedTimeOffer")}
-          </OfferLabel>
-          <DividerLine />
-        </OfferDivider>
+      <Wrapper role="status" aria-live="polite">
+        <TopRow>
+          <Caption>
+            <AccentDot />
+            {t("countdownSection.offerExpired", {
+              defaultValue: "Offer has ended",
+            })}
+          </Caption>
 
-        <ExpiredMessage>
-          {t("countdownSection.offerEnded", {
-            defaultValue: "Offer ended {{date}}",
-            date: deadlineLabel,
-          })}
-        </ExpiredMessage>
+          <DateLabel>{deadlineLabel}</DateLabel>
+        </TopRow>
       </Wrapper>
     );
   }
 
   if (!timeLeft) return null;
 
-  // Full spoken sentence for screen readers — actual values, not a generic phrase
+  // =========================================================
+  // ACCESSIBILITY
+  // =========================================================
+
   const ariaLabel = t("countdownSection.ariaLabel", {
     defaultValue:
       "Offer ends {{date}}. Time remaining: {{days}} days, {{hours}} hours, {{minutes}} minutes.",
@@ -84,37 +105,42 @@ const Countdown = () => {
     ...timeLeft,
   });
 
+  // =========================================================
+  // RENDER
+  // =========================================================
+
   return (
-    <Wrapper role="timer" aria-label={ariaLabel} aria-live="off">
-      <OfferDivider>
-        <DividerLine />
-
-        <OfferLabel>
+    <Wrapper
+      role="timer"
+      aria-label={ariaLabel}
+      aria-live="off"
+    >
+      <TopRow>
+        <Caption>
           <AccentDot />
-          {t("countdownSection.limitedTimeOffer")}
-        </OfferLabel>
+          {t("countdownSection.offerEndsIn", {
+            defaultValue: "BLACK FRIDAY OFFER",
+          })}
+        </Caption>
 
-        <DividerLine />
-      </OfferDivider>
+        <DateLabel>{deadlineLabel}</DateLabel>
+      </TopRow>
 
-      {/* Visual timer hidden from AT — aria-label on Wrapper carries the sentence */}
-      <Timer aria-hidden="true">
-        {units.map((unit, index) => (
-          <React.Fragment key={unit.key}>
-            <Cell>
-              <Digits dateTime={`P${unit.value}${unit.key[0].toUpperCase()}`}>
-                {pad(unit.value)}
-              </Digits>
+      <CountdownRow aria-hidden="true">
+        {units.map((unit) => (
+          <Cell key={unit.key}>
+            <Digits dateTime={isoDuration(unit.value, unit.key)}>
+              {pad(unit.value)}
+            </Digits>
 
-              <Label>{t(`countdownSection.${unit.key}`)}</Label>
-            </Cell>
-
-            {index < units.length - 1 && (
-              <Separator aria-hidden="true">:</Separator>
-            )}
-          </React.Fragment>
+            <Label>
+              {t(`countdownSection.${unit.key}`, {
+                defaultValue: unit.key,
+              })}
+            </Label>
+          </Cell>
         ))}
-      </Timer>
+      </CountdownRow>
     </Wrapper>
   );
 };
@@ -122,206 +148,152 @@ const Countdown = () => {
 export default Countdown;
 
 // =========================================================
-// ANIMATIONS
-// =========================================================
-
-const softPulse = keyframes`
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.4; }
-`;
-
-// =========================================================
-// MAIN WRAPPER
+// STYLING — ENOUZA CREAM & TERRACOTTA
 // =========================================================
 
 const Wrapper = styled.section`
   width: 100%;
-  max-width: 650px;
+  max-width: 100%;
   min-width: 0;
-  margin: 12px auto;
-  padding: 13px 15px;
   box-sizing: border-box;
 
-  border-radius: 8px;
+  margin: 12px 0;
+  padding: 11px 13px;
 
-  color: #1D1C1A;
+  background: #F5EDE4;
+  border: 1px solid #E5D8CC;
+
+  color: #49372D;
   font-family: inherit;
 
   @media (max-width: 600px) {
-    padding: 11px 13px;
-    margin: 10px auto;
+    margin: 10px 0;
+    padding: 10px 11px;
   }
 
   @media (max-width: 360px) {
-    padding: 9px 11px;
-    margin: 8px auto;
+    padding: 9px;
   }
 `;
 
-// =========================================================
-// OFFER DIVIDER
-// =========================================================
-
-const OfferDivider = styled.div`
+const TopRow = styled.div`
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
-  margin-bottom: 12px;
-
-  @media (max-width: 480px) {
-    gap: 7px;
-    margin-bottom: 10px;
-  }
+  margin-bottom: 10px;
 `;
 
-const DividerLine = styled.span`
-  flex: 1;
-  min-width: 12px;
-  height: 1px;
-  background: #B39A76;
-  opacity: 0.8;
-`;
-
-const OfferLabel = styled.span`
+const Caption = styled.span`
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 7px;
+
+  color: #49372D;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  line-height: 1.4;
+
   min-width: 0;
 
-  color: #806947;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-
-  @media (max-width: 480px) {
-    gap: 5px;
-    font-size: 8px;
-    letter-spacing: 0.8px;
-  }
-
   @media (max-width: 360px) {
-    font-size: 7px;
-    letter-spacing: 0.5px;
+    font-size: 8px;
+    letter-spacing: 0.07em;
   }
 `;
 
 const AccentDot = styled.span`
-  width: 5px;
-  height: 5px;
-  flex: 0 0 5px;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
   border-radius: 50%;
-  background: #B39A76;
+  background: #B4775D;
+`;
 
-  animation: ${softPulse} 2s ease-in-out infinite;
+const DateLabel = styled.span`
+  color: #987D6D;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  line-height: 1.4;
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  @media (max-width: 360px) {
+    font-size: 9px;
   }
 `;
 
-// =========================================================
-// TIMER
-// =========================================================
-
-const Timer = styled.div`
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 13px;
-  min-width: 0;
+const CountdownRow = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
   direction: ltr;
+  min-width: 0;
 
-  @media (max-width: 480px) {
-    gap: 9px;
-  }
-
-  @media (max-width: 360px) {
-    gap: 6px;
-  }
+  border-top: 1px solid #E5D8CC;
+  padding-top: 9px;
 `;
 
 const Cell = styled.div`
-  display: inline-flex;
+  display: flex;
   align-items: baseline;
   justify-content: center;
   gap: 5px;
-  min-width: 0;
 
-  @media (max-width: 480px) {
-    gap: 3px;
+  min-width: 0;
+  text-align: center;
+  position: relative;
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 10%;
+    height: 80%;
+    width: 1px;
+    background: #E5D8CC;
   }
 
   @media (max-width: 360px) {
-    gap: 2px;
+    gap: 3px;
   }
 `;
 
 const Digits = styled.time`
-  color: #1D1C1A;
-  font-size: 25px;
-  font-weight: 600;
+  color: #49372D;
+  font-size: 22px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.045em;
   line-height: 1;
-  white-space: nowrap;
 
   @media (max-width: 600px) {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   @media (max-width: 380px) {
-    font-size: 18px;
+    font-size: 17px;
   }
 `;
 
 const Label = styled.span`
-  color: #967D5B;
+  color: #987D6D;
   font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.075em;
   text-transform: uppercase;
-  white-space: nowrap;
-
-  @media (max-width: 480px) {
-    font-size: 7px;
-    letter-spacing: 0.2px;
-  }
-
-  @media (max-width: 360px) {
-    font-size: 6px;
-  }
-`;
-
-const Separator = styled.span`
-  color: #B39A76;
-  font-size: 19px;
-  font-weight: 400;
   line-height: 1;
-  transform: translateY(-2px);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   @media (max-width: 380px) {
-    font-size: 15px;
+    font-size: 7px;
+    letter-spacing: 0.025em;
   }
-`;
-
-// =========================================================
-// EXPIRED
-// =========================================================
-
-const ExpiredMessage = styled.p`
-  margin: 0;
-  padding: 5px 0;
-
-  color: #806947;
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
 `;

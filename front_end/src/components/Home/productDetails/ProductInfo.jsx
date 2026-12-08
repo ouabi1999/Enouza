@@ -384,12 +384,7 @@ add_bundle_to_cart,
           )}
         </PriceLine>
 
-        <PriceNote>
-          <VerifiedOutlinedIcon />
-          <span>
-            {t("productInfo.secure_purchase_premium_quality")}
-          </span>
-        </PriceNote>
+        
                  <Countdown title="specialOffer" />
       </PriceBlock>
 
@@ -705,73 +700,68 @@ const ComparePrice = styled.span`
 `;
 
 
+
 const SaveBadge = styled.span`
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 4px 8px;
 
-  background: #99774a;
-  color: #ffffff;
+  padding: 5px 10px;
+
+    background: #9b815f;
+
+  color: #FFFFFF;
 
   font-size: 0.63rem;
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.3;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.075em;
   text-transform: uppercase;
   white-space: nowrap;
 
-  /* Soft, continuous attention glow */
-  animation: saveBadgeGlow 2.2s ease-in-out infinite;
+  border: 1px solid rgba(73, 55, 45, 0.08);
 
-  /* Moving light reflection */
+  /* Subtle premium light reflection */
   &::after {
     content: "";
     position: absolute;
     top: -50%;
-    left: -80%;
-    width: 45%;
+    left: -100%;
+    width: 40%;
     height: 200%;
+
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0.32),
       transparent
     );
+
     transform: skewX(-22deg);
-    animation: saveBadgeShine 3s ease-in-out infinite;
+    animation: saveBadgeShine 4s ease-in-out infinite;
     pointer-events: none;
   }
 
-  @keyframes saveBadgeGlow {
-    0%, 100% {
-      box-shadow: 0 0 0 rgba(155, 129, 95, 0);
-    }
-    50% {
-      box-shadow: 0 0 10px rgba(155, 129, 95, 0.38);
-    }
-  }
-
   @keyframes saveBadgeShine {
-    0%, 15% {
-      left: -80%;
+    0%, 65% {
+      left: -100%;
     }
-    55%, 100% {
-      left: 140%;
+
+    100% {
+      left: 150%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
-
     &::after {
       animation: none;
       display: none;
     }
   }
 `;
+
 
 
 const PriceNote = styled.div`
