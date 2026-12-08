@@ -1,21 +1,20 @@
+
 import React, { useEffect, useState } from "react";
+import styled, { keyframes } from "styled-components";
 import { useTranslation } from "react-i18next";
-import styled from "styled-components";
 
 // =========================================================
 // OFFER CONFIGURATION
 // =========================================================
 
-// One shared deadline for every visitor.
-// Update this date when launching a new promotion.
-// Deadline: October 31, 2026, at 23:59:59 in Spain (CET).
 const OFFER_DEADLINE = new Date(
-  "2026-10-28T23:59:59+01:00"
-).getTime();;
+  "2026-12-15T23:59:59+01:00"
+).getTime();
 
-const Countdown = ({ title = "specialOffer" }) => {
-  const [timeLeft, setTimeLeft] = useState(null);
+const Countdown = () => {
   const { t } = useTranslation();
+  const [timeLeft, setTimeLeft] = useState(null);
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
     const updateCountdown = () => {
@@ -23,8 +22,11 @@ const Countdown = ({ title = "specialOffer" }) => {
 
       if (difference <= 0) {
         setTimeLeft(null);
+        setExpired(true);
         return;
       }
+
+      setExpired(false);
 
       setTimeLeft({
         days: Math.floor(difference / 86400000),
@@ -41,168 +43,366 @@ const Countdown = ({ title = "specialOffer" }) => {
     return () => clearInterval(interval);
   }, []);
 
-  // Hide the offer after expiration.
+  if (expired) {
+    return (
+      <Banner>
+        <ExpiredMessage>
+          {t("countdownSection.offerExpired")}
+        </ExpiredMessage>
+      </Banner>
+    );
+  }
+
   if (!timeLeft) return null;
 
   const format = (value) => String(value).padStart(2, "0");
 
+  const units = [
+    { value: timeLeft.days, label: "days" },
+    { value: timeLeft.hours, label: "hours" },
+    { value: timeLeft.minutes, label: "minutes" },
+    { value: timeLeft.seconds, label: "seconds" },
+  ];
+
   return (
-    <Badge
+    <Banner
       role="timer"
-      aria-label={t("countdownSection.accessibilityLabel", {
-        days: timeLeft.days,
-        hours: timeLeft.hours,
-        minutes: timeLeft.minutes,
-        seconds: timeLeft.seconds,
-      })}
+      aria-label={t("countdownSection.ariaLabel")}
+      aria-live="off"
     >
-      <OfferLabel>
-        {t(`countdownSection.${title}`)}
-      </OfferLabel>
+      <TopLine>
+        <OfferLabel>
+          <AccentDot />
+          <span>
+            {t("countdownSection.limitedTimeOffer")}
+          </span>
+        </OfferLabel>
 
-      <Divider />
+        <BrandMark>ENOUZA</BrandMark>
+      </TopLine>
 
-      <ClockIcon aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </svg>
-      </ClockIcon>
+      <MainContent>
+        <OfferInfo>
+          <Heading>
+            {t("countdownSection.specialOffer")}
+          </Heading>
 
-      <Time>
-        {timeLeft.days > 0 && (
-          <>
-            <TimeUnit>
-              {timeLeft.days}d
-            </TimeUnit>
+          <LastChance>
+            {t("countdownSection.ariaLabel")}
+          </LastChance>
+        </OfferInfo>
 
-            <Separator>:</Separator>
-          </>
-        )}
+        <TimerGrid>
+          {units.map((unit) => (
+            <TimerBox key={unit.label}>
+              <Number>{format(unit.value)}</Number>
 
-        <TimeUnit>{format(timeLeft.hours)}</TimeUnit>
-        <Separator>:</Separator>
-
-        <TimeUnit>{format(timeLeft.minutes)}</TimeUnit>
-        <Separator>:</Separator>
-
-        <TimeUnit>{format(timeLeft.seconds)}</TimeUnit>
-      </Time>
-    </Badge>
+              <UnitLabel>
+                {t(`countdownSection.${unit.label}`)}
+              </UnitLabel>
+            </TimerBox>
+          ))}
+        </TimerGrid>
+      </MainContent>
+    </Banner>
   );
 };
 
 export default Countdown;
 
 // =========================================================
-// LUXURY STYLING
+// ANIMATIONS
 // =========================================================
 
-const Badge = styled.div`
+const softPulse = keyframes`
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+`;
+
+// =========================================================
+// BANNER
+// =========================================================
+
+const Banner = styled.section`
+  width: 100%;
+  max-width: 650px;
+  min-width: 0;
+  margin: 11px auto;
+  padding: 11px 13px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background: #F7F5F0;
+  border: 1px solid #DED4C4;
+  border-radius: 6px;
+
+  color: #1D1C1A;
+  font-family: inherit;
+
+  @media (max-width: 480px) {
+    padding: 9px 10px;
+    margin: 9px auto;
+  }
+
+  @media (max-width: 360px) {
+    padding: 8px;
+    margin: 8px auto;
+  }
+`;
+
+// =========================================================
+// TOP LINE
+// =========================================================
+
+const TopLine = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 9px;
+
+  @media (max-width: 480px) {
+    margin-bottom: 7px;
+  }
+`;
+
+const OfferLabel = styled.div`
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 7px;
+  min-width: 0;
 
-  min-height: 32px;
-  max-width: 100%;
-  padding: 5px 10px;
-  box-sizing: border-box;
-
-  background: #faf8f3;
-  border: 1px solid #e8dfcc;
-  border-radius: 3px;
-
-  color: #866c32;
-  font-family: inherit;
+  color: #806947;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
   line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
-  flex-shrink: 0;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   @media (max-width: 480px) {
     gap: 5px;
-    min-height: 29px;
-    padding: 4px 7px;
+    font-size: 8px;
+    letter-spacing: 0.6px;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 7px;
+    letter-spacing: 0.4px;
   }
 `;
 
-const OfferLabel = styled.span`
-  color: #866c32;
-  font-size: 12px;
+const AccentDot = styled.span`
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #B39A76;
+
+  animation: ${softPulse} 2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+const BrandMark = styled.span`
+  flex-shrink: 0;
+
+  color: #A18A6B;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+
+  @media (max-width: 360px) {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+`;
+
+// =========================================================
+// MAIN CONTENT
+// =========================================================
+
+const MainContent = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.7fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr);
+    gap: 7px;
+  }
+
+  @media (max-width: 360px) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.9fr);
+    gap: 5px;
+  }
+`;
+
+const OfferInfo = styled.div`
+  min-width: 0;
+  overflow: hidden;
+`;
+
+const Heading = styled.h2`
+  margin: 0;
+  overflow: hidden;
+
+  color: #1D1C1A;
+  font-size: clamp(13px, 2.4vw, 18px);
   font-weight: 700;
   letter-spacing: 0.5px;
+  line-height: 1.15;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  @media (max-width: 480px) {
+    font-size: clamp(11px, 3.5vw, 14px);
+    letter-spacing: 0.1px;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+`;
+
+const LastChance = styled.div`
+  margin-top: 5px;
+  overflow: hidden;
+
+  color: #967D5B;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  line-height: 1.2;
   text-transform: uppercase;
 
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
   @media (max-width: 480px) {
-    font-size: 10px;
-    letter-spacing: 0.3px;
+    margin-top: 4px;
+    font-size: 7px;
+    letter-spacing: 0.4px;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 6.5px;
+    letter-spacing: 0;
   }
 `;
 
-const Divider = styled.span`
-  width: 1px;
-  height: 14px;
+// =========================================================
+// COUNTDOWN
+// =========================================================
 
-  background: #e3d8c3;
-  flex-shrink: 0;
+const TimerGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+  direction: ltr;
 
   @media (max-width: 480px) {
-    height: 12px;
+    gap: 4px;
+  }
+
+  @media (max-width: 360px) {
+    gap: 3px;
   }
 `;
 
-const ClockIcon = styled.span`
-  display: inline-flex;
+const TimerBox = styled.div`
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  gap: 4px;
 
-  svg {
-    display: block;
-    width: 15px;
-    height: 15px;
-  }
+  min-width: 0;
+  padding: 7px 2px 6px;
+  box-sizing: border-box;
+
+  background: #EAE4DA;
+  border: 1px solid #DED4C4;
+  border-radius: 4px;
 
   @media (max-width: 480px) {
-    svg {
-      width: 13px;
-      height: 13px;
-    }
+    gap: 3px;
+    padding: 7px 1px 6px;
+  }
+
+  @media (max-width: 360px) {
+    padding: 6px 0 5px;
   }
 `;
 
-const Time = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-
-  font-size: 14px;
+const Number = styled.span`
+  color: #1D1C1A;
+  font-size: 19px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.15px;
+  line-height: 1;
 
-  color: #866c32;
+  white-space: nowrap;
 
   @media (max-width: 480px) {
-    gap: 2px;
-    font-size: 11px;
+    font-size: clamp(15px, 4.8vw, 19px);
+  }
+
+  @media (max-width: 360px) {
+    font-size: 15px;
   }
 `;
 
-const TimeUnit = styled.span`
-  min-width: 14px;
-  text-align: center;
+const UnitLabel = styled.span`
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+
+  color: #806947;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1;
+
+  white-space: nowrap;
+  text-overflow: clip;
+
+  @media (max-width: 480px) {
+    font-size: 7px;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 6px;
+  }
 `;
 
-const Separator = styled.span`
-  color: #c4b18d;
-  font-size: 13px;
-  font-weight: 400;
+const ExpiredMessage = styled.p`
+  margin: 0;
+  padding: 4px 0;
+
+  color: #806947;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
 `;

@@ -364,7 +364,6 @@ add_bundle_to_cart,
         <div style={{display:"flex", justifyContent:"space-between", alignItems:"baseline" , marginBottom:"9px"
         }}>
 
-          <Countdown title="specialOffer" />
         </div>
         <PriceLine>
           <ProductPrice>
@@ -391,6 +390,7 @@ add_bundle_to_cart,
             {t("productInfo.secure_purchase_premium_quality")}
           </span>
         </PriceNote>
+                 <Countdown title="specialOffer" />
       </PriceBlock>
 
       <AttributesWrapper>

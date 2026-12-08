@@ -2,7 +2,7 @@
   "header": {},
 
   "countdownSection": {
-    "specialOffer": "Special Offer",
+    "specialOffer": "BLACK FRIDAY",
     "offerEndsIn": "OFFER ENDS IN",
     "days": "Days",
     "hours": "Hours",
@@ -12,15 +12,15 @@
     "limitedTimeOffer": "Limited-Time Offer",
     "description": "Enjoy this exclusive offer before time runs out.",
     "shopNow": "Shop Now",
-    "ariaLabel": "Time remaining for this special offer"
+    "ariaLabel": "LAST CHANCE!"
   },
 
 
   
 
   "offersSection": {
-    "chooseOffer": "Exclusive Holiday Offer",
-    "bundleOffer": "Holiday Offer",
+    "chooseOffer": "Black Friday Offer",
+    "bundleOffer": "Black Friday Bundle",
     "duoOffer": "Duo Offer",
     "items_one": "Item",
     "items_other": "Items",

@@ -1,24 +1,23 @@
 {
   "header": {},
 
-  "countdownSection": {
-    "specialOffer": "Oferta especial",
-    "offerEndsIn": "LA OFERTA TERMINA EN",
-    "days": "Días",
-    "hours": "Horas",
-    "minutes": "Minutos",
-    "seconds": "Segundos",
-    "offerExpired": "La oferta ha finalizado",
-    "limitedTimeOffer": "Oferta por tiempo limitado",
-    "description": "Aprovecha esta oferta exclusiva antes de que se agote el tiempo.",
-    "shopNow": "Comprar ahora",
-    "ariaLabel": "Tiempo restante de esta oferta especial"
-  },
-
+"countdownSection": {
+  "specialOffer": "BLACK FRIDAY",
+  "offerEndsIn": "LA OFERTA TERMINA EN",
+  "days": "Días",
+  "hours": "Horas",
+  "minutes": "Min",
+  "seconds": "Seg",
+  "offerExpired": "La oferta ha terminado",
+  "limitedTimeOffer": "Oferta por tiempo limitado",
+  "description": "Aprovecha esta oferta exclusiva antes de que termine la cuenta atrás.",
+  "shopNow": "Comprar ahora",
+  "ariaLabel": "¡ÚLTIMA OPORTUNIDAD!"
+},
 
   "offersSection": {
-    "chooseOffer": "Oferta exclusiva de Navidad",
-    "bundleOffer": "Oferta navideña",
+    "chooseOffer": "Oferta exclusiva de Black Friday",
+    "bundleOffer": "Oferta de Black Friday",
     "duoOffer": "Oferta dúo",
     "items_one": "Artículo",
     "items_other": "Artículos",
