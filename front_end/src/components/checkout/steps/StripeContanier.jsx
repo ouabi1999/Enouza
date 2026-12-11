@@ -20,15 +20,22 @@ export default function StripeContanier({ t, i18n }) {
   const [clientSecret, setClientSecret] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const { activeStepIndex, setActiveStepIndex } = useContext(FormContext);
+  
+  const rates = useSelector(
+    (state) => state.currency.rates // Replace with your actual Redux field
+  );
   const { formData, setFormData } = useContext(OrderContext);
-
+  
   const cartItems = useSelector((state) => state.cart.cartItems);
-
   const paymentIntentCreated = useRef(false);
-   const selectedCurrency = useSelector(
-       (state) => state.currency.selectedCurrency
-     );
+  const selectedCurrency = useSelector(
+    (state) => state.currency.selectedCurrency
+  );
+  const convertedTotal = convertPrice(
+  formData.totalPrice,
+  selectedCurrency,
+  rates
+);
 
   const ordered_items =
     cartItems?.map((item) => ({
@@ -70,8 +77,8 @@ export default function StripeContanier({ t, i18n }) {
       shipping_price: formData.shippingPrice,
       delivery_time: formData.deliveryTime,
 
-      total_price: parseInt(formatPrice(formData.totalPrice, selectedCurrency).replace(/[^0-9.]/g, ""), 10),
       currency: selectedCurrency,
+      total_price: Math.round(Number(convertedTotal.amount.toFixed(2))),
 
       ordered_items: JSON.stringify(ordered_items),
     })
@@ -106,7 +113,7 @@ export default function StripeContanier({ t, i18n }) {
 
     window.gtag("event", "add_payment_info", {
       currency: selectedCurrency ,
-      value: Number(formData?.totalPrice || 0),
+      value: Number(convertedTotal.amount.toFixed(2)),
 
       items: cartItems.map((item) => ({
         item_id: item?.selectedSku?.sku_attr || item?.id,
