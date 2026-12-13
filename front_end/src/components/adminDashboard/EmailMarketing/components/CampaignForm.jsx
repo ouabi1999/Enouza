@@ -1,7 +1,31 @@
 
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { MdAdd, MdSave, MdArrowBack } from "react-icons/md";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import Link from "@tiptap/extension-link";
+import Underline from "@tiptap/extension-underline";
+
+import {
+  MdArrowBack,
+  MdSave,
+  MdAdd,
+  MdFormatBold,
+  MdFormatItalic,
+  MdFormatUnderlined,
+  MdFormatListBulleted,
+  MdFormatListNumbered,
+  MdTitle,
+  MdImage,
+  MdLink,
+  MdUndo,
+  MdRedo,
+  MdVisibility,
+  MdEdit,
+  MdDesktopWindows,
+  MdPhoneIphone,
+} from "react-icons/md";
 
 import {
   createEmailCampaign,
@@ -12,17 +36,44 @@ import {
 const CampaignForm = ({ campaignId, onBack, onSaved }) => {
   const isEditing = Boolean(campaignId);
 
-  const [formData, setFormData] = useState({
-    subject: "",
-    content: "",
-  });
-
+  const [subject, setSubject] = useState("");
+  const [previewText, setPreviewText] = useState("");
+  const [activeView, setActiveView] = useState("edit");
+  const [previewDevice, setPreviewDevice] = useState("desktop");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Underline,
+      Image.configure({
+        inline: false,
+        allowBase64: false,
+      }),
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: {
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+      }),
+    ],
+    content: `
+      <h1>Light, beautifully sculpted.</h1>
+      <p>Discover lighting that brings warmth, character and timeless elegance into your home.</p>
+      <p>Explore our carefully curated collection of lighting designs.</p>
+    `,
+    editorProps: {
+      attributes: {
+        class: "email-editor",
+      },
+    },
+  });
+
   useEffect(() => {
-    if (!isEditing) return;
+    if (!isEditing || !editor) return;
 
     let mounted = true;
 
@@ -40,18 +91,20 @@ const CampaignForm = ({ campaignId, onBack, onSaved }) => {
           return;
         }
 
-        setFormData({
-          subject: data.subject || "",
-          content: data.content || "",
-        });
+        setSubject(data.subject || "");
+        setPreviewText(data.preview_text || "");
+
+        editor.commands.setContent(
+          data.content || "<p>Start writing your email...</p>"
+        );
       } catch (err) {
-        console.error("Campaign details error:", err);
+        console.error(err);
 
         if (mounted) {
           setError(
             err.response?.data?.error ||
             err.response?.data?.detail ||
-            "Unable to load campaign details."
+            "Unable to load campaign."
           );
         }
       } finally {
@@ -64,44 +117,74 @@ const CampaignForm = ({ campaignId, onBack, onSaved }) => {
     return () => {
       mounted = false;
     };
-  }, [campaignId, isEditing]);
+  }, [campaignId, isEditing, editor]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const addImage = () => {
+    if (!editor) return;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    const url = window.prompt("Enter your image URL:");
+
+    if (!url) return;
+
+    if (!/^https?:\/\//i.test(url)) {
+      setError("Please enter a valid image URL.");
+      return;
+    }
+
+    editor.chain().focus().setImage({ src: url }).run();
+    setError("");
+  };
+
+  const addLink = () => {
+    if (!editor) return;
+
+    const previousUrl = editor.getAttributes("link").href || "";
+    const url = window.prompt("Enter the link URL:", previousUrl);
+
+    if (url === null) return;
+
+    if (!url.trim()) {
+      editor.chain().focus().unsetLink().run();
+      return;
+    }
+
+    if (!/^https?:\/\//i.test(url)) {
+      setError("Please enter a valid link beginning with https://");
+      return;
+    }
+
+    editor.chain().focus().setLink({ href: url.trim() }).run();
+    setError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (!formData.subject.trim() || !formData.content.trim()) {
-      setError("Please enter a subject and email content.");
+    if (!subject.trim()) {
+      setError("Please enter an email subject.");
+      return;
+    }
+
+    if (!editor || editor.isEmpty) {
+      setError("Please add some email content.");
       return;
     }
 
     try {
       setSaving(true);
 
-      let response;
-
       const payload = {
-        subject: formData.subject.trim(),
-        content: formData.content.trim(),
+        subject: subject.trim(),
+        content: editor.getHTML(),
       };
 
       if (isEditing) {
-        response = await updateEmailCampaign(campaignId, payload);
+        const response = await updateEmailCampaign(campaignId, payload);
+        onSaved?.(response);
       } else {
-        response = await createEmailCampaign(payload);
-      }
-
-      if (onSaved) {
-        onSaved(response);
+        const response = await createEmailCampaign(payload);
+        onSaved?.(response);
       }
     } catch (err) {
       console.error("Save campaign error:", err);
@@ -116,17 +199,21 @@ const CampaignForm = ({ campaignId, onBack, onSaved }) => {
     }
   };
 
+  if (!editor && !loading) {
+    return <CampaignMessage>Loading editor...</CampaignMessage>;
+  }
+
   return (
     <CreateCampaignContent>
       <CreateCampaignHeader>
         <div>
           <h2>{isEditing ? "Edit campaign" : "Create a campaign"}</h2>
-          <p>
-            {isEditing
-              ? "Update your marketing email draft."
-              : "Prepare a marketing email for your subscribers."}
-          </p>
+          <p>Design a beautiful email for your Enouza subscribers.</p>
         </div>
+
+        <BackButton type="button" onClick={onBack}>
+          <MdArrowBack /> Back
+        </BackButton>
       </CreateCampaignHeader>
 
       <CreateCampaignCard>
@@ -135,47 +222,194 @@ const CampaignForm = ({ campaignId, onBack, onSaved }) => {
         ) : (
           <form onSubmit={handleSubmit}>
             <FormGroup>
-              <FormLabel htmlFor="campaign-subject">
-                Email subject
-              </FormLabel>
-
+              <FormLabel>Email subject</FormLabel>
               <FormInput
-                id="campaign-subject"
-                type="text"
-                name="subject"
-                placeholder="Enter your email subject"
-                value={formData.subject}
-                onChange={handleChange}
-                maxLength={200}
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                placeholder="Light, beautifully sculpted."
+                maxLength={250}
                 required
               />
-
-              <FormHint>
-                Write a clear subject that encourages subscribers
-                to open your email.
-              </FormHint>
             </FormGroup>
 
             <FormGroup>
-              <FormLabel htmlFor="campaign-content">
-                Email content
-              </FormLabel>
-
-              <FormTextarea
-                id="campaign-content"
-                name="content"
-                placeholder="Write your marketing email here..."
-                value={formData.content}
-                onChange={handleChange}
-                rows={14}
-                required
+              <FormLabel>Preview text</FormLabel>
+              <FormInput
+                value={previewText}
+                onChange={(e) => setPreviewText(e.target.value)}
+                placeholder="A short message shown beside your subject in the inbox."
+                maxLength={200}
               />
-
-              <FormHint>
-                Your email content will be sent to active subscribers
-                who have given marketing consent.
-              </FormHint>
             </FormGroup>
+
+            <ViewTabs>
+              <ViewTab
+                type="button"
+                $active={activeView === "edit"}
+                onClick={() => setActiveView("edit")}
+              >
+                <MdEdit /> Edit email
+              </ViewTab>
+
+              <ViewTab
+                type="button"
+                $active={activeView === "preview"}
+                onClick={() => setActiveView("preview")}
+              >
+                <MdVisibility /> Preview
+              </ViewTab>
+            </ViewTabs>
+
+            {activeView === "edit" ? (
+              <EditorWrapper>
+                <EditorToolbar>
+                  <ToolbarButton
+                    type="button"
+                    title="Bold"
+                    $active={editor?.isActive("bold")}
+                    onClick={() => editor?.chain().focus().toggleBold().run()}
+                  >
+                    <MdFormatBold />
+                  </ToolbarButton>
+
+                  <ToolbarButton
+                    type="button"
+                    title="Italic"
+                    $active={editor?.isActive("italic")}
+                    onClick={() => editor?.chain().focus().toggleItalic().run()}
+                  >
+                    <MdFormatItalic />
+                  </ToolbarButton>
+
+                  <ToolbarButton
+                    type="button"
+                    title="Underline"
+                    $active={editor?.isActive("underline")}
+                    onClick={() => editor?.chain().focus().toggleUnderline().run()}
+                  >
+                    <MdFormatUnderlined />
+                  </ToolbarButton>
+
+                  <ToolbarDivider />
+
+                  <ToolbarButton
+                    type="button"
+                    title="Heading"
+                    $active={editor?.isActive("heading", { level: 1 })}
+                    onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}
+                  >
+                    <MdTitle />
+                  </ToolbarButton>
+
+                  <ToolbarButton
+                    type="button"
+                    title="Bullet list"
+                    $active={editor?.isActive("bulletList")}
+                    onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                  >
+                    <MdFormatListBulleted />
+                  </ToolbarButton>
+
+                  <ToolbarButton
+                    type="button"
+                    title="Numbered list"
+                    $active={editor?.isActive("orderedList")}
+                    onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+                  >
+                    <MdFormatListNumbered />
+                  </ToolbarButton>
+
+                  <ToolbarDivider />
+
+                  <ToolbarButton
+                    type="button"
+                    title="Insert image URL"
+                    onClick={addImage}
+                  >
+                    <MdImage />
+                  </ToolbarButton>
+
+                  <ToolbarButton
+                    type="button"
+                    title="Insert link"
+                    $active={editor?.isActive("link")}
+                    onClick={addLink}
+                  >
+                    <MdLink />
+                  </ToolbarButton>
+
+                  <ToolbarDivider />
+
+                  <ToolbarButton
+                    type="button"
+                    title="Undo"
+                    disabled={!editor?.can().undo()}
+                    onClick={() => editor?.chain().focus().undo().run()}
+                  >
+                    <MdUndo />
+                  </ToolbarButton>
+
+                  <ToolbarButton
+                    type="button"
+                    title="Redo"
+                    disabled={!editor?.can().redo()}
+                    onClick={() => editor?.chain().focus().redo().run()}
+                  >
+                    <MdRedo />
+                  </ToolbarButton>
+                </EditorToolbar>
+
+                <EditorContent editor={editor} />
+              </EditorWrapper>
+            ) : (
+              <PreviewContainer>
+                <PreviewToolbar>
+                  <span>Email preview</span>
+
+                  <div>
+                    <DeviceButton
+                      type="button"
+                      $active={previewDevice === "desktop"}
+                      onClick={() => setPreviewDevice("desktop")}
+                    >
+                      <MdDesktopWindows />
+                    </DeviceButton>
+
+                    <DeviceButton
+                      type="button"
+                      $active={previewDevice === "mobile"}
+                      onClick={() => setPreviewDevice("mobile")}
+                    >
+                      <MdPhoneIphone />
+                    </DeviceButton>
+                  </div>
+                </PreviewToolbar>
+
+                <EmailPreview $device={previewDevice}>
+                  <PreviewBrand>ENOUZA</PreviewBrand>
+
+                  <PreviewSubject>
+                    {subject || "Your email subject"}
+                  </PreviewSubject>
+
+                  <PreviewSnippet>
+                    {previewText || "Your preview text"}
+                  </PreviewSnippet>
+
+                  <PreviewBody>
+                    <div dangerouslySetInnerHTML={{
+                      __html: editor?.getHTML() || ""
+                    }} />
+                  </PreviewBody>
+
+                  <PreviewFooter>
+                    Thoughtfully selected lighting for considered spaces.
+                    <br />
+                    ENOUZA · Unsubscribe
+                  </PreviewFooter>
+                </EmailPreview>
+              </PreviewContainer>
+            )}
 
             {error && <FormFeedback>{error}</FormFeedback>}
 
@@ -185,17 +419,11 @@ const CampaignForm = ({ campaignId, onBack, onSaved }) => {
                 onClick={onBack}
                 disabled={saving}
               >
-                <MdArrowBack />
                 Cancel
               </CancelButton>
 
-              <SaveCampaignButton
-                type="submit"
-                disabled={saving}
-              >
-                {saving ? (
-                  "Saving..."
-                ) : (
+              <SaveCampaignButton type="submit" disabled={saving || loading}>
+                {saving ? "Saving..." : (
                   <>
                     {isEditing ? <MdSave /> : <MdAdd />}
                     {isEditing ? "Update campaign" : "Save campaign"}
@@ -218,13 +446,13 @@ export default CampaignForm;
 
 const CreateCampaignContent = styled.div`
   padding: 35px 40px;
-
-  @media (max-width: 600px) {
-    padding: 20px 15px;
-  }
+  @media (max-width: 600px) { padding: 20px 15px; }
 `;
 
 const CreateCampaignHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 25px;
 
   h2 {
@@ -234,30 +462,23 @@ const CreateCampaignHeader = styled.div`
     margin: 0 0 6px;
   }
 
-  p {
-    color: #99938a;
-    font-size: 12px;
-    margin: 0;
-  }
+  p { color: #99938a; font-size: 12px; margin: 0; }
 `;
 
 const CreateCampaignCard = styled.div`
-  max-width: 850px;
+  max-width: 1000px;
   padding: 30px;
   background: #fff;
   border: 1px solid #eae7df;
   border-radius: 8px;
-
-  @media (max-width: 600px) {
-    padding: 20px 15px;
-  }
+  @media (max-width: 600px) { padding: 20px 15px; }
 `;
 
 const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
   gap: 9px;
-  margin-bottom: 25px;
+  margin-bottom: 22px;
 `;
 
 const FormLabel = styled.label`
@@ -273,125 +494,209 @@ const FormInput = styled.input`
   border: 1px solid #ded9d0;
   border-radius: 5px;
   outline: none;
-  background: #fff;
   color: #1d1c1a;
   font-family: inherit;
   font-size: 13px;
-
-  &:focus {
-    border-color: #b39a76;
-  }
-
-  &::placeholder {
-    color: #aaa49b;
-  }
+  &:focus { border-color: #b39a76; }
 `;
 
-const FormTextarea = styled.textarea`
-  width: 100%;
-  box-sizing: border-box;
-  padding: 14px;
-  border: 1px solid #ded9d0;
-  border-radius: 5px;
-  outline: none;
-  background: #fff;
-  color: #1d1c1a;
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 1.7;
-  resize: vertical;
-  min-height: 220px;
-
-  &:focus {
-    border-color: #b39a76;
-  }
-
-  &::placeholder {
-    color: #aaa49b;
-  }
+const ViewTabs = styled.div`
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #eae7df;
+  margin: 15px 0 20px;
 `;
 
-const FormHint = styled.small`
-  color: #99938a;
-  font-size: 10px;
-  line-height: 1.5;
-`;
-
-const FormFeedback = styled.div`
-  padding: 13px 15px;
-  margin-bottom: 20px;
-  border-radius: 5px;
+const ViewTab = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 15px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid ${({ $active }) => $active ? "#b39a76" : "transparent"};
+  color: ${({ $active }) => $active ? "#1d1c1a" : "#99938a"};
+  cursor: pointer;
   font-size: 12px;
-  background: #fff5f5;
-  border: 1px solid #e8caca;
-  color: #a33a3a;
+`;
+
+const EditorWrapper = styled.div`
+  border: 1px solid #ded9d0;
+  border-radius: 6px;
+  overflow: hidden;
+
+  .email-editor {
+    min-height: 350px;
+    padding: 25px;
+    outline: none;
+    color: #1d1c1a;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .email-editor h1 { font-family: Georgia, serif; font-size: 30px; }
+  .email-editor h2 { font-family: Georgia, serif; font-size: 24px; }
+  .email-editor p { margin: 12px 0; }
+  .email-editor img { max-width: 100%; height: auto; display: block; }
+  .email-editor a { color: #8d704a; text-decoration: underline; }
+  .email-editor ul, .email-editor ol { padding-left: 25px; }
+`;
+
+const EditorToolbar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px;
+  background: #faf9f6;
+  border-bottom: 1px solid #eae7df;
+`;
+
+const ToolbarButton = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid ${({ $active }) => $active ? "#b39a76" : "transparent"};
+  border-radius: 4px;
+  background: ${({ $active }) => $active ? "#eee8de" : "transparent"};
+  color: #393630;
+  font-size: 19px;
+  cursor: pointer;
+  &:hover { background: #eee8de; }
+  &:disabled { opacity: 0.3; cursor: not-allowed; }
+`;
+
+const ToolbarDivider = styled.div`
+  width: 1px;
+  background: #ded9d0;
+  margin: 4px 5px;
+`;
+
+const PreviewContainer = styled.div`
+  padding: 15px;
+  background: #f5f4f1;
+  border-radius: 6px;
+`;
+
+const PreviewToolbar = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  font-size: 12px;
+  color: #625e57;
+`;
+
+const DeviceButton = styled.button`
+  border: 1px solid ${({ $active }) => $active ? "#b39a76" : "#ded9d0"};
+  background: ${({ $active }) => $active ? "#eee8de" : "#fff"};
+  padding: 7px;
+  margin-left: 5px;
+  border-radius: 4px;
+  cursor: pointer;
+`;
+
+const EmailPreview = styled.div`
+  width: ${({ $device }) => $device === "mobile" ? "375px" : "100%"};
+  max-width: 100%;
+  margin: auto;
+  background: #f7f5f0;
+  color: #1d1c1a;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  border: 1px solid #eae7df;
+  overflow-wrap: anywhere;
+`;
+
+const PreviewBrand = styled.div`
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  letter-spacing: 4px;
+  margin-bottom: 25px;
+`;
+
+const PreviewSubject = styled.div`
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 6px;
+`;
+
+const PreviewSnippet = styled.div`
+  color: #99938a;
+  text-align: center;
+  font-size: 11px;
+  margin-bottom: 25px;
+`;
+
+const PreviewBody = styled.div`
+  background: #fff;
+  padding: 25px;
+  font-size: 14px;
+  line-height: 1.7;
+  img { max-width: 100%; height: auto; }
+  a { color: #8d704a; }
+`;
+
+const PreviewFooter = styled.div`
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #777169;
+  padding-top: 25px;
 `;
 
 const FormActions = styled.div`
   display: flex;
   justify-content: flex-end;
-  align-items: center;
   gap: 12px;
   padding-top: 20px;
+  margin-top: 20px;
   border-top: 1px solid #eeeae3;
-
-  @media (max-width: 450px) {
-    flex-direction: column-reverse;
-
-    button {
-      width: 100%;
-      justify-content: center;
-    }
-  }
 `;
 
 const CancelButton = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 7px;
   padding: 12px 18px;
   border: 1px solid #ded9d0;
   border-radius: 5px;
   background: #fff;
   color: #625e57;
-  font-size: 12px;
   cursor: pointer;
-
-  &:hover {
-    background: #f7f5f0;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
 `;
 
 const SaveCampaignButton = styled.button`
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
   padding: 12px 19px;
   border: none;
   border-radius: 5px;
   background: #1d1c1a;
   color: #fff;
-  font-size: 12px;
   cursor: pointer;
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+`;
 
-  &:hover {
-    background: #393630;
-  }
+const BackButton = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ded9d0;
+  background: #fff;
+  border-radius: 5px;
+  padding: 10px 14px;
+  cursor: pointer;
+`;
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  svg {
-    font-size: 17px;
-  }
+const FormFeedback = styled.div`
+  padding: 13px 15px;
+  margin-top: 18px;
+  border-radius: 5px;
+  font-size: 12px;
+  background: #fff5f5;
+  border: 1px solid #e8caca;
+  color: #a33a3a;
 `;
 
 const CampaignMessage = styled.div`
