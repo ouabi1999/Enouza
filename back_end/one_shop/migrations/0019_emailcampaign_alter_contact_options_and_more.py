@@ -95,10 +95,14 @@ class Migration(migrations.Migration):
             field=models.DateTimeField(default=django.utils.timezone.now),
         ),
         migrations.AddField(
-            model_name="newsletter",
-            name="unsubscribe_token",
-            field=models.UUIDField(default=uuid.uuid4, editable=False, unique=True),
-        ),
+    model_name="newsletter",
+    name="unsubscribe_token",
+    field=models.UUIDField(
+        null=True,
+        blank=True,
+        editable=False,
+    ),
+),
         migrations.AddField(
             model_name="newsletter",
             name="unsubscribed_at",

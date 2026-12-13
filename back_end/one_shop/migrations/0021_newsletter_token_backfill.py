@@ -6,14 +6,14 @@ from django.db import migrations, models
 
 def generate_unsubscribe_tokens(apps, schema_editor):
     Newsletter = apps.get_model("one_shop", "Newsletter")
+    database = schema_editor.connection.alias
 
-    subscribers = Newsletter.objects.filter(
-        unsubscribe_token__isnull=True
-    )
+    for subscriber in Newsletter.objects.using(database).all().iterator():
+        token = uuid.uuid4()
 
-    for subscriber in subscribers.iterator():
-        subscriber.unsubscribe_token = uuid.uuid4()
-        subscriber.save(update_fields=["unsubscribe_token"])
+        Newsletter.objects.using(database).filter(
+            pk=subscriber.pk
+        ).update(unsubscribe_token=token)
 
 
 class Migration(migrations.Migration):
@@ -23,13 +23,10 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # First, give every existing subscriber a unique token.
         migrations.RunPython(
             generate_unsubscribe_tokens,
             migrations.RunPython.noop,
         ),
-
-        # Then enforce uniqueness and generate tokens for new subscribers.
         migrations.AlterField(
             model_name="newsletter",
             name="unsubscribe_token",
