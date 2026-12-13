@@ -1,0 +1,69 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<h1>Confirm campaign sending</h1>
+
+<p>You are about to send this campaign:</p>
+
+<h2>{{ campaign.subject }}</h2>
+
+<p>
+    Eligible subscribers:
+    <strong>{{ recipient_count }}</strong>
+</p>
+
+<p>
+    Only active subscribers who have given marketing consent
+    will receive this campaign.
+</p>
+
+{% if recipient_count == 0 %}
+
+    <p>
+        No eligible subscribers found.
+        The campaign cannot be sent.
+    </p>
+
+{% else %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="action"
+            value="send_campaign"
+        >
+
+        <input
+            type="hidden"
+            name="select_across"
+            value="0"
+        >
+
+        <input
+            type="hidden"
+            name="_selected_action"
+            value="{{ campaign.pk }}"
+        >
+
+        <input
+            type="hidden"
+            name="confirm_send"
+            value="1"
+        >
+
+        <button type="submit" class="default">
+            Confirm and send campaign
+        </button>
+    </form>
+
+{% endif %}
+
+<p style="margin-top:20px;">
+    <a href="../">Cancel and return to campaigns</a>
+</p>
+
+{% endblock %}

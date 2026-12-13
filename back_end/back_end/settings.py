@@ -41,7 +41,7 @@ EMAIL_USE_TLS = False
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
 SERVER_EMAIL = EMAIL_HOST_USER
 
 ORDER_NOTIFICATION_EMAIL = os.environ.get(
@@ -49,6 +49,10 @@ ORDER_NOTIFICATION_EMAIL = os.environ.get(
     EMAIL_HOST_USER
 )
 CORS_ALLOW_CREDENTIALS = True
+
+DEFAULT_FROM_EMAIL = "Enouza <hello@enouza.com>"
+
+FRONTEND_URL = "https://www.enouza.com"
 # Allowed Hosts
 if ENVIRONMENT == "production":
     ALLOWED_HOSTS = [

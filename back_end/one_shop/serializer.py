@@ -412,17 +412,52 @@ class ProductDetailsSerializer(serializers.ModelSerializer):
         model = Products
         fields = "__all__"
 
+from rest_framework import serializers
+from .models import Newsletter, EmailLog
+
+
+class NewsletterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Newsletter
+        fields = [
+            "id",
+            "email",
+            "marketing_consent",
+            "consent_date",
+            "is_active",
+            "subscribed_at",
+            "unsubscribed_at",
+        ]
+
+
+class EmailLogSerializer(serializers.ModelSerializer):
+    campaign_subject = serializers.CharField(
+        source="campaign.subject",
+        read_only=True
+    )
+
+    class Meta:
+        model = EmailLog
+        fields = [
+            "id",
+            "campaign",
+            "campaign_subject",
+            "recipient",
+            "status",
+            "error_message",
+            "sent_at",
+            "created_at",
+        ]
+
 
 class ContactUsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Contact
-        fields = "__all__"
+        fields = ["id", "email", "message"]
+        read_only_fields = ["id"]
 
 
-class NewsLetterSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Newsletter
-        fields = "__all__"
+
 
 
 class DisplaySerializer(serializers.ModelSerializer):

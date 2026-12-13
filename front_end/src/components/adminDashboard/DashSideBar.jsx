@@ -81,7 +81,7 @@ class DashSideBar extends Component {
                             <MarkunreadIcon />
                         </div>
                         <div>
-                            <Link to="emails">Email</Link>
+                            <Link to="email-management">Email</Link>
                         </div>
                     </Wrap>
                     <Wrap>
@@ -97,7 +97,7 @@ class DashSideBar extends Component {
                             <DisplaySettingsIcon/>
                         </div>
                         <div>
-                            <Link to="display-setting"> Dsiplay </Link>
+                            <Link to="display-settings"> Display </Link>
                         </div>
                     </Wrap>
                 </div>

@@ -105,5 +105,50 @@ urlpatterns = [
         name="product-search",
     ),
     path("displayInfo/", displayView.DisplayInfoAPIView.as_view(), name="displayInfo"),
-    path("product_ratings", productView.ProductRatingsView.as_view(), name="productratings")
+    path("product_ratings", productView.ProductRatingsView.as_view(), name="productratings"),
+    
+    
+path(
+    "marketing/campaigns/",
+    chatView.EmailCampaignListCreateView.as_view(),
+    name="marketing-campaigns",
+),
+path(
+    "marketing/campaigns/<int:pk>/",
+    chatView.EmailCampaignDetailView.as_view(),
+    name="marketing-campaign-detail",
+),
+path(
+    "marketing/campaigns/<int:pk>/send/",
+    chatView.SendEmailCampaignView.as_view(),
+    name="send-email-campaign",
+),
+path(
+    "marketing/campaigns/<int:pk>/stats/",
+    chatView.EmailCampaignStatsView.as_view(),
+    name="email-campaign-stats",
+),
+path(
+    "marketing/unsubscribe/<str:token>/",
+    chatView.UnsubscribeNewsletterView.as_view(),
+    name="unsubscribe-newsletter",
+),
+path(
+    "marketing/overview/stats/",
+    chatView.EmailMarketingOverviewStatsView.as_view(),
+    name="email-marketing-overview-stats",
+),
+
+path(
+    "marketing/subscribers/",
+    chatView.MarketingSubscribersView.as_view(),
+    name="marketing-subscribers",
+),
+
+path(
+    "marketing/logs/",
+    chatView.MarketingEmailLogsView.as_view(),
+    name="marketing-email-logs",
+),
+
 ]

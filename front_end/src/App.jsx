@@ -35,6 +35,7 @@ import { useTranslation } from "react-i18next";
 
 import "../public/i18n/index.jsx";
 import { fetchExchangeRates } from "./features/currencySlice.js";
+import EmailMarketing from "./components/adminDashboard/EmailMarketing/EmailMarketing.jsx";
 
 
 /*
@@ -563,7 +564,7 @@ function App() {
                     <Chart />
                   }
                 />
-
+                <Route path="email-management" element={<EmailMarketing/>} />
                 <Route
                   path="display-setting"
                   element={
