@@ -740,19 +740,10 @@ const SaveBadge = styled.span`
     );
 
     transform: skewX(-22deg);
-    animation: saveBadgeShine 4s ease-in-out infinite;
     pointer-events: none;
   }
 
-  @keyframes saveBadgeShine {
-    0%, 65% {
-      left: -100%;
-    }
-
-    100% {
-      left: 150%;
-    }
-  }
+ 
 
   @media (prefers-reduced-motion: reduce) {
     &::after {

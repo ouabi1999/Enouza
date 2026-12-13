@@ -959,25 +959,7 @@ export default function ProductBundleOffer({
         })}
       </Offers>
 
-      {/* ================= EXTRA BUNDLE SAVINGS ================= */}
-
-      {isAvailable &&
-        pricing.extraSavings > 0 && (
-          <ExtraSavings>
-            <span>
-              {t("offersSection.extraSavings", {
-                defaultValue:
-                  "Extra Savings:",
-              })}
-            </span>
-
-            <strong>
-              <CurrencyPrice
-                price={pricing.extraSavings}
-              />
-            </strong>
-          </ExtraSavings>
-        )}
+     
 
       {/* ================= STOCK AND ERROR MESSAGES ================= */}
 

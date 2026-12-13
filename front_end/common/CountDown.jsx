@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 // OFFER CONFIGURATION
 // =========================================================
 
-const OFFER_DEADLINE_ISO = "2026-12-15T23:59:59+01:00";
+const OFFER_DEADLINE_ISO = "2026-12-10T23:59:59+01:00";
 const OFFER_DEADLINE = new Date(OFFER_DEADLINE_ISO).getTime();
 
 const pad = (value) => String(value).padStart(2, "0");
@@ -76,20 +76,7 @@ const Countdown = () => {
   // =========================================================
 
   if (expired) {
-    return (
-      <Wrapper role="status" aria-live="polite">
-        <TopRow>
-          <Caption>
-            <AccentDot />
-            {t("countdownSection.offerExpired", {
-              defaultValue: "Offer has ended",
-            })}
-          </Caption>
-
-          <DateLabel>{deadlineLabel}</DateLabel>
-        </TopRow>
-      </Wrapper>
-    );
+    return ""
   }
 
   if (!timeLeft) return null;

@@ -539,7 +539,6 @@ const SaveLabel = styled.span`
   white-space: nowrap;
 
   box-shadow: 0 2px 7px rgba(100, 76, 43, 0.12);
-  animation: saveLabelPulse 2.4s ease-in-out infinite;
 
   &::after {
     content: "";
@@ -560,23 +559,8 @@ const SaveLabel = styled.span`
     pointer-events: none;
   }
 
-  @keyframes saveLabelPulse {
-    0%, 100% {
-      box-shadow: 0 2px 7px rgba(100, 76, 43, 0.12);
-    }
-    50% {
-      box-shadow: 0 3px 12px rgba(173, 146, 112, 0.38);
-    }
-  }
+ 
 
-  @keyframes saveLabelShine {
-    0%, 25% {
-      left: -120%;
-    }
-    65%, 100% {
-      left: 160%;
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
