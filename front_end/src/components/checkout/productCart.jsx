@@ -1,8 +1,8 @@
-
 import React, { useContext, useMemo, useState } from "react";
 import styled from "styled-components";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { OrderContext } from "../../App";
 import CurrencyPrice from "../../../common/CurrencyPrice";
@@ -227,9 +227,19 @@ function ProductCart() {
 
       <div className="header-container">
         <div>
-          <span className="checkout">
-            ENOUZA — {t("common.checkout")}
-          </span>
+          <LogoLink to="/" aria-label="Enouza home">
+            <BrandLogo>
+              <img
+                src="https://res.cloudinary.com/dzpzy1o1y/image/upload/f_auto,q_auto,w_240/v1791076399/enouza_logo_black_vpsxgw.png"
+                alt="ENOUZA"
+                width="160"
+                height="auto"
+                fetchPriority="high"
+              />
+                            <span>NOUZA</span>
+
+            </BrandLogo>
+          </LogoLink>
         </div>
       </div>
 
@@ -416,6 +426,38 @@ function ProductCart() {
 export default ProductCart;
 
 
+
+const LogoLink = styled(Link)`
+  display: inline-flex;
+  flex-shrink: 0;
+
+  @media (max-width: 860px) {
+    margin:auto;
+  }
+`;
+
+const BrandLogo = styled.div`
+  display: flex;
+  align-items: center;
+  color: #20201d;
+  font: 26px / 1 Georgia, serif;
+  letter-spacing: 0.15em;
+
+  img {
+    display: block;
+    width: 26px;
+  }
+
+  @media (max-width: 420px) {
+    font-size: 22px;
+
+    img {
+      width: 22px;
+    }
+  }
+`;
+
+
 /* =========================
    CHECKOUT CONTAINER
 ========================= */
@@ -452,11 +494,6 @@ const Container = styled.div`
     background: #f7f5f0;
     border-bottom: 1px solid #e4ded4;
 
-    font-family:
-      "Playfair Display",
-      "Cormorant Garamond",
-      Georgia,
-      serif !important;
   }
 
   .header-container > div {
@@ -486,7 +523,7 @@ const Container = styled.div`
     .header-container {
       min-height: 62px;
       padding: 0 16px;
-      margin: auto;
+    
     }
 
     .checkout {
