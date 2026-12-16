@@ -29,8 +29,8 @@ const DEFAULT_SHIPPING_METHODS = [
   {
     methodName: "Standard Shipping",
     cost: 0,
-    from: 3,
-    to: 7,
+    from: 5,
+    to: 10,
   },
 ];
 

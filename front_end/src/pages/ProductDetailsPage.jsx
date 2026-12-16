@@ -80,7 +80,7 @@ function ProductDetailsPage({ footerRef }) {
     setMaxOrderWorning,
   ] = useState(false);
 
-  const [isActive, setIsActive] = useState(3);
+  const [isActive, setIsActive] = useState(1);
 
   const [
     isPopUpShippingOpen,

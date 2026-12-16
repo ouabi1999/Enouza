@@ -383,7 +383,7 @@ const isOutOfStock =
               </ShippingValue>
 
               <SmallLabel>
-                3 - 7{" "}
+                5 - 10{" "}
                 {t(
                   "purchaseOptions.business_days"
                 )}

@@ -44,11 +44,7 @@ function FAQ({  title="", description ="", canonical=""}) {
   return (
     <Container dir={isRTL ? "rtl" : "ltr"}>
       
-     <SEO
-      title={title}
-      description={description}
-      canonical={canonical}
-    />
+     
 
       <Header>
         <MainHeader>

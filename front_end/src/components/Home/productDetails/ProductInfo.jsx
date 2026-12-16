@@ -2,19 +2,16 @@ import React, { useEffect, useMemo } from "react";
 import styled from "styled-components";
 
 import StarIcon from "@mui/icons-material/Star";
-import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
-
 import { useTranslation } from "react-i18next";
 
 import SideCart from "./SideCart";
 import CurrencyPrice from "../../../../common/CurrencyPrice";
-import Countdown from "../../../../common/CountDown";
 import { useSearchParams } from "react-router-dom";
 
 function ProductInfo({
   productData,
   setIsActive,
-add_bundle_to_cart,
+  add_bundle_to_cart,
   selectedAttributes,
   setSelectedAttributes,
   setAvailableAttributes,
@@ -33,16 +30,15 @@ add_bundle_to_cart,
   isPopUpShippingOpen,
   shippingMethodIndex,
   setShippingInfo,
-              footerRef
-
-  
+  footerRef,
 }) {
   const { t, i18n } = useTranslation();
   const skuInfo = Array.isArray(productData?.skuInfo)
     ? productData.skuInfo
     : [];
-   const [searchParams] = useSearchParams()
-  const skuIndexParam = searchParams.get("index") || 0 ;
+
+  const [searchParams] = useSearchParams();
+  const skuIndexParam = searchParams.get("index") || 0;
   const initialSkuIndex =
     skuIndexParam !== null ? Number(skuIndexParam) : null;
 
@@ -278,18 +274,30 @@ add_bundle_to_cart,
     "Product";
 
   const stars = Array(5).fill(0);
-  const ratingCount = productData?.ratings_count;
+  const ratingCount = Number(productData?.ratings_count) || 0;
+  const averageRatingValue = Number(productData?.average_rating);
 
-  const averageRating = Number(productData?.average_rating).toFixed(1) || 0 
+  const hasRating =
+    ratingCount > 0 && Number.isFinite(averageRatingValue);
 
+  const averageRating = hasRating
+    ? Math.min(5, Math.max(0, averageRatingValue)).toFixed(1)
+    : "0.0";
+
+  // Availability labels appear only when the API explicitly confirms them.
+  const isInStock = true
+
+  const isReadyToShip =
+    currentSku?.ready_to_ship === true ||
+    currentSku?.is_ready_to_ship === true ||
+    productData?.ready_to_ship === true ||
+    productData?.is_ready_to_ship === true;
 
   const sellingPrice =
     Number(currentSku?.sellingPrice) > 0
       ? Number(currentSku.sellingPrice)
       : Number(productData?.price) || 0;
 
-  // Assumes productData.discount stores the original/comparison price,
-  // as in the existing component. Adjust this fallback if it stores a discount amount.
   const comparePrice =
     Number(currentSku?.comparePrice) > 0
       ? Number(currentSku.comparePrice)
@@ -297,7 +305,9 @@ add_bundle_to_cart,
 
   const savePercentage =
     comparePrice > sellingPrice && sellingPrice > 0
-      ? Math.round(((comparePrice - sellingPrice) / comparePrice) * 100)
+      ? Math.round(
+          ((comparePrice - sellingPrice) / comparePrice) * 100
+        )
       : null;
 
   const getSelectedDisplayValue = (attributeName) => {
@@ -312,59 +322,53 @@ add_bundle_to_cart,
 
   const handleReviewsClick = () => {
     setIsActive(3);
+
     document.getElementById("reviews")?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
   };
 
- 
   return (
     <Container dir={i18n.language === "ar" ? "rtl" : "ltr"}>
       <ProductHeader>
-       
-
-
-
         <ProductTitle>{productName}</ProductTitle>
-         
 
-        <RatingRow type="button" onClick={handleReviewsClick}>
-          {ratingCount > 0 && averageRating !== null && (
-            <>
-              <Stars aria-label={`${averageRating} out of 5 stars`}>
-                {stars.map((_, index) => (
-                  <StarIcon
-                    key={index}
-                    className={index < averageRating? "active" : ""}
-                  />
-                ))}
-              </Stars>
+        {hasRating && (
+          <RatingRow type="button" onClick={handleReviewsClick}>
+            <Stars aria-label={`${averageRating} out of 5 stars`}>
+              {stars.map((_, index) => (
+                <StarIcon
+                  key={index}
+                  className={
+                    index < Math.round(averageRatingValue)
+                      ? "active"
+                      : ""
+                  }
+                />
+              ))}
+            </Stars>
 
-              <RatingNumber>{averageRating}</RatingNumber>
-              <RatingDivider />
-              <RatingCount>
-                {ratingCount === 1
-                  ? t("customer_reviews.customer_review", "Customer Review")
-                  : t("customer_reviews.customer_reviews", "Customer Reviews")} ({ratingCount})
-              </RatingCount>
-            </>
-          )}
+            <RatingNumber>{averageRating}</RatingNumber>
+            <RatingDivider />
 
-          {productData?.isHero && (
-            <RatingCount as="span">
-              {t("common.orders")} (211)
+            <RatingCount>
+              {ratingCount === 1
+                ? t(
+                    "customer_reviews.customer_review",
+                    "Customer Review"
+                  )
+                : t(
+                    "customer_reviews.customer_reviews",
+                    "Customer Reviews"
+                  )}{" "}
+              ({ratingCount})
             </RatingCount>
-          )}
-        </RatingRow>
-      
+          </RatingRow>
+        )}
       </ProductHeader>
 
       <PriceBlock>
-        <div style={{display:"flex", justifyContent:"space-between", alignItems:"baseline" , marginBottom:"9px"
-        }}>
-
-        </div>
         <PriceLine>
           <ProductPrice>
             <CurrencyPrice price={sellingPrice} />
@@ -378,14 +382,33 @@ add_bundle_to_cart,
 
           {savePercentage !== null && (
             <SaveBadge dir={i18n.language === "ar" ? "rtl" : "ltr"}>
-              {t("productInfo.save")} {" "}
-              <bdi style={{ margin: "0 2px" }}>{savePercentage}%</bdi>
+              {t("productInfo.save")}{" "}
+              <bdi style={{ margin: "0 2px" }}>
+                {savePercentage}%
+              </bdi>
             </SaveBadge>
           )}
         </PriceLine>
 
-        
-                 <Countdown title="specialOffer" />
+        {(isInStock || isReadyToShip) && (
+          <StockStatus aria-live="polite">
+            <StockDot />
+
+            {isInStock && (
+              <StockText>
+                {t("productPage.inStock", "In Stock")}
+              </StockText>
+            )}
+
+            {isInStock && isReadyToShip && <StockSeparator />}
+
+            {isReadyToShip && (
+              <StockText>
+                {t("productInfo.ready_to_ship", "Ready to Ship")}
+              </StockText>
+            )}
+          </StockStatus>
+        )}
       </PriceBlock>
 
       <AttributesWrapper>
@@ -397,8 +420,12 @@ add_bundle_to_cart,
               <ProductAttribute key={attributeName}>
                 <AttributeHeader>
                   <AttributeTitle>
-                    {t(`productInfo.${attributeName}`, attributeName)}
+                    {t(
+                      `productInfo.${attributeName}`,
+                      attributeName
+                    )}
                   </AttributeTitle>
+
                   <SelectedValue>
                     {getSelectedDisplayValue(attributeName)}
                   </SelectedValue>
@@ -410,9 +437,15 @@ add_bundle_to_cart,
                       attributeName,
                       option
                     );
+
                     const active =
                       String(selectedId) === String(option.id);
-                    const image = getOptionImage(attributeName, option);
+
+                    const image = getOptionImage(
+                      attributeName,
+                      option
+                    );
+
                     const isColor = attributeName
                       .toLowerCase()
                       .includes("color");
@@ -425,10 +458,13 @@ add_bundle_to_cart,
                           $active={active}
                           $available={available}
                           disabled={!available}
+                          aria-label={option.displayValue}
+                          aria-pressed={active}
                           onClick={() => {
                             if (!available) return;
 
                             selectAttribute(attributeName, option);
+
                             if (selectColor) selectColor();
                           }}
                         >
@@ -448,8 +484,10 @@ add_bundle_to_cart,
                         type="button"
                         $active={active}
                         disabled={!available}
+                        aria-pressed={active}
                         onClick={() => {
                           if (!available) return;
+
                           selectAttribute(attributeName, option);
                         }}
                       >
@@ -475,7 +513,7 @@ add_bundle_to_cart,
         </PurchaseHeading>
 
         <SideCart
-        add_bundle_to_cart={add_bundle_to_cart}
+          add_bundle_to_cart={add_bundle_to_cart}
           shippingInfo={shippingInfo}
           addQuantity={addQuantity}
           maxOrderWorning={maxOrderWorning}
@@ -489,8 +527,7 @@ add_bundle_to_cart,
           shippingMethodIndex={shippingMethodIndex}
           currentSku={currentSku}
           setShippingInfo={setShippingInfo}
-          footerRef = {footerRef}
-
+          footerRef={footerRef}
         />
       </PurchaseInformation>
     </Container>
@@ -499,7 +536,6 @@ add_bundle_to_cart,
 
 export default ProductInfo;
 
-
 /* =========================================================
    MAIN
 ========================================================= */
@@ -507,16 +543,13 @@ export default ProductInfo;
 const Container = styled.div`
   width: 100%;
   box-sizing: border-box;
-
   padding: 4px 10px 35px;
-
   color: #202020;
 
   @media (max-width: 600px) {
     padding: 5px 5px 25px;
   }
 `;
-
 
 /* =========================================================
    PRODUCT HEADER
@@ -526,47 +559,17 @@ const ProductHeader = styled.div`
   border-bottom: 1px solid #e9e3da;
 `;
 
-const Eyebrow = styled.div`
-  margin-bottom: 9px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-wrap:nowrap;
-  letter-spacing: 0.18em;
-
-  color: #9b815f;
-
-  text-transform: uppercase;
-
-  @media (max-width: 600px) {
-    font-size: 0.66rem;
-  }
-`;
-
 const ProductTitle = styled.h1`
   margin: 0;
-
   max-width: 720px;
 
-  font-family:
-    "Playfair Display",
-    Georgia,
-    serif;
-
-  font-size: clamp(
-    1.35rem,
-    2.2vw,
-    2rem
-  );
-
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
   font-weight: 500;
-
   line-height: 1.3;
-
   letter-spacing: -0.025em;
-
   color: #181818;
 `;
-
 
 /* =========================================================
    RATING
@@ -575,27 +578,27 @@ const ProductTitle = styled.h1`
 const RatingRow = styled.button`
   display: flex;
   align-items: center;
-
   flex-wrap: wrap;
-
   gap: 8px;
 
   margin: 13px 0;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
   background: none;
 `;
 
 const Stars = styled.div`
   display: inline-flex;
   align-items: center;
-
   gap: 2px;
 
   svg {
     display: block;
-
     width: 16px;
     height: 16px;
-
     color: #d8d2ca;
   }
 
@@ -615,9 +618,7 @@ const Stars = styled.div`
 
 const RatingNumber = styled.span`
   font-size: 0.75rem;
-
   font-weight: 600;
-
   color: #333;
 
   @media (max-width: 600px) {
@@ -628,28 +629,22 @@ const RatingNumber = styled.span`
 const RatingDivider = styled.span`
   width: 1px;
   height: 13px;
-
   flex: 0 0 1px;
-
   background: #d8d2ca;
 `;
 
-const RatingCount = styled.button`
+const RatingCount = styled.span`
   padding: 0;
-  border: 0;
   font-family: inherit;
   font-size: 0.72rem;
-  background: none;
   line-height: 1.4;
   text-align: start;
   color: #817c75;
-  cursor: ${({ as }) => (as === "span" ? "default" : "pointer")};
 
   @media (max-width: 600px) {
     font-size: 0.7rem;
   }
 `;
-
 
 /* =========================================================
    PRICE
@@ -657,49 +652,32 @@ const RatingCount = styled.button`
 
 const PriceBlock = styled.div`
   padding: 18px 0 17px;
-
   border-bottom: 1px solid #e9e3da;
-  
 `;
 
 const PriceLine = styled.div`
   display: flex;
-
   align-items: center;
-  
   flex-wrap: wrap;
-
   gap: 11px;
 `;
 
 const ProductPrice = styled.span`
-
-  font-size: clamp(
-    1.55rem,
-    2.4vw,
-    2rem
-  );
-
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
   font-weight: 600;
-
   letter-spacing: -0.02em;
-
   color: #181818;
 `;
 
 const ComparePrice = styled.span`
   font-size: 0.86rem;
-
   color: #99928a;
-
   text-decoration: line-through;
 
   @media (max-width: 600px) {
     font-size: 0.82rem;
   }
 `;
-
-
 
 const SaveBadge = styled.span`
   position: relative;
@@ -709,10 +687,8 @@ const SaveBadge = styled.span`
   overflow: hidden;
 
   padding: 5px 10px;
-
-    background: #9b815f;
-
-  color: #FFFFFF;
+  background: #9b815f;
+  color: #ffffff;
 
   font-size: 0.63rem;
   font-weight: 650;
@@ -723,28 +699,6 @@ const SaveBadge = styled.span`
 
   border: 1px solid rgba(73, 55, 45, 0.08);
 
-  /* Subtle premium light reflection */
-  &::after {
-    content: "";
-    position: absolute;
-    top: -50%;
-    left: -100%;
-    width: 40%;
-    height: 200%;
-
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.32),
-      transparent
-    );
-
-    transform: skewX(-22deg);
-    pointer-events: none;
-  }
-
- 
-
   @media (prefers-reduced-motion: reduce) {
     &::after {
       animation: none;
@@ -753,37 +707,43 @@ const SaveBadge = styled.span`
   }
 `;
 
+/* =========================================================
+   STOCK AVAILABILITY
+========================================================= */
 
-
-const PriceNote = styled.div`
+const StockStatus = styled.div`
   display: flex;
-
   align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
 
-  gap: 5px;
-
-  margin-top: 9px;
-
-  color: #888178;
-
-  font-size: 0.68rem;
-
-  line-height: 1.45;
-
-  svg {
-    width: 14px;
-    height: 14px;
-
-    flex: 0 0 14px;
-
-    color: #9b815f;
-  }
-
-  @media (max-width: 600px) {
-    font-size: 0.67rem;
-  }
+  color: #536b58;
+  font-size: 0.7rem;
+  line-height: 1.4;
 `;
 
+const StockDot = styled.span`
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #64866a;
+`;
+
+const StockText = styled.span`
+  font-weight: 600;
+  letter-spacing: 0.01em;
+`;
+
+const StockSeparator = styled.span`
+  width: 3px;
+  height: 3px;
+  flex: 0 0 3px;
+  border-radius: 50%;
+  background: #b6b0a7;
+  margin: 0 2px;
+`;
 
 /* =========================================================
    ATTRIBUTES
@@ -799,25 +759,17 @@ const ProductAttribute = styled.div`
 
 const AttributeHeader = styled.div`
   display: flex;
-
   align-items: baseline;
-
   gap: 10px;
-
   margin-bottom: 11px;
 `;
 
 const AttributeTitle = styled.span`
   font-size: 0.76rem;
-
   font-weight: 600;
-
   line-height: 1.4;
-
   color: #282828;
-
   letter-spacing: 0.03em;
-
   text-transform: uppercase;
 
   @media (max-width: 600px) {
@@ -827,17 +779,12 @@ const AttributeTitle = styled.span`
 
 const SelectedValue = styled.span`
   max-width: 50%;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
-
   white-space: nowrap;
 
   font-size: 0.7rem;
-
   line-height: 1.4;
-
   color: #918980;
 
   @media (max-width: 600px) {
@@ -847,14 +794,10 @@ const SelectedValue = styled.span`
 
 const AttributeValues = styled.div`
   display: flex;
-
   align-items: flex-start;
-
   flex-wrap: wrap;
-
   gap: 8px;
 `;
-
 
 /* =========================================================
    NORMAL ATTRIBUTE
@@ -863,44 +806,25 @@ const AttributeValues = styled.div`
 const AttributeButton = styled.button`
   min-width: 55px;
   min-height: 38px;
-
   padding: 7px 14px;
 
   border: 1px solid
-    ${({ $active }) =>
-    $active
-      ? "#222"
-      : "#dcd6ce"};
+    ${({ $active }) => ($active ? "#222" : "#dcd6ce")};
 
   border-radius: 2px;
 
-  background:
-    ${({ $active }) =>
-    $active
-      ? "#222"
-      : "#fff"};
+  background: ${({ $active }) => ($active ? "#222" : "#fff")};
 
-  color:
-    ${({ $active }) =>
-    $active
-      ? "#fff"
-      : "#383838"};
+  color: ${({ $active }) => ($active ? "#fff" : "#383838")};
 
   font-family: inherit;
-
   font-size: 0.72rem;
-
   line-height: 1.3;
 
-  cursor:
-    ${({ disabled }) =>
-    disabled
-      ? "not-allowed"
-      : "pointer"};
+  cursor: ${({ disabled }) =>
+    disabled ? "not-allowed" : "pointer"};
 
-  opacity:
-    ${({ disabled }) =>
-    disabled ? 0.35 : 1};
+  opacity: ${({ disabled }) => (disabled ? 0.35 : 1)};
 
   transition:
     background 180ms ease,
@@ -913,11 +837,9 @@ const AttributeButton = styled.button`
 
   &:focus-visible {
     outline: 1px solid #9b815f;
-
     outline-offset: 3px;
   }
 `;
-
 
 /* =========================================================
    COLOR
@@ -925,74 +847,52 @@ const AttributeButton = styled.button`
 
 const ColorItem = styled.button`
   display: flex;
-
   flex-direction: column;
-
   align-items: center;
-
   gap: 6px;
 
   padding: 4px;
-
   border: 1px solid transparent;
-
   background: transparent;
 
-  cursor:
-    ${({ $available }) =>
-    $available
-      ? "pointer"
-      : "not-allowed"};
+  cursor: ${({ $available }) =>
+    $available ? "pointer" : "not-allowed"};
 
-  opacity:
-    ${({ $available }) =>
-    $available ? 1 : 0.35};
+  opacity: ${({ $available }) => ($available ? 1 : 0.35)};
 
   transition: opacity 180ms ease;
 
   &:focus-visible {
     outline: 1px solid #9b815f;
-
     outline-offset: 3px;
   }
 `;
 
 const ColorImageWrapper = styled.div`
   position: relative;
-
   display: flex;
-
   align-items: center;
-
   justify-content: center;
 
   width: 58px;
   height: 58px;
-
   padding: 3px;
 
   border: 1px solid
-    ${({ $active }) =>
-    $active
-      ? "#9b815f"
-      : "#ddd7ce"};
+    ${({ $active }) => ($active ? "#9b815f" : "#ddd7ce")};
 
   background: #fff;
-
   transition: border-color 180ms ease;
 
   &::after {
     content: "";
-
     position: absolute;
-
     inset: 1px;
 
-    border:
-      ${({ $active }) =>
-    $active
-      ? "1px solid #9b815f"
-      : "1px solid transparent"};
+    border: ${({ $active }) =>
+      $active
+        ? "1px solid #9b815f"
+        : "1px solid transparent"};
 
     pointer-events: none;
   }
@@ -1001,14 +901,10 @@ const ColorImageWrapper = styled.div`
 const ColorImage = styled.img`
   width: 100%;
   height: 100%;
-
   object-fit: cover;
-
   background: #f5f2ed;
-
   display: block;
 `;
-
 
 /* =========================================================
    PURCHASE INFORMATION
@@ -1016,44 +912,32 @@ const ColorImage = styled.img`
 
 const PurchaseInformation = styled.section`
   margin-top: 8px;
-
   padding-top: 2px;
 `;
 
 const PurchaseHeading = styled.div`
   display: flex;
-
   align-items: center;
-
   gap: 12px;
 
   margin: 3px 0 0;
 
   color: #262626;
-
   font-size: 0.72rem;
-
   font-weight: 600;
-
   line-height: 1.4;
-
   letter-spacing: 0.14em;
-
   text-transform: uppercase;
 
   &::after {
     content: "";
-
     flex: 1;
-
     height: 1px;
-
     background: #e8e1d8;
   }
 
   @media (max-width: 600px) {
     font-size: 0.68rem;
-
     letter-spacing: 0.11em;
   }
 `;

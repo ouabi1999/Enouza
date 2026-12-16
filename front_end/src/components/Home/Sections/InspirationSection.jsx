@@ -138,7 +138,7 @@ const InspirationCard = styled.a`
 
 const ImageWrapper = styled.div`
   position: relative;
-  height: 620px;
+  height: 700px;
   overflow: hidden;
 
   &:hover img {
