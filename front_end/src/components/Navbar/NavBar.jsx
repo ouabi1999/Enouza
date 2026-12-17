@@ -20,8 +20,7 @@ import SideBar from "./SideBar";
 
 import { useTranslation } from "react-i18next";
 import UserServices from "../Services/UserServices";
-import Logo from "../../../common/logo"
-
+import Logo from "../../../common/Logo"
 // ============================================================
 // ENOUZA — LUXURY COLORS
 // ============================================================
