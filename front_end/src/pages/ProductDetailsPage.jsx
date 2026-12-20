@@ -51,6 +51,7 @@ import {
 } from "../utilis/analytics";
 
 import FAQ from "../components/user_Dashboard/Help-center/FAQ";
+import InYourHomeSlider from "../components/Home/Sections/InYourHomeSlider";
 
 function ProductDetailsPage({ footerRef }) {
   const navigate = useNavigate();
@@ -1029,7 +1030,7 @@ function ProductDetailsPage({ footerRef }) {
               setIsActive={setIsActive}
             />
           </AboutSection>
-
+<InYourHomeSlider/>
           <div
             style={{
               background: "#ffffff",

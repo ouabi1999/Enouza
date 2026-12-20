@@ -14,7 +14,7 @@ import CTASection from "../components/Home/Sections/CTASection.jsx";
 import CustomersFeedback from "../components/Home/Sections/CustomersFeedbak.jsx";
 import SEO from "../components/SEO/SEO.jsx";
 import CollectionSection from "../components/Home/Sections/CollectionSection.jsx";
-import HomeInsperationSlider from "../components/Home/Sections/HomeInsperationSlider.jsx";
+import InYourHomeSlider from "../components/Home/Sections/InYourHomeSlider.jsx";
 import CookieConsent from "../components/cookieConsent/CookieConsent.jsx";
 
 const NewArrival = lazy(() =>
@@ -119,7 +119,7 @@ function HomePage() {
 
       <DesignSection />
  
-      <HomeInsperationSlider/>
+      <InYourHomeSlider/>
          <SectionPlaceholder>
         <Suspense fallback={null}>
           <NewArrival
