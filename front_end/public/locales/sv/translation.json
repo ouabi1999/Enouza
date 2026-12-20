@@ -584,7 +584,7 @@
 
     "fastDelivery": {
       "title": "Världsomspännande Leverans",
-      "text": "Internationell leverans inom 5–10 dagar"
+      "text": "Internationell leverans inom 3–5 dagar"
     },
 
     "returns": {
@@ -599,7 +599,20 @@
 
     "shopWithConfidence": "Handla med Förtroende"
   },
-
+"commitments":{
+  "returns": {
+    "shortTitle": "90 Tage Rückgaberecht",
+    "shortDescription": "Sie haben 90 Tage Zeit, eine Rückgabe gemäß unseren Rückgabebedingungen zu beantragen."
+  },
+  "delivery": {
+    "shortTitle": "Sendungsverfolgung",
+    "shortDescription": "Lieferung innerhalb von 3–5 Werktagen."
+  },
+  "warranty": {
+    "shortTitle": "5 Jahre Garantie",
+    "shortDescription": "Mehr Sicherheit bei jedem Einkauf."
+  }
+},
   "orderSuccess": {
     "orderPlacedSuccessfully": "🎉 Beställning Framgångsrikt Lagd! 🎉",
     "orderProcessingMessage": "Tack för att du handlar hos oss. Din beställning bearbetas.",
@@ -689,6 +702,7 @@
   "common": {
     "phoneNumber": "Telefonnummer",
     "selectShippingMethod": "Välj Fraktmetod",
+    "shippingDescription": "Välj ditt föredragna leveranssätt.",
     "discoverCollection": "UPPTÄCK KOLLEKTION",
     "payNow": "Betala Nu",
     "days": "dagar",

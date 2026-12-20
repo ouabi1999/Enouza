@@ -584,7 +584,7 @@
 
     "fastDelivery": {
       "title": "Weltweite Lieferung",
-      "text": "Internationale Lieferung in 5-10 Tagen"
+      "text": "Internationale Lieferung in 3–5 Tagen"
     },
 
     "returns": {
@@ -599,6 +599,21 @@
 
     "shopWithConfidence": "Kaufen Sie mit Vertrauen"
   },
+  "commitments":{
+  "returns": {
+    "shortTitle": "90 Tage Rückgaberecht",
+    "shortDescription": "Sie haben 90 Tage Zeit, eine Rückgabe gemäß unseren Rückgabebedingungen zu beantragen."
+  },
+  "delivery": {
+    "shortTitle": "Sendungsverfolgung",
+    "shortDescription": "Lieferung innerhalb von 3–5 Werktagen."
+  },
+  "warranty": {
+    "shortTitle": "3 Jahre Garantie",
+    "shortDescription": "Mehr Sicherheit bei jedem Einkauf."
+  }
+},
+  
 
   "orderSuccess": {
     "orderPlacedSuccessfully": "🎉 Bestellung Erfolgreich Aufgegeben! 🎉",
@@ -689,6 +704,7 @@
   "common": {
     "phoneNumber": "Telefonnummer",
     "selectShippingMethod": "Versandmethode Auswählen",
+    "shippingDescription": "Wählen Sie Ihre bevorzugte Versandart.",
     "discoverCollection": "KOLLEKTION ENTDECKEN",
     "payNow": "Jetzt Bezahlen",
     "days": "Tage",

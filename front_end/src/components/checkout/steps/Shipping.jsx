@@ -1,12 +1,13 @@
+
 import React, {
   useContext,
   useState,
+  useEffect,
   forwardRef,
   useImperativeHandle,
 } from "react";
 
 import styled from "styled-components";
-
 import Radio from "@mui/material/Radio";
 import { useSelector } from "react-redux";
 
@@ -15,739 +16,452 @@ import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined
 import { FormContext } from "../../../pages/CheckoutPage";
 import { OrderContext } from "../../../App";
 import CurrencyPrice from "../../../../common/CurrencyPrice";
-import { trackAddShippingInfo } from "../../../utilis/analytics"
+import { trackAddShippingInfo } from "../../../utilis/analytics";
 
-
-/* =====================================================
-   DEFAULT SHIPPING METHODS
-
-   These are used ONLY when the backend does not provide
-   available_shipping.
-===================================================== */
+/* DEFAULT SHIPPING METHOD */
 
 const DEFAULT_SHIPPING_METHODS = [
   {
     methodName: "Standard Shipping",
     cost: 0,
-    from: 5,
-    to: 10,
+    from: 3,
+    to: 5,
   },
 ];
 
-
 const Shipping = forwardRef(({ t }, ref) => {
 
-  /* =====================================================
-     CONTEXT
-  ===================================================== */
+  /* CONTEXT */
 
-  const {
-    setActiveStepIndex,
-    total,
-  } = useContext(FormContext);
+  const { setActiveStepIndex, total } = useContext(FormContext);
 
+  const { formData, setFormData } = useContext(OrderContext);
 
-  const {
-    formData,
-    setFormData,
-  } = useContext(OrderContext);
+  /* REDUX */
 
-   const selectedCurrency = useSelector(
-     (state) => state.currency.selectedCurrency
-   );
-
-  /* =====================================================
-     REDUX
-  ===================================================== */
+  const selectedCurrency = useSelector(
+    (state) => state.currency.selectedCurrency
+  );
 
   const productData =
-    useSelector(
-      (state) => state.product.productData
-    ) || {};
+    useSelector((state) => state.product.productData) || {};
 
-
-  /* =====================================================
-     SHIPPING METHODS
-
-     If backend has shipping methods:
-       → Use backend methods
-
-     If backend has no shipping methods:
-       → Use default methods
-  ===================================================== */
-
-  const backendShippingMethods =
-    Array.isArray(
-      productData?.available_shipping
-    )
-      ? productData.available_shipping
-      : [];
-
+  /* SHIPPING METHODS */
 
   const shippingMethods =
     productData?.available_shipping?.length > 0
-      ? productData?.available_shipping
+      ? productData.available_shipping
       : DEFAULT_SHIPPING_METHODS;
 
+  /* SELECTED SHIPPING METHOD */
 
-  /* =====================================================
-     SELECTED SHIPPING METHOD
-
-     Restore the selected method from formData.
-
-     formData itself is restored from localStorage
-     by your OrderContext.
-  ===================================================== */
-
-  const [
-    selectedShippingIndex,
-    setSelectedShippingIndex,
-  ] = useState(() => {
-
-    if (!formData?.shippingMethod) {
-      return null;
-    }
-
-
-    const savedIndex =
-      shippingMethods.findIndex(
-        (item) =>
-          item.methodName ===
-          formData.shippingMethod
+  const [selectedShippingIndex, setSelectedShippingIndex] =
+    useState(() => {
+      const savedIndex = shippingMethods.findIndex(
+        (item) => item.methodName === formData?.shippingMethod
       );
 
+      return savedIndex !== -1 ? savedIndex : 0;
+    });
 
-    return savedIndex !== -1
-      ? savedIndex
-      : null;
+  const [inputRequired, setInputRequired] = useState(false);
 
-  });
+  /* AUTOMATICALLY SELECT AND SAVE FIRST AVAILABLE METHOD */
 
+  useEffect(() => {
+    if (!shippingMethods.length) return;
 
-  /* =====================================================
-     VALIDATION STATE
-  ===================================================== */
+    const savedIndex = shippingMethods.findIndex(
+      (item) => item.methodName === formData?.shippingMethod
+    );
 
-  const [
-    inputRequired,
-    setInputRequired,
-  ] = useState(false);
+    const selectedIndex = savedIndex !== -1 ? savedIndex : 0;
+    const selectedMethod = shippingMethods[selectedIndex];
 
+    if (!selectedMethod) return;
 
-  /* =====================================================
-     SELECT SHIPPING METHOD
-  ===================================================== */
+    setSelectedShippingIndex(selectedIndex);
 
-  const selectShippingMethod = (
-    item,
-    index
-  ) => {
+    const shippingPrice = Number(selectedMethod.cost || 0);
+    const deliveryTime = `${selectedMethod.from} - ${selectedMethod.to} Days`;
 
+    setFormData((prev) => {
+      if (
+        prev.shippingMethod === selectedMethod.methodName &&
+        Number(prev.shippingPrice) === shippingPrice &&
+        prev.deliveryTime === deliveryTime
+      ) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        shippingMethod: selectedMethod.methodName,
+        shippingPrice,
+        deliveryTime,
+      };
+    });
+
+  }, [shippingMethods, formData?.shippingMethod, setFormData]);
+
+  /* SELECT SHIPPING METHOD */
+
+  const selectShippingMethod = (item, index) => {
     setSelectedShippingIndex(index);
-
     setInputRequired(false);
 
-
     setFormData((prev) => ({
-
       ...prev,
-
-      shippingMethod:
-        item.methodName,
-
-      shippingPrice:
-        Number(item.cost),
-
-      deliveryTime:
-        `${item.from} - ${item.to} Days`,
-
+      shippingMethod: item.methodName,
+      shippingPrice: Number(item.cost || 0),
+      deliveryTime: `${item.from} - ${item.to} Days`,
     }));
-
   };
 
+  /* VALIDATION + NEXT STEP */
 
-  /* =====================================================
-     VALIDATE + NEXT STEP
-  ===================================================== */
+  const submitShipping = () => {
 
-const submitShipping = () => {
-  if (!formData?.shippingMethod) {
-    setInputRequired(true);
-    return false;
-  }
+    const selectedMethod =
+      shippingMethods[selectedShippingIndex] ||
+      shippingMethods.find(
+        (item) => item.methodName === formData?.shippingMethod
+      ) ||
+      shippingMethods[0];
 
-  const shippingPrice = Number(formData.shippingPrice || 0);
+    if (!selectedMethod) {
+      setInputRequired(true);
+      return false;
+    }
 
-  const totalPrice = Math.round(
-    (Number(total) + shippingPrice) * 100
-  );
+    const shippingPrice = Number(selectedMethod.cost || 0);
 
-  // Centralized GA4 shipping information tracking
-  trackAddShippingInfo({
-    currency: selectedCurrency,
-    value: totalPrice / 100,
-    shipping: shippingPrice,
-    items: (formData.cartItems || []).map((item) => ({
-      productId: item?.selectedSku?.sku_attr || item?.product_id || item?.id,
-      name: item?.name?.en || "Luxury Lamp",
-      price: Number(item?.price || 0),
-      quantity: Number(item?.quantity || 1),
-    })),
-  });
+    const deliveryTime =
+      `${selectedMethod.from} - ${selectedMethod.to} Days`;
 
-  setFormData((prev) => ({
-    ...prev,
-    totalPrice,
-  }));
+    const totalPrice = Math.round(
+      (Number(total) + shippingPrice) * 100
+    );
 
-  setActiveStepIndex((prev) => prev + 1);
+    /* SAVE SELECTED SHIPPING INFORMATION */
 
-  return true;
-};
+    setFormData((prev) => ({
+      ...prev,
+      shippingMethod: selectedMethod.methodName,
+      shippingPrice,
+      deliveryTime,
+      totalPrice,
+    }));
 
-  /* =====================================================
-     EXPOSE FUNCTION TO STEPS COMPONENT
-  ===================================================== */
+    setSelectedShippingIndex(
+      shippingMethods.indexOf(selectedMethod)
+    );
+
+    /* GA4 SHIPPING INFORMATION */
+
+    trackAddShippingInfo({
+      currency: selectedCurrency,
+      value: totalPrice / 100,
+      shipping: shippingPrice,
+
+      items: (formData.cartItems || []).map((item) => ({
+        productId:
+          item?.selectedSku?.sku_attr ||
+          item?.product_id ||
+          item?.id,
+
+        name: item?.name?.en || "Luxury Lamp",
+        price: Number(item?.price || 0),
+        quantity: Number(item?.quantity || 1),
+      })),
+    });
+
+    setActiveStepIndex((prev) => prev + 1);
+
+    return true;
+  };
+
+  /* EXPOSE SUBMIT FUNCTION */
 
   useImperativeHandle(ref, () => ({
-
     submitShipping,
-
   }));
 
-
-  /* =====================================================
-     RETURN
-  ===================================================== */
+  /* RENDER */
 
   return (
-
     <ShippingMethods>
-
-
-      {/* =================================================
-          HEADER
-      ================================================= */}
 
       <div className="header">
 
         <div className="header-text">
-
-          <h5>
-            {t("common.selectShippingMethod")}
-          </h5>
-
-         
-
+          <h5>{t("common.selectShippingMethod")}</h5>
+          <p>{t("common.shippingDescription")}</p>
         </div>
 
-
-        <LocalShippingOutlinedIcon
-          className="shipping-icon"
-        />
+        <LocalShippingOutlinedIcon className="shipping-icon" />
 
       </div>
-
-
-
-      {/* =================================================
-          SHIPPING OPTIONS
-      ================================================= */}
 
       <div className="methods-list">
 
-        {shippingMethods.map(
-          (item, index) => {
+        {shippingMethods.map((item, index) => {
 
-            const isSelected =
-              selectedShippingIndex === index ||
-              formData?.shippingMethod ===
-                item.methodName;
+          const isSelected = selectedShippingIndex === index;
 
+          return (
+            <label
+              key={`${item.methodName}-${index}`}
+              className={`shipping-option ${
+                isSelected ? "selected" : ""
+              }`}
+            >
 
-            return (
+              <div className="shipping-info">
 
-              <div
+                <span className="method-name">
+                  {item.methodName}
+                </span>
 
-                key={`${item.methodName}-${index}`}
-
-                className={`
-                  shipping-option
-                  ${
-                    isSelected
-                      ? "selected"
-                      : ""
-                  }
-                `}
-
-                onClick={() =>
-                  selectShippingMethod(
-                    item,
-                    index
-                  )
-                }
-
-              >
-
-
-                {/* ================= LEFT ================= */}
-
-                <div className="shipping-info">
-
-
-                  <span className="method-name">
-
-                    {item.methodName}
-
-                  </span>
-
-
-                  <span className="delivery-time">
-
-                    {item.from}
-
-                    {" - "}
-
-                    {item.to}
-
-                    {" "}
-
-                    {t("common.days")}
-
-                  </span>
-
-
-                </div>
-
-
-
-                {/* ================= RIGHT ================= */}
-
-                <div className="shipping-price">
-
-
-                  <span className="price">
-
-                    <CurrencyPrice price = 
-
-                    {Number(
-                      item.cost || 0
-                    ).toFixed(2)}
-                    />
-
-                  </span>
-
-
-                  <Radio
-
-                    checked={isSelected}
-
-                    onChange={() =>
-                      selectShippingMethod(
-                        item,
-                        index
-                      )
-                    }
-
-                    onClick={(event) =>
-                      event.stopPropagation()
-                    }
-
-                    inputProps={{
-                      "aria-label":
-                        item.methodName,
-                    }}
-
-                  />
-
-
-                </div>
-
+                <span className="delivery-time">
+                  <LocalShippingOutlinedIcon />
+                  {item.from}–{item.to} {t("common.days")}
+                </span>
 
               </div>
 
-            );
+              <div className="shipping-price">
 
-          }
-        )}
+                <span className="price">
+                  <CurrencyPrice
+                    price={Number(item.cost || 0).toFixed(2)}
+                  />
+                </span>
+
+                <Radio
+                  checked={isSelected}
+                  onChange={() =>
+                    selectShippingMethod(item, index)
+                  }
+                  value={item.methodName}
+                  name="shipping-method"
+                  inputProps={{
+                    "aria-label": item.methodName,
+                  }}
+                />
+
+              </div>
+
+            </label>
+          );
+
+        })}
 
       </div>
 
-
-
-      {/* =================================================
-          VALIDATION MESSAGE
-      ================================================= */}
-
       {inputRequired && (
-
-        <div
-          className="validation-message"
-          role="alert"
-        >
-
-          {t(
-            "common.pleaseSelectShippingMethod"
-          )}
-
+        <div className="validation-message" role="alert">
+          {t("common.pleaseSelectShippingMethod")}
         </div>
-
       )}
 
-
     </ShippingMethods>
-
   );
-
 });
-
 
 export default Shipping;
 
-
-/* =====================================================
-   STYLES
-===================================================== */
+/* STYLES */
 
 const ShippingMethods = styled.div`
 
-  width: 85%;
-
+  width: 90%;
   max-width: 760px;
-
   box-sizing: border-box;
 
   background: #ffffff;
+  border: 1px solid #e4ded4;
 
-  border:
-    1px solid #e4ded4;
-
-  padding: 30px;
-
+  padding: 28px;
   margin: 15px 0;
 
-
-  /* =================================================
-     HEADER
-  ================================================= */
+  /* HEADER */
 
   .header {
-
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
 
     padding-bottom: 20px;
-
     margin-bottom: 22px;
 
-    border-bottom:
-      1px solid #e4ded4;
-
+    border-bottom: 1px solid #e4ded4;
   }
-
 
   .header-text {
-
     display: flex;
-
     flex-direction: column;
-
+    gap: 6px;
   }
-
 
   .header h5 {
-
-    margin: 0 0 6px;
-
-    font-family:
-      Georgia,
-      serif;
-
-    font-size: 15px;
-
-    font-weight: 500;
-
-    letter-spacing: 0.7px;
-
-    color: #1d1c1a;
-
-  }
-
-
-  .header p {
-
     margin: 0;
 
-    font-size: 11px;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
 
-    line-height: 1.5;
-
-    color: #77736b;
-
+    color: #1d1c1a;
   }
 
+  .header p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #817b72;
+  }
 
   .shipping-icon {
-
-    font-size: 25px;
-
+    font-size: 26px;
     color: #b39a76;
-
   }
 
-
-
-  /* =================================================
-     SHIPPING METHODS
-  ================================================= */
+  /* SHIPPING OPTIONS */
 
   .methods-list {
-
     display: flex;
-
     flex-direction: column;
-
     gap: 12px;
-
   }
 
-
   .shipping-option {
-
     width: 100%;
-
     box-sizing: border-box;
 
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
+    gap: 15px;
 
-    min-height: 76px;
+    min-height: 82px;
+    padding: 16px 18px;
 
-    padding: 14px 16px;
-
-    border:
-      1px solid #e4ded4;
-
-    background:
-      #ffffff;
+    border: 1px solid #e4ded4;
+    background: #ffffff;
 
     cursor: pointer;
 
     transition:
-      border-color 0.25s ease,
-      background 0.25s ease,
-      transform 0.25s ease;
-
+      border-color 0.2s ease,
+      background 0.2s ease;
 
     &:hover {
-
-      border-color:
-        #b39a76;
-
-      transform:
-        translateY(-1px);
-
+      border-color: #b39a76;
     }
-
 
     &.selected {
-
-      border-color:
-        #b39a76;
-
-      background:
-        #f7f5f0;
-
+      border-color: #b39a76;
+      background: #f7f5f0;
     }
-
   }
 
-
-
-  /* =================================================
-     SHIPPING INFORMATION
-  ================================================= */
+  /* SHIPPING INFORMATION */
 
   .shipping-info {
-
     display: flex;
-
     flex-direction: column;
-
-    gap: 7px;
-
+    gap: 9px;
   }
-
 
   .method-name {
-
-    font-family:
-      Georgia,
-      serif;
-
-    font-size: 12px;
-
+    font-family: Georgia, serif;
+    font-size: 14px;
     font-weight: 500;
-
-    letter-spacing: 1.1px;
-
-    text-transform:
-      uppercase;
-
-    color:
-      #1d1c1a;
-
+    letter-spacing: 0.3px;
+    color: #1d1c1a;
   }
-
 
   .delivery-time {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 
-    font-size: 11px;
+    font-size: 12px;
+    color: #817b72;
 
-    color:
-      #77736b;
-
+    svg {
+      font-size: 15px;
+      color: #9a8d78;
+    }
   }
 
-
-
-  /* =================================================
-     PRICE
-  ================================================= */
+  /* PRICE */
 
   .shipping-price {
-
     display: flex;
-
     align-items: center;
-
-    gap: 12px;
-
+    gap: 10px;
   }
-
 
   .price {
-
     font-size: 13px;
-
     font-weight: 500;
-
-    color:
-      #3a332d;
-
-    white-space:
-      nowrap;
-
+    color: #3a332d;
+    white-space: nowrap;
   }
-
-
-  /* Material UI Radio */
 
   .MuiRadio-root {
-
-    color:
-      #b39a76;
-
+    color: #b39a76;
     padding: 6px;
-
   }
-
 
   .MuiRadio-root.Mui-checked {
-
-    color:
-      #9d825e;
-
+    color: #9d825e;
   }
 
-
-
-  /* =================================================
-     VALIDATION
-  ================================================= */
+  /* VALIDATION */
 
   .validation-message {
-
     margin-top: 16px;
-
     padding: 12px 14px;
 
-    background:
-      #f7f5f0;
+    background: #f7f5f0;
+    border-left: 2px solid #b39a76;
 
-    border-left:
-      2px solid #b39a76;
-
-    font-size: 11px;
-
-    color:
-      #5a534a;
-
+    font-size: 12px;
+    color: #5a534a;
   }
 
-
-
-  /* =================================================
-     MOBILE
-  ================================================= */
+  /* MOBILE */
 
   @media (max-width: 600px) {
 
-    width: 100%;
-
     padding: 20px 15px;
 
-
     .header h5 {
-
-      font-size: 14px;
-
+      font-size: 15px;
     }
-
 
     .header p {
-
-      font-size: 10px;
-
+      font-size: 11px;
     }
-
 
     .shipping-option {
-
-      min-height: 70px;
-
+      min-height: 75px;
       padding: 12px;
-
     }
-
 
     .method-name {
-
-      font-size: 11px;
-
-      letter-spacing:
-        0.8px;
-
+      font-size: 13px;
     }
-
 
     .delivery-time {
-
-      font-size: 10px;
-
+      font-size: 11px;
     }
 
-
     .price {
-
       font-size: 12px;
-
     }
 
   }

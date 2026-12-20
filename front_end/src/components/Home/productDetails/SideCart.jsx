@@ -15,10 +15,9 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 
-import ProductTrustBanner from "./ProductsTrustBanner";
 import FixedAddBuyButtons from "./FixedAddBuyButtons";
 import ProductBundleOffer from "./ProductBundleOffer";
-
+import ProductCommitments from "./ProductCommitments"
 import {
   canIncreaseCartItems,
 } from "../../../utilis/cartUtils";
@@ -383,7 +382,7 @@ const isOutOfStock =
               </ShippingValue>
 
               <SmallLabel>
-                5 - 10{" "}
+                3 - 5{" "}
                 {t(
                   "purchaseOptions.business_days"
                 )}
@@ -623,10 +622,8 @@ const isOutOfStock =
       {/* =====================================================
           TRUST FOOTER
       ===================================================== */}
-
-      {<SecureCheckout>
-        <ProductTrustBanner />
-      </SecureCheckout>}
+      <ProductCommitments/>
+     
     </Container>
   );
 }

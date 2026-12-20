@@ -628,7 +628,20 @@
     },
     "shopWithConfidence": "Compra con confianza"
   },
-
+"commitments":{
+  "returns": {
+    "shortTitle": "90 días para devolver",
+    "shortDescription": "90 días para solicitar una devolución, según nuestra política."
+  },
+  "delivery": {
+    "shortTitle": "Entrega con seguimiento",
+    "shortDescription": "Entrega en un plazo de 3–5 días laborables."
+  },
+  "warranty": {
+    "shortTitle": "5 años de garantía",
+    "shortDescription": "Mayor tranquilidad con cada compra."
+  }
+},
   "orderSuccess": {
     "orderPlacedSuccessfully": "🎉 ¡Pedido realizado con éxito! 🎉",
     "orderProcessingMessage": "Gracias por comprar con nosotros. Tu pedido se está procesando.",
@@ -712,6 +725,7 @@
   "common": {
     "phoneNumber": "Número de teléfono",
     "selectShippingMethod": "Selecciona el método de envío",
+    "shippingDescription": "Elige tu método de envío preferido.",
     "discoverCollection": "DESCUBRIR COLECCIÓN",
     "payNow": "Pagar ahora",
     "days": "días",

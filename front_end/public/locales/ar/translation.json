@@ -604,7 +604,7 @@
 
     "fastDelivery": {
       "title": "توصيل عالمي",
-      "text": "توصيل دولي في 5-10 أيام"
+      "text": "توصيل دولي في 3-5 أيام"
     },
 
     "returns": {
@@ -709,6 +709,7 @@
   "common": {
     "phoneNumber": "رقم الهاتف",
     "selectShippingMethod": "اختر طريقة الشحن",
+    "shippingDescription": "اختر طريقة التوصيل التي تفضلها.",
     "discoverCollection": "اكتشف المجموعة",
     "payNow": "ادفع الآن",
     "days": "أيام",

@@ -606,7 +606,20 @@
     "shippingPolicy": { "title": "Livraison" },
     "aboutUs": { "title": "À propos" }
   },
-
+"commitments":{
+  "returns": {
+    "shortTitle": "Retours sous 90 jours",
+    "shortDescription": "90 jours pour demander un retour, selon notre politique."
+  },
+  "delivery": {
+    "shortTitle": "Livraison suivie",
+    "shortDescription": "Livraison sous 3 à 5 jours ouvrés."
+  },
+  "warranty": {
+    "shortTitle": "Garantie de 5 ans",
+    "shortDescription": "Plus de tranquillité à chaque achat."
+  }
+},
   "trust": {
     "secureCheckout": "Paiement Sécurisé",
     "freeShipping": {
@@ -615,7 +628,7 @@
     },
     "fastDelivery": {
       "title": "Livraison Mondiale",
-      "text": "Livraison internationale en 5 à 10 jours"
+      "text": "Livraison internationale en 3 à 5 jours"
     },
     "returns": {
       "title": "Retours sous 90 Jours",
@@ -711,6 +724,7 @@
   "common": {
     "phoneNumber": "Numéro de Téléphone",
     "selectShippingMethod": "Sélectionner le Mode de Livraison",
+    "shippingDescription": "Choisissez votre mode de livraison préféré.",
     "discoverCollection": "DÉCOUVRIR LA COLLECTION",
     "payNow": "Payer Maintenant",
     "days": "jours",

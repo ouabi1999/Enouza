@@ -610,6 +610,22 @@
     "aboutUs": { "title": "About" }
   },
 
+  "commitments": {
+    "returns": {
+  "shortTitle": "90-Day Returns",
+  "shortDescription": "90 days to request a return, subject to our policy."
+},
+"delivery": {
+  "shortTitle": "Tracked Delivery",
+  "shortDescription": "Delivered within 3–5 business days."
+},
+"warranty": {
+  "shortTitle": "5-Year Warranty",
+  "shortDescription": "Added peace of mind with every purchase."
+
+}
+  
+},
   "trust": {
     "secureCheckout": "Secure Checkout",
     "freeShipping": {
@@ -618,7 +634,7 @@
     },
     "fastDelivery": {
       "title": "Worldwide Delivery",
-      "text": "International Delivery in 5-10 Days"
+      "text": "International Delivery in 3-5 Days"
     },
     "returns": {
       "title": "Easy Returns",
@@ -714,6 +730,7 @@
   "common": {
     "phoneNumber": "Phone Number",
     "selectShippingMethod": "Select Shipping Method",
+    "shippingDescription": "Choose your preferred delivery method.",
     "discoverCollection": "DISCOVER COLLECTION",
     "payNow": "Pay Now",
     "days": "days",

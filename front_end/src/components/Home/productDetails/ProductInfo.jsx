@@ -504,12 +504,7 @@ function ProductInfo({
 
       <PurchaseInformation>
         <PurchaseHeading>
-          <span>
-            {t(
-              "productInfo.purchase_information",
-              "Purchase Information"
-            )}
-          </span>
+          
         </PurchaseHeading>
 
         <SideCart
