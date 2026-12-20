@@ -2,7 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 
-
+import PublicIcon from '@mui/icons-material/Public';
 import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
 import GppGoodOutlinedIcon from "@mui/icons-material/GppGoodOutlined";
 import VolunteerActivismOutlinedIcon from "@mui/icons-material/VolunteerActivismOutlined";
@@ -15,7 +15,7 @@ const ProductTrustBanner = () => {
     <Banner>
       {/* ================= SECURE CHECKOUT ================= */}
 
-      <SecureCheckout>
+     {/* <SecureCheckout>
         <SecureLine />
 
         <SecureContent>
@@ -26,7 +26,7 @@ const ProductTrustBanner = () => {
         <SecureLine />
       </SecureCheckout>
 
-      {/* ================= PAYMENT METHODS ================= */}
+      {/* ================= PAYMENT METHODS ================= *
 
       <PaymentMethods>
         <PaymentIcon
@@ -81,7 +81,7 @@ const ProductTrustBanner = () => {
           height="45"
         />
       </PaymentMethods>
-
+*/}
       {/* ================= SHOP WITH CONFIDENCE ================= */}
 
       <SecureCheckout>
@@ -98,7 +98,15 @@ const ProductTrustBanner = () => {
       {/* ================= BENEFITS ================= */}
 
       <TrustGrid>
-        
+         <TrustItem>
+          <IconWrapper>
+            <PublicIcon className="icons" aria-hidden="true" style={{ transform: "scaleX(-1)" }} />
+          </IconWrapper>
+
+          <TrustTitle>
+            {t("trust.fastDelivery.title")}
+          </TrustTitle>
+        </TrustItem>
 
        
        <TrustItem>
@@ -114,19 +122,13 @@ const ProductTrustBanner = () => {
           </TrustTitle>
         </TrustItem>
        
-        <TrustItem>
-          <IconWrapper>
-            <PaymentsIcon className="icons" aria-hidden="true" />
-          </IconWrapper>
+        
+       
 
-          <TrustTitle>
-            {t("buyerTrustServices.moneyBack.title")}
-          </TrustTitle>
-        </TrustItem>
         
         <TrustItem>
           <IconWrapper>
-            <PublishedWithChangesIcon className="icons" aria-hidden="true" style={{ transform: "scaleX(-1)" }} />
+            <PublishedWithChangesIcon className="icons" aria-hidden="true" />
           </IconWrapper>
 
           <TrustTitle>

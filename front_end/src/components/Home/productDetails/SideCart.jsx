@@ -624,9 +624,9 @@ const isOutOfStock =
           TRUST FOOTER
       ===================================================== */}
 
-      <SecureCheckout>
+      {<SecureCheckout>
         <ProductTrustBanner />
-      </SecureCheckout>
+      </SecureCheckout>}
     </Container>
   );
 }

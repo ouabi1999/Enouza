@@ -15,10 +15,7 @@ function UserServices() {
   const isRTL = i18n.dir() === "rtl";
 
   const services = [
-    {
-      icon: VerifiedUserIcon,
-      text: t("trust.secureCheckout"),
-    },
+  
     {
       icon: LocalShippingIcon,
       text: t("trust.freeShipping.text"),
