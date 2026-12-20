@@ -44,7 +44,7 @@ function InYourHomeSlider() {
           <Header>
             <Title>{t("homePage.homeInsperation")}</Title>
             <Subtitle>
-              A closer look at how our pieces find their place in everyday spaces.
+              {t("homePage.homeInspirationDescription")}
             </Subtitle>
           </Header>
 
