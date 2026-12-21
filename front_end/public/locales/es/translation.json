@@ -617,7 +617,7 @@
     },
     "fastDelivery": {
       "title": "Entrega en todo el mundo",
-      "text": "Entrega internacional en 5–10 días"
+      "text": "Entrega internacional en 3-5 días"
     },
     "returns": {
       "title": "Devoluciones en 90 días",
@@ -1490,7 +1490,7 @@
     "intro": "Ofrecemos envío gratuito a todo el mundo en todos nuestros productos y entregamos en casi todos los países del mundo.",
     "deliveryTime": {
       "title": "Plazo de entrega estimado",
-      "description": "La entrega suele tardar de 5 a 15 días laborables, con un máximo de 30 días laborables según el destino."
+      "description": "La entrega suele tardar de 3 a 5 días laborables, con un máximo de 30 días laborables según el destino."
     },
     "tracking": {
       "title": "Seguimiento de tu pedido",
