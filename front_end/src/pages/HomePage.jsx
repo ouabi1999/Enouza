@@ -39,7 +39,6 @@ function HomePage() {
       });
 
       const products = response.data?.results || [];
-
       setNewArrivalProducts(products);
     } catch (error) {
       console.error("Failed to get new arrivals:", error);

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>Your ENOUZA Order Is Confirmed</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #F5F3EE;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #292824;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        table {
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        img {
+            display: block;
+            border: 0;
+            outline: none;
+            text-decoration: none;
+        }
+
+        .wrapper {
+            width: 100%;
+            background-color: #F5F3EE;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #FFFFFF;
+        }
+
+        .header {
+            padding: 42px 25px 34px;
+            text-align: center;
+            border-bottom: 1px solid #EEECE7;
+        }
+
+        .logo {
+            width: 155px;
+            max-width: 80%;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        .tagline {
+            padding-top: 13px;
+            font-size: 9px;
+            letter-spacing: 2.5px;
+            color: #A28B6B;
+            text-transform: uppercase;
+        }
+
+        .content {
+            padding: 46px 40px 30px;
+        }
+
+        .eyebrow {
+            margin: 0 0 15px;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 2.2px;
+            color: #A28B6B;
+        }
+
+        .heading {
+            margin: 0 0 17px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 32px;
+            font-weight: normal;
+            line-height: 1.3;
+            color: #292824;
+        }
+
+        .description {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.9;
+            color: #77736C;
+        }
+
+        .order-reference {
+            margin-top: 32px;
+            background-color: #F8F7F4;
+        }
+
+        .order-label {
+            margin: 0 0 7px;
+            font-size: 9px;
+            letter-spacing: 1.8px;
+            color: #999187;
+        }
+
+        .order-number {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 23px;
+            color: #292824;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid #D9D1C4;
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: #8E795C;
+            white-space: nowrap;
+        }
+
+        .section {
+            padding: 28px 40px 0;
+        }
+
+        .section-title {
+            margin: 0 0 19px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 24px;
+            font-weight: normal;
+            color: #292824;
+        }
+
+        .product-row {
+            border-top: 1px solid #EEECE7;
+        }
+
+        .product-image {
+            width: 88px;
+            height: 96px;
+            object-fit: cover;
+            background-color: #F5F3EE;
+        }
+
+        .product-name {
+            margin: 0 0 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            line-height: 1.4;
+            color: #292824;
+        }
+
+        .product-detail {
+            margin: 0 0 5px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #817C73;
+        }
+
+        .summary {
+            background-color: #F8F7F4;
+        }
+
+        .summary-row td {
+            padding: 12px 20px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #77736C;
+        }
+
+        .summary-value {
+            color: #292824 !important;
+        }
+
+        .total-row td {
+            padding: 18px 20px;
+            border-top: 1px solid #E5E0D7;
+            font-size: 14px;
+            font-weight: bold;
+            color: #292824;
+        }
+
+        .total-amount {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 22px !important;
+            font-weight: normal !important;
+        }
+
+        .delivery-note {
+            margin: 15px 0 0;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #817C73;
+        }
+
+        .address-box {
+            padding: 21px;
+            border: 1px solid #EEECE7;
+            font-size: 13px;
+            line-height: 1.9;
+            color: #77736C;
+        }
+
+        .address-name {
+            color: #292824;
+            font-weight: bold;
+        }
+
+        .closing-section {
+            padding: 35px 40px 43px;
+        }
+
+        .closing {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.9;
+            color: #77736C;
+        }
+
+        .footer {
+            padding: 33px 20px;
+            text-align: center;
+            background-color: #F8F7F4;
+            border-top: 1px solid #EEECE7;
+        }
+
+        .footer-brand {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 20px;
+            letter-spacing: 3px;
+            color: #292824;
+        }
+
+        .footer-tagline {
+            margin: 10px 0 18px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 14px;
+            font-style: italic;
+            color: #A28B6B;
+        }
+
+        .footer-text {
+            margin: 0;
+            font-size: 12px;
+            line-height: 2;
+            color: #817C73;
+        }
+
+        .footer a {
+            color: #8E795C;
+            text-decoration: none;
+        }
+
+        @media only screen and (max-width: 480px) {
+            .outer-padding {
+                padding: 16px 8px !important;
+            }
+
+            .header {
+                padding: 34px 15px 28px !important;
+            }
+
+            .content {
+                padding: 35px 22px 25px !important;
+            }
+
+            .section {
+                padding-left: 22px !important;
+                padding-right: 22px !important;
+            }
+
+            .closing-section {
+                padding: 30px 22px 35px !important;
+            }
+
+            .heading {
+                font-size: 28px !important;
+            }
+
+            .section-title {
+                font-size: 22px !important;
+            }
+
+            .product-image {
+                width: 80px !important;
+                height: 88px !important;
+            }
+
+            .product-image-cell {
+                width: 92px !important;
+            }
+
+            .summary-row td,
+            .total-row td {
+                padding-left: 13px !important;
+                padding-right: 13px !important;
+            }
+
+            .address-box {
+                padding: 16px !important;
+            }
+
+            .order-reference td {
+                padding: 16px !important;
+            }
+
+            .order-number {
+                font-size: 21px !important;
+            }
+
+            .status {
+                padding: 7px 8px !important;
+                font-size: 8px !important;
+            }
+        }
+    </style>
+</head>
+
+<body style="margin:0;padding:0;background-color:#F5F3EE;">
+
+<table role="presentation" width="100%" class="wrapper"
+       style="width:100%;background-color:#F5F3EE;">
+    <tr>
+        <td align="center" class="outer-padding"
+            style="padding:35px 12px;">
+
+            <table role="presentation" width="600" class="container"
+                   style="width:100%;max-width:600px;background-color:#FFFFFF;">
+
+                <!-- HEADER -->
+                <tr>
+                    <td class="header"
+                        style="padding:42px 25px 34px;text-align:center;border-bottom:1px solid #EEECE7;">
+
+                        {% if logo_url %}
+                        <img src="{{ logo_url }}"
+                             alt="ENOUZA"
+                             width="155"
+                             class="logo"
+                             style="display:block;width:155px;max-width:80%;height:auto;margin:0 auto;">
+                        {% else %}
+                        <div style="font-family:Georgia,serif;font-size:30px;letter-spacing:5px;color:#292824;">
+                            ENOUZA
+                        </div>
+                        {% endif %}
+
+                        <div class="tagline"
+                             style="padding-top:13px;font-size:9px;letter-spacing:2.5px;color:#A28B6B;text-transform:uppercase;">
+                            Designed with intention.
+                        </div>
+
+                    </td>
+                </tr>
+
+                <!-- INTRODUCTION -->
+                <tr>
+                    <td class="content" style="padding:46px 40px 30px;">
+
+                        <p class="eyebrow"
+                           style="margin:0 0 15px;font-size:10px;font-weight:bold;letter-spacing:2.2px;color:#A28B6B;">
+                            ORDER CONFIRMED
+                        </p>
+
+                        <h1 class="heading"
+                            style="margin:0 0 17px;font-family:Georgia,serif;font-size:32px;font-weight:normal;line-height:1.3;color:#292824;">
+                            Thank you, {{ customer_name|default:"Customer" }}.
+                        </h1>
+
+                        <p class="description"
+                           style="margin:0;font-size:14px;line-height:1.9;color:#77736C;">
+                            Your order has been successfully confirmed.
+                            Thank you for choosing ENOUZA. We're delighted
+                            to be part of the spaces you make your own.
+                        </p>
+
+                        <!-- ORDER REFERENCE -->
+                        <table role="presentation" width="100%"
+                               class="order-reference"
+                               style="width:100%;margin-top:32px;background-color:#F8F7F4;">
+                            <tr>
+                                <td style="padding:20px 22px;">
+
+                                    <p class="order-label"
+                                       style="margin:0 0 7px;font-size:9px;letter-spacing:1.8px;color:#999187;">
+                                        ORDER NUMBER
+                                    </p>
+
+                                    <p class="order-number"
+                                       style="margin:0;font-family:Georgia,serif;font-size:23px;color:#292824;">
+                                        #{{ order.id }}
+                                    </p>
+
+                                </td>
+
+                                <td align="right" valign="middle"
+                                    style="padding:20px 22px;">
+                                    <span class="status"
+                                          style="display:inline-block;padding:8px 12px;border:1px solid #D9D1C4;font-size:9px;letter-spacing:1px;color:#8E795C;">
+                                        CONFIRMED
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+
+                    </td>
+                </tr>
+
+                <!-- PRODUCTS -->
+                <tr>
+                    <td class="section" style="padding:28px 40px 0;">
+
+                        <h2 class="section-title"
+                            style="margin:0 0 19px;font-family:Georgia,serif;font-size:24px;font-weight:normal;color:#292824;">
+                            Your selection
+                        </h2>
+
+                        {% for item in items %}
+
+                        <table role="presentation" width="100%"
+                               class="product-row"
+                               style="width:100%;border-top:1px solid #EEECE7;">
+                            <tr>
+                                <td width="100" valign="middle"
+                                    class="product-image-cell"
+                                    style="width:100px;padding:17px 12px 17px 0;">
+
+                                    {% if item.image %}
+                                    <img src="{{ item.image }}"
+                                         alt="{{ item.name }}"
+                                         width="88"
+                                         height="96"
+                                         class="product-image"
+                                         style="display:block;width:88px;height:96px;object-fit:cover;background-color:#F5F3EE;">
+                                    {% else %}
+                                    <table role="presentation" width="88" height="96"
+                                           style="width:88px;height:96px;background-color:#F5F3EE;">
+                                        <tr>
+                                            <td align="center" valign="middle"
+                                                style="font-family:Georgia,serif;font-size:11px;letter-spacing:1px;color:#A28B6B;">
+                                                ENOUZA
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    {% endif %}
+
+                                </td>
+
+                                <td valign="middle" style="padding:17px 0;">
+
+                                    <p class="product-name"
+                                       style="margin:0 0 8px;font-family:Georgia,serif;font-size:17px;line-height:1.4;color:#292824;">
+                                        {{ item.name }}
+                                    </p>
+
+                                    {% if item.variant %}
+                                    <p class="product-detail"
+                                       style="margin:0 0 5px;font-size:12px;line-height:1.6;color:#817C73;">
+                                        {{ item.variant }}
+                                    </p>
+                                    {% endif %}
+
+                                    <p class="product-detail"
+                                       style="margin:0;font-size:12px;line-height:1.6;color:#817C73;">
+                                        Quantity: {{ item.quantity }}
+                                    </p>
+
+                                </td>
+                            </tr>
+                        </table>
+
+                        {% empty %}
+
+                        <p class="description"
+                           style="font-size:13px;line-height:1.8;color:#77736C;">
+                            Your order details are being prepared.
+                        </p>
+
+                        {% endfor %}
+
+                        <div style="border-top:1px solid #EEECE7;"></div>
+
+                    </td>
+                </tr>
+
+                <!-- ORDER SUMMARY -->
+                <tr>
+                    <td class="section" style="padding:30px 40px 0;">
+
+                        <h2 class="section-title"
+                            style="margin:0 0 19px;font-family:Georgia,serif;font-size:24px;font-weight:normal;color:#292824;">
+                            Order summary
+                        </h2>
+
+                        <table role="presentation" width="100%"
+                               class="summary"
+                               style="width:100%;background-color:#F8F7F4;">
+
+                            <tr class="summary-row">
+                                <td style="padding:17px 20px 9px;font-size:13px;color:#77736C;">
+                                    Shipping method
+                                </td>
+                                <td align="right" class="summary-value"
+                                    style="padding:17px 20px 9px;font-size:13px;color:#292824;">
+                                    {{ order.shipping_method|default:"Standard Shipping" }}
+                                </td>
+                            </tr>
+
+                            <tr class="summary-row">
+                                <td style="padding:9px 20px 17px;font-size:13px;color:#77736C;">
+                                    Shipping fee
+                                </td>
+                                <td align="right" class="summary-value"
+                                    style="padding:9px 20px 17px;font-size:13px;color:#292824;">
+                                    {{ order.currency|upper }}
+                                    {{ order.shipping_price|floatformat:2 }}
+                                </td>
+                            </tr>
+
+                            <tr class="total-row">
+                                <td style="padding:18px 20px;border-top:1px solid #E5E0D7;font-size:14px;font-weight:bold;color:#292824;">
+                                    Total
+                                </td>
+
+                                <td align="right" class="total-amount"
+                                    style="padding:18px 20px;border-top:1px solid #E5E0D7;font-family:Georgia,serif;font-size:22px;color:#292824;">
+                                    {{ order.currency|upper }}
+                                    {{ order.total_price|floatformat:2 }}
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        {% if order.delivery_time %}
+                        <p class="delivery-note"
+                           style="margin:15px 0 0;font-size:12px;line-height:1.8;color:#817C73;">
+                            Estimated delivery:
+                            <strong style="font-weight:normal;color:#292824;">
+                                {{ order.delivery_time }}
+                            </strong>
+                        </p>
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                <!-- DELIVERY ADDRESS -->
+                <tr>
+                    <td class="section" style="padding:36px 40px 0;">
+
+                        <h2 class="section-title"
+                            style="margin:0 0 19px;font-family:Georgia,serif;font-size:24px;font-weight:normal;color:#292824;">
+                            Delivery details
+                        </h2>
+
+                        <table role="presentation" width="100%"
+                               style="width:100%;border:1px solid #EEECE7;">
+                            <tr>
+                                <td class="address-box"
+                                    style="padding:21px;font-size:13px;line-height:1.9;color:#77736C;">
+
+                                    {% if shipping_address %}
+
+                                        {% if shipping_address.first_name or shipping_address.last_name %}
+                                        <strong class="address-name"
+                                                style="color:#292824;font-weight:bold;">
+                                            {{ shipping_address.first_name }}
+                                            {{ shipping_address.last_name }}
+                                        </strong><br>
+                                        {% endif %}
+
+                                        {% if shipping_address.address1 %}
+                                            {{ shipping_address.address1 }}<br>
+                                        {% endif %}
+
+                                        {% if shipping_address.address2 %}
+                                            {{ shipping_address.address2 }}<br>
+                                        {% endif %}
+
+                                        {% if shipping_address.city %}
+                                            {{ shipping_address.city }}
+                                        {% endif %}
+
+                                        {% if shipping_address.state %}
+                                            {% if shipping_address.city %}, {% endif %}
+                                            {{ shipping_address.state }}
+                                        {% endif %}
+
+                                        {% if shipping_address.city or shipping_address.state %}
+                                            <br>
+                                        {% endif %}
+
+                                        {% if shipping_address.zipcode %}
+                                            {{ shipping_address.zipcode }}<br>
+                                        {% endif %}
+
+                                        {% if shipping_address.country %}
+                                            {{ shipping_address.country }}
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <strong class="address-name"
+                                                style="color:#292824;font-weight:bold;">
+                                            {{ customer_name }}
+                                        </strong>
+
+                                        {% if order.client_city %}
+                                            <br>{{ order.client_city }}
+                                        {% endif %}
+
+                                        {% if order.client_country %}
+                                            <br>{{ order.client_country }}
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </td>
+                            </tr>
+                        </table>
+
+                    </td>
+                </tr>
+
+                <!-- CLOSING -->
+                <tr>
+                    <td class="closing-section"
+                        style="padding:35px 40px 43px;">
+
+                        <p class="closing"
+                           style="margin:0;font-size:13px;line-height:1.9;color:#77736C;">
+                            We'll keep you updated as your order makes
+                            its way to you. If you need any assistance,
+                            our team is here to help.
+                        </p>
+
+                    </td>
+                </tr>
+
+                <!-- FOOTER -->
+                <tr>
+                    <td class="footer"
+                        style="padding:33px 20px;text-align:center;background-color:#F8F7F4;border-top:1px solid #EEECE7;">
+
+                       
+
+                        <p class="footer-tagline"
+                           style="margin:10px 0 18px;font-family:Georgia,serif;font-size:14px;font-style:italic;color:#A28B6B;">
+                            Decor with a sense of place.
+                        </p>
+
+                        <p class="footer-text"
+                           style="margin:0;font-size:12px;line-height:2;color:#817C73;">
+                            Need assistance?
+                            <a href="mailto:hello@enouza.com"
+                               style="color:#8E795C;text-decoration:none;">
+                                Contact our team
+                            </a>
+                            <br>
+                            <a href="https://www.enouza.com"
+                               style="color:#8E795C;text-decoration:none;">
+                                www.enouza.com
+                            </a>
+                        </p>
+
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

@@ -6,8 +6,10 @@ from dotenv import load_dotenv
 import dj_database_url
 import certifi
 
+
 # Load environment variables
 load_dotenv()
+os.environ["SSL_CERT_FILE"] = certifi.where()
 
 # Configuration for Cloudinary
 cloudinary.config(
@@ -85,7 +87,7 @@ if ENVIRONMENT == "production":
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 else:
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "enouza.com", 'www.enouza.com', "5888-2a0c-5a87-8c04-d700-b40d-eb5-b1c5-762f.ngrok-free.app" ]
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "enouza.com", 'www.enouza.com', "5184-2a0c-5a87-8c04-d700-75f7-8b4d-eb9f-cdb4.ngrok-free.app" ]
 
     CSRF_TRUSTED_ORIGINS = [
         "http://localhost:5173",
