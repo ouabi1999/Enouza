@@ -18,7 +18,7 @@ import SEO from "../components/SEO/SEO";
 ============================================================ */
 
 const cover_image =
-  "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1794098778/enouza-natural-collection-cover_e2dcch.webp";
+  "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1798237660/imgi_54_958232319_17965358952255903_8450517086140104141_n_c7b1uq.jpg";
 
 /* ============================================================
    ANIMATIONS

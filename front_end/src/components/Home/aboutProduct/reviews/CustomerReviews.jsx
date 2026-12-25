@@ -392,6 +392,7 @@ const CustomerName = styled.span`
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
+  text-transform: capitalize;
 `;
 
 const VerifiedLabel = styled.span`
