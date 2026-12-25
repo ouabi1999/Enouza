@@ -12,11 +12,11 @@ function InYourHomeSlider() {
   const swiperRef = useRef(null);
 
   const images = [
+    "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1798211799/image00001_gmtxao.jpg",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797801015/imgi_54_958232319_17965358952255903_8450517086140104141_n_jw4auf.jpg",
-        "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1791651539/enouza/products/imgi_509_VIOLA_MARBLE_PRODUCT_PAGE_4_d3b71aa0-0cc4-4fd0-afda-7c2ebc5fc876_z9ittr.jpg",
-
-   "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797800212/imgi_27_958294686_1198956912653637_8912994129783022291_n_is1zvz.png",
-"https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797798995/IMG_4892_s4qu3g.heic",
+    "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797800212/imgi_27_958294686_1198956912653637_8912994129783022291_n_is1zvz.png",
+    "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1791651539/enouza/products/imgi_509_VIOLA_MARBLE_PRODUCT_PAGE_4_d3b71aa0-0cc4-4fd0-afda-7c2ebc5fc876_z9ittr.jpg",
+    "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797798995/IMG_4892_s4qu3g.heic",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1791651538/enouza/products/imgi_477_VIOLA_MARBLE_PRODUCT_PAGE_4_ryz7o8.jpg",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1791651536/enouza/products/imgi_394_PORTABLE_LAMP_AURIE_BLOSSHOLM_34_11_nnuk88.jpg",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1791651534/enouza/products/imgi_66_789347683_18128114612504741_5460984068981384882_n_jwsfq6.jpg",
@@ -43,6 +43,7 @@ function InYourHomeSlider() {
         <SectionHeaderRow>
           <Header>
             <Title>{t("homePage.homeInsperation")}</Title>
+
             <Subtitle>
               {t("homePage.homeInspirationDescription")}
             </Subtitle>
@@ -107,12 +108,15 @@ function InYourHomeSlider() {
                   <ImageWrapper>
                     <ProductImage
                       src={optimizeCloudinaryImage(img, {
-                        width: 800,
-                        height: 1067,
+                        width: 600,
+                        height: 923,
+                        quality: "auto:good",
                       })}
                       alt={`Enouza lighting inspiration ${index + 1}`}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      fetchPriority={index === 0 ? "high" : "auto"}
+                      loading={index < 2 ? "eager" : "lazy"}
+                      fetchPriority={
+                        index === 0 ? "high" : "auto"
+                      }
                       decoding="async"
                     />
                   </ImageWrapper>
@@ -272,7 +276,9 @@ const Arrow = styled.span`
     $direction === "prev" ? "rotate(-135deg)" : "rotate(45deg)"};
 
   ${({ $direction }) =>
-    $direction === "prev" ? "margin-left: 3px;" : "margin-right: 3px;"}
+    $direction === "prev"
+      ? "margin-left: 3px;"
+      : "margin-right: 3px;"}
 `;
 
 /* SWIPER */
@@ -308,7 +314,6 @@ const ImageWrapper = styled.div`
   position: relative;
   width: 100%;
   aspect-ratio: 0.65;
-  
   overflow: hidden;
   background: #ebe7df;
   isolation: isolate;

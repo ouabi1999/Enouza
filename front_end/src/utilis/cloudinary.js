@@ -1,3 +1,4 @@
+
 const isCloudinaryUrl = (url) => {
   return (
     typeof url === "string" &&
@@ -7,16 +8,15 @@ const isCloudinaryUrl = (url) => {
 };
 
 /**
- * Optimize a Cloudinary image URL.
- *
- * The original URL stored in your database is never modified.
- * We only create an optimized delivery URL for the browser.
+ * Optimize Cloudinary image delivery.
+ * Original uploaded images are never modified.
  */
 export const optimizeCloudinaryImage = (
   url,
   {
     width,
-    quality = "auto",
+    height,
+    quality = "auto:good",
     format = "auto",
     dpr = "auto",
   } = {}
@@ -34,6 +34,14 @@ export const optimizeCloudinaryImage = (
     transformations.push(`w_${width}`);
   }
 
+  if (height) {
+    transformations.push(`h_${height}`);
+  }
+
+  if (width || height) {
+    transformations.push("c_limit");
+  }
+
   if (dpr) {
     transformations.push(`dpr_${dpr}`);
   }
@@ -45,7 +53,7 @@ export const optimizeCloudinaryImage = (
 };
 
 /**
- * Optimize a Cloudinary video URL.
+ * Optimize Cloudinary video delivery.
  */
 export const optimizeCloudinaryVideo = (
   url,
