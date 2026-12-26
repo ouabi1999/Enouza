@@ -48,6 +48,7 @@ const ChristmasGreeting = () => {
       </Message>
 
       <SantaScene aria-hidden="true">
+        {/* Original Santa illustration preserved */}
         <svg
           viewBox="0 0 440 190"
           xmlns="http://www.w3.org/2000/svg"
@@ -86,7 +87,6 @@ const ChristmasGreeting = () => {
             </linearGradient>
           </defs>
 
-          {/* Soft snow trail */}
           <path
             d="M8 163 Q90 151 158 163 T310 160 Q370 154 431 164"
             stroke="#E8D9C1"
@@ -95,7 +95,6 @@ const ChristmasGreeting = () => {
             opacity=".7"
           />
 
-          {/* Reindeer antlers */}
           <g
             stroke="url(#antlerGold)"
             strokeWidth="5"
@@ -106,86 +105,46 @@ const ChristmasGreeting = () => {
             <path d="M80 43 Q107 29 111 12 M96 34 L112 28" />
           </g>
 
-          {/* Reindeer ears */}
-          <path
-            d="M48 53 Q29 36 27 47 Q29 59 51 64Z"
-            fill="#B97D4C"
-          />
-          <path
-            d="M47 54 L33 48 Q39 59 49 61Z"
-            fill="#E8AA91"
-          />
+          <path d="M48 53 Q29 36 27 47 Q29 59 51 64Z" fill="#B97D4C" />
+          <path d="M47 54 L33 48 Q39 59 49 61Z" fill="#E8AA91" />
+          <path d="M91 48 Q108 31 115 41 Q117 52 96 59Z" fill="#B97D4C" />
 
           <path
-            d="M91 48 Q108 31 115 41 Q117 52 96 59Z"
-            fill="#B97D4C"
-          />
-
-          {/* Reindeer body */}
-          <path
-            d="M51 78
-               Q69 64 101 69
-               Q133 71 151 91
-               Q164 109 149 126
-               Q132 142 91 135
-               Q52 131 35 111
-               Q29 93 51 78Z"
+            d="M51 78 Q69 64 101 69 Q133 71 151 91 Q164 109 149 126 Q132 142 91 135 Q52 131 35 111 Q29 93 51 78Z"
             fill="url(#deerCoat)"
           />
 
-          {/* Reindeer chest */}
           <path
-            d="M54 82 Q42 96 51 119 Q61 131 75 132
-               Q89 118 91 93 Q76 81 54 82Z"
+            d="M54 82 Q42 96 51 119 Q61 131 75 132 Q89 118 91 93 Q76 81 54 82Z"
             fill="url(#deerCream)"
           />
 
-          {/* Reindeer neck */}
           <path
-            d="M56 91 Q42 75 48 53
-               Q56 35 79 38
-               Q97 43 96 65
-               Q94 86 82 106
-               Q66 110 56 91Z"
+            d="M56 91 Q42 75 48 53 Q56 35 79 38 Q97 43 96 65 Q94 86 82 106 Q66 110 56 91Z"
             fill="url(#deerCoat)"
           />
 
           <path
-            d="M53 62 Q49 84 63 98 Q72 91 77 70
-               Q79 53 69 47 Q56 49 53 62Z"
+            d="M53 62 Q49 84 63 98 Q72 91 77 70 Q79 53 69 47 Q56 49 53 62Z"
             fill="#F2D4AF"
             opacity=".65"
           />
 
-          {/* Reindeer head */}
           <path
-            d="M53 53
-               Q48 34 65 25
-               Q82 16 97 29
-               Q108 39 100 58
-               Q94 74 75 73
-               Q56 70 53 53Z"
+            d="M53 53 Q48 34 65 25 Q82 16 97 29 Q108 39 100 58 Q94 74 75 73 Q56 70 53 53Z"
             fill="url(#deerCoat)"
           />
 
-          {/* Muzzle */}
           <path
-            d="M57 47 Q39 44 31 57
-               Q28 70 45 76
-               Q61 81 74 67
-               Q75 53 57 47Z"
+            d="M57 47 Q39 44 31 57 Q28 70 45 76 Q61 81 74 67 Q75 53 57 47Z"
             fill="url(#deerCream)"
           />
 
-          {/* Nose */}
           <ellipse cx="32" cy="58" rx="6.5" ry="6" fill="#9A4E35" />
           <ellipse cx="30" cy="56" rx="2" ry="1.5" fill="#F5D4BB" />
-
-          {/* Eye */}
           <ellipse cx="79" cy="40" rx="3.5" ry="4.5" fill="#34251D" />
           <circle cx="80" cy="38.5" r="1.3" fill="#FFFFFF" />
 
-          {/* Smile */}
           <path
             d="M47 72 Q55 78 63 71"
             stroke="#8A5739"
@@ -193,7 +152,6 @@ const ChristmasGreeting = () => {
             strokeLinecap="round"
           />
 
-          {/* Reindeer legs */}
           <g fill="url(#deerCoat)">
             <path d="M48 119 Q42 133 36 148 L33 160 L43 162 L53 146 L65 126Z" />
             <path d="M77 130 L79 150 L76 162 L87 163 L93 151 L92 132Z" />
@@ -201,7 +159,6 @@ const ChristmasGreeting = () => {
             <path d="M146 118 Q156 131 160 146 L166 155 L176 152 L172 139 L164 119Z" />
           </g>
 
-          {/* Hooves */}
           <g fill="#4B3022">
             <path d="M32 155 L44 156 L44 165 L30 165Z" />
             <path d="M76 157 L88 157 L88 166 L74 166Z" />
@@ -209,19 +166,15 @@ const ChristmasGreeting = () => {
             <path d="M164 149 L176 147 L179 156 L166 159Z" />
           </g>
 
-          {/* Tail */}
-          <path
-            d="M149 88 Q164 76 169 87 Q170 97 155 99Z"
-            fill="#EBD5B6"
-          />
+          <path d="M149 88 Q164 76 169 87 Q170 97 155 99Z" fill="#EBD5B6" />
 
-          {/* Reindeer harness */}
           <path
             d="M48 75 Q78 91 114 87 Q136 86 148 99"
             stroke="#873C2A"
             strokeWidth="6"
             strokeLinecap="round"
           />
+
           <path
             d="M48 75 Q78 91 114 87 Q136 86 148 99"
             stroke="url(#goldTrim)"
@@ -236,54 +189,37 @@ const ChristmasGreeting = () => {
             strokeLinecap="round"
           />
 
-          {/* Small harness bells */}
           <g fill="url(#goldTrim)" stroke="#A87537" strokeWidth=".7">
             <circle cx="79" cy="88" r="3.5" />
             <circle cx="112" cy="88" r="3.5" />
             <circle cx="127" cy="96" r="3.5" />
           </g>
 
-          {/* Reins */}
-          <g
-            stroke="#59402F"
-            strokeWidth="2.3"
-            strokeLinecap="round"
-            fill="none"
-          >
+          <g stroke="#59402F" strokeWidth="2.3" strokeLinecap="round" fill="none">
             <path d="M107 67 Q196 80 275 85" />
             <path d="M110 73 Q200 92 275 92" />
           </g>
 
-          {/* Sleigh runner */}
           <path
-            d="M228 145 Q285 170 376 160 Q397 157 410 146
-               Q416 140 411 136 Q406 132 401 140
-               Q390 150 373 151 Q288 161 239 136"
+            d="M228 145 Q285 170 376 160 Q397 157 410 146 Q416 140 411 136 Q406 132 401 140 Q390 150 373 151 Q288 161 239 136"
             stroke="#704622"
             strokeWidth="6"
             strokeLinecap="round"
           />
+
           <path
             d="M240 143 Q315 165 384 153"
             stroke="url(#goldTrim)"
             strokeWidth="1.8"
           />
 
-          {/* Sleigh body */}
           <path
-            d="M223 86
-               Q278 102 344 86
-               Q383 77 405 91
-               L394 134
-               Q386 158 355 159
-               L269 153
-               Q242 149 230 128Z"
+            d="M223 86 Q278 102 344 86 Q383 77 405 91 L394 134 Q386 158 355 159 L269 153 Q242 149 230 128Z"
             fill="url(#sleighRed)"
             stroke="#9D4D35"
             strokeWidth="1.5"
           />
 
-          {/* Sleigh gold rim */}
           <path
             d="M219 85 Q280 100 344 83 Q385 75 408 89"
             stroke="url(#goldTrim)"
@@ -291,7 +227,6 @@ const ChristmasGreeting = () => {
             strokeLinecap="round"
           />
 
-          {/* Sleigh details */}
           <path
             d="M242 117 Q300 134 382 111"
             stroke="#E8C48C"
@@ -299,18 +234,12 @@ const ChristmasGreeting = () => {
             opacity=".85"
           />
 
-          {/* Sleigh snowflakes */}
-          <g
-            stroke="#F3D9A9"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          >
+          <g stroke="#F3D9A9" strokeWidth="1.5" strokeLinecap="round">
             <path d="M276 116 V132 M269 124 H283 M271 119 L281 129 M281 119 L271 129" />
             <path d="M329 111 V127 M322 119 H336 M324 114 L334 124 M334 114 L324 124" />
             <path d="M371 108 V121 M365 114 H377 M367 110 L375 118 M375 110 L367 118" />
           </g>
 
-          {/* Sleigh front curl */}
           <path
             d="M223 87 Q206 67 198 79 Q193 89 208 95"
             stroke="url(#goldTrim)"
@@ -318,29 +247,22 @@ const ChristmasGreeting = () => {
             strokeLinecap="round"
           />
 
-          {/* Sleigh gifts */}
           <g>
             <rect x="354" y="52" width="27" height="28" rx="2" fill="#315B4B" />
             <path d="M367 52 V80 M354 65 H381" stroke="#E7C17A" strokeWidth="3" />
             <path
-              d="M367 52 Q352 40 359 39 Q367 38 367 52
-                 Q377 38 382 42 Q385 49 367 52"
+              d="M367 52 Q352 40 359 39 Q367 38 367 52 Q377 38 382 42 Q385 49 367 52"
               fill="#D9B16D"
             />
             <rect x="382" y="65" width="20" height="20" rx="2" fill="#A82A32" />
             <path d="M392 65 V85 M382 75 H402" stroke="#E9C27E" strokeWidth="2.5" />
           </g>
 
-          {/* Santa body */}
           <path
-            d="M292 62 Q310 44 337 56
-               Q357 65 352 105
-               L341 124 Q311 131 286 111
-               Q277 91 292 62Z"
+            d="M292 62 Q310 44 337 56 Q357 65 352 105 L341 124 Q311 131 286 111 Q277 91 292 62Z"
             fill="url(#santaCoat)"
           />
 
-          {/* Santa coat trim */}
           <path
             d="M288 106 Q316 119 348 108"
             stroke="#FFF1DF"
@@ -355,100 +277,71 @@ const ChristmasGreeting = () => {
             strokeLinecap="round"
           />
 
-          {/* Santa belt */}
-          <path
-            d="M289 91 Q317 102 350 91"
-            stroke="#352A24"
-            strokeWidth="5"
-          />
+          <path d="M289 91 Q317 102 350 91" stroke="#352A24" strokeWidth="5" />
           <rect x="316" y="93" width="10" height="9" rx="1" fill="url(#goldTrim)" />
 
-          {/* Santa arm holding reins */}
           <path
             d="M292 66 Q280 60 273 78"
             stroke="url(#santaCoat)"
             strokeWidth="11"
             strokeLinecap="round"
           />
+
           <path
             d="M269 72 Q260 72 261 82 Q263 91 275 88 Q282 82 276 74Z"
             fill="#F0C19B"
           />
 
-          {/* Santa waving arm */}
           <path
             d="M347 72 Q363 65 371 80"
             stroke="url(#santaCoat)"
             strokeWidth="11"
             strokeLinecap="round"
           />
+
           <path
-            d="M368 79 Q366 69 374 67 Q380 66 380 73
-               Q388 65 393 72 Q397 79 387 84
-               Q376 91 368 84Z"
+            d="M368 79 Q366 69 374 67 Q380 66 380 73 Q388 65 393 72 Q397 79 387 84 Q376 91 368 84Z"
             fill="#F0C19B"
           />
 
-          {/* Santa face */}
           <ellipse cx="322" cy="43" rx="23" ry="25" fill="#F0C19B" />
-
-          {/* Santa ears */}
           <circle cx="299" cy="45" r="5" fill="#E8AD88" />
           <circle cx="345" cy="45" r="5" fill="#E8AD88" />
 
-          {/* Santa eyes */}
           <ellipse cx="314" cy="41" rx="2.5" ry="3.5" fill="#392820" />
           <ellipse cx="330" cy="41" rx="2.5" ry="3.5" fill="#392820" />
           <circle cx="315" cy="40" r=".8" fill="#FFFFFF" />
           <circle cx="331" cy="40" r=".8" fill="#FFFFFF" />
 
-          {/* Santa nose */}
           <ellipse cx="322" cy="49" rx="4" ry="3.5" fill="#D98D6C" />
 
-          {/* Santa moustache */}
           <path
-            d="M322 52 Q312 45 307 52 Q304 60 316 59
-               Q320 58 322 55 Q328 60 337 57
-               Q341 50 334 48 Q328 47 322 52Z"
+            d="M322 52 Q312 45 307 52 Q304 60 316 59 Q320 58 322 55 Q328 60 337 57 Q341 50 334 48 Q328 47 322 52Z"
             fill="#FFFFFF"
           />
 
-          {/* Santa beard */}
           <path
-            d="M303 56 Q299 68 309 77
-               Q320 86 333 76 Q344 68 340 55
-               Q333 62 322 61 Q311 63 303 56Z"
+            d="M303 56 Q299 68 309 77 Q320 86 333 76 Q344 68 340 55 Q333 62 322 61 Q311 63 303 56Z"
             fill="#FFF8EE"
           />
 
-          {/* Santa hat */}
           <path
-            d="M299 29 Q302 3 326 6
-               Q350 8 352 33
-               Q330 21 299 37Z"
+            d="M299 29 Q302 3 326 6 Q350 8 352 33 Q330 21 299 37Z"
             fill="#C92D35"
           />
+
           <path
             d="M299 32 Q325 22 351 34"
             stroke="#FFF7ED"
             strokeWidth="7"
             strokeLinecap="round"
           />
+
           <circle cx="352" cy="31" r="7" fill="#FFF7ED" />
 
-          {/* Santa boots */}
-          <path
-            d="M304 111 L299 130 Q297 136 307 136
-               L322 130 L324 121"
-            fill="#382921"
-          />
-          <path
-            d="M331 116 L335 132 Q340 137 349 132
-               L354 125"
-            fill="#382921"
-          />
+          <path d="M304 111 L299 130 Q297 136 307 136 L322 130 L324 121" fill="#382921" />
+          <path d="M331 116 L335 132 Q340 137 349 132 L354 125" fill="#382921" />
 
-          {/* Small festive sparkles */}
           <g fill="#EBD2A3">
             <circle cx="184" cy="53" r="1.8" />
             <circle cx="209" cy="116" r="1.5" />
@@ -493,11 +386,14 @@ const sleighFloat = keyframes`
 const Banner = styled.section`
   position: relative;
   isolation: isolate;
+  box-sizing: border-box;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
 
   width: 100%;
+  min-width: 0;
   height: 145px;
   padding: 12px 24px;
   margin: 18px 0;
@@ -514,9 +410,16 @@ const Banner = styled.section`
 
   color: #fffaf0;
 
-  @media (max-width: 500px) {
-    height: 138px;
-    padding: 10px 12px;
+  @media (max-width: 600px) {
+    display: grid;
+    place-items: center;
+    height: 158px;
+    padding: 0;
+    margin: 14px 0;
+  }
+
+  @media (max-width: 360px) {
+    height: 150px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -563,10 +466,16 @@ const Moon = styled.div`
     background: #173c48;
   }
 
-  @media (max-width: 500px) {
-    right: 32%;
+  @media (max-width: 600px) {
+    top: 12px;
+    right: 20%;
     width: 17px;
     height: 17px;
+
+    &::after {
+      width: 17px;
+      height: 17px;
+    }
   }
 `;
 
@@ -672,15 +581,33 @@ const SnowGround = styled.div`
 
 const Message = styled.div`
   position: relative;
-  z-index: 2;
+  z-index: 3;
 
   width: 64%;
   max-width: 460px;
   min-width: 0;
   text-align: left;
 
-  @media (max-width: 500px) {
-    width: 67%;
+  @media (max-width: 600px) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: calc(100% - 28px);
+    max-width: 390px;
+    margin: 0;
+    padding: 0;
+
+    text-align: center;
+  }
+
+  @media (max-width: 360px) {
+    width: calc(100% - 20px);
   }
 `;
 
@@ -691,8 +618,14 @@ const Eyebrow = styled.div`
   font-weight: 600;
   letter-spacing: 2px;
 
-  @media (max-width: 500px) {
-    font-size: 6.5px;
+  @media (max-width: 600px) {
+    margin-bottom: 5px;
+    font-size: 7px;
+    letter-spacing: 1.4px;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 6px;
     letter-spacing: 1px;
   }
 `;
@@ -705,8 +638,12 @@ const Title = styled.h2`
   font-weight: 400;
   line-height: 1.12;
 
+  @media (max-width: 600px) {
+    font-size: clamp(25px, 7vw, 31px);
+  }
+
   @media (max-width: 360px) {
-    font-size: 20px;
+    font-size: 23px;
   }
 `;
 
@@ -716,7 +653,12 @@ const Subtitle = styled.p`
   font-size: 10px;
   line-height: 1.4;
 
-  @media (max-width: 500px) {
+  @media (max-width: 600px) {
+    margin-top: 5px;
+    font-size: 9px;
+  }
+
+  @media (max-width: 360px) {
     font-size: 8px;
   }
 `;
@@ -726,6 +668,7 @@ const Subtitle = styled.p`
 const Offer = styled.div`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 
   max-width: 100%;
@@ -738,15 +681,15 @@ const Offer = styled.div`
   color: #f0d6a8;
   white-space: nowrap;
 
-  @media (max-width: 500px) {
-    gap: 4px;
-    margin-top: 7px;
-    padding: 4px 5px;
+  @media (max-width: 600px) {
+    gap: 5px;
+    margin-top: 9px;
+    padding: 5px 8px;
   }
 
   @media (max-width: 360px) {
-    gap: 3px;
-    padding: 4px;
+    gap: 4px;
+    padding: 4px 6px;
   }
 `;
 
@@ -755,9 +698,13 @@ const OfferText = styled.span`
   font-weight: 600;
   letter-spacing: .8px;
 
-  @media (max-width: 500px) {
-    font-size: 6.5px;
-    letter-spacing: .2px;
+  @media (max-width: 600px) {
+    font-size: 7px;
+    letter-spacing: .4px;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 6px;
   }
 `;
 
@@ -766,8 +713,8 @@ const OfferSeparator = styled.span`
   height: 11px;
   background: #b99b6c;
 
-  @media (max-width: 500px) {
-    height: 9px;
+  @media (max-width: 600px) {
+    height: 10px;
   }
 `;
 
@@ -777,7 +724,11 @@ const Discount = styled.span`
   font-weight: 800;
   letter-spacing: .4px;
 
-  @media (max-width: 500px) {
+  @media (max-width: 600px) {
+    font-size: 10px;
+  }
+
+  @media (max-width: 360px) {
     font-size: 9px;
   }
 `;
@@ -787,9 +738,9 @@ const SecondItem = styled.span`
   font-size: 7px;
   letter-spacing: .4px;
 
-  @media (max-width: 500px) {
-    font-size: 5.5px;
-    letter-spacing: 0;
+  @media (max-width: 600px) {
+    font-size: 6px;
+    letter-spacing: .2px;
   }
 
   @media (max-width: 360px) {
@@ -818,8 +769,21 @@ const SantaScene = styled.div`
 
   animation: ${sleighFloat} 3.5s ease-in-out infinite;
 
-  @media (max-width: 500px) {
-    flex-basis: 35%;
-    margin: 0 -8px -12px 0;
+  @media (max-width: 600px) {
+    position: absolute;
+    right: 0;
+    bottom: -5px;
+
+    width: 58%;
+    max-width: 245px;
+    margin: 0;
+
+    opacity: .19;
+    pointer-events: none;
+  }
+
+  @media (max-width: 360px) {
+    width: 62%;
+    opacity: .16;
   }
 `;

@@ -332,9 +332,10 @@ function ProductInfo({
 
   return (
     <Container dir={i18n.language === "ar" ? "rtl" : "ltr"}>
-             <ChristmasGreeting/>
 
       <ProductHeader>
+                     <ChristmasGreeting/>
+
         <ProductTitle>{productName}</ProductTitle>
 
         {hasRating && (
