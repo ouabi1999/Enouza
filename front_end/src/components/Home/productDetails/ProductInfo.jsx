@@ -600,7 +600,7 @@ const Stars = styled.div`
   }
 
   svg.active {
-    color: #d1a367;
+    color: #9b815f;
   }
 
   @media (max-width: 600px) {
