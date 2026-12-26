@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import SideCart from "./SideCart";
 import CurrencyPrice from "../../../../common/CurrencyPrice";
 import { useSearchParams } from "react-router-dom";
+import ChristmasGreeting from "../../../../common/ChristmasGreeting";
 
 function ProductInfo({
   productData,
@@ -331,6 +332,8 @@ function ProductInfo({
 
   return (
     <Container dir={i18n.language === "ar" ? "rtl" : "ltr"}>
+             <ChristmasGreeting/>
+
       <ProductHeader>
         <ProductTitle>{productName}</ProductTitle>
 
@@ -367,7 +370,6 @@ function ProductInfo({
           </RatingRow>
         )}
       </ProductHeader>
-
       <PriceBlock>
         <PriceLine>
           <ProductPrice>
@@ -501,7 +503,7 @@ function ProductInfo({
           }
         )}
       </AttributesWrapper>
-
+       
       <PurchaseInformation>
         <PurchaseHeading>
           
