@@ -1,3 +1,4 @@
+
 import React from "react";
 import styled from "styled-components";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
@@ -10,34 +11,35 @@ const ChristmasGreeting = () => {
       <SantaHat viewBox="0 0 100 75" aria-hidden="true">
         <path
           d="M17 53 C20 27 47 5 76 9 C68 22 70 39 85 51 Z"
-          fill="#A83D3D"
+          fill="#873F3B"
         />
         <path
           d="M17 53 C34 43 65 43 85 51 C92 54 92 64 84 67 C61 76 28 72 14 64 C7 60 10 54 17 53 Z"
-          fill="#F8F3E9"
+          fill="#F9F6EF"
         />
-        <circle cx="77" cy="10" r="10" fill="#F8F3E9" />
+        <circle cx="77" cy="10" r="10" fill="#F9F6EF" />
         <path
           d="M17 53 C35 45 64 44 85 51"
           fill="none"
-          stroke="#D8CBB7"
+          stroke="#DED5C8"
           strokeWidth="2"
         />
       </SantaHat>
 
       <Content>
-        <Eyebrow>
-          <AutoAwesomeOutlinedIcon />
-          A CHRISTMAS WISH FROM ENOUZA
-        </Eyebrow>
+        
 
         <Main>
-          Let your home <Highlight>glow</Highlight> with joy.
+          Wishing you a warm and wonderful 
+          <Highlight> Christmas.</Highlight>
         </Main>
 
-        <Offer>BUY 2 GET 25% OFF</Offer>
+        
+        <Offer>
+          <OfferMain>BUY 2 · GET EXTRA 25% OFF</OfferMain>
+          <OfferCaption>ON YOUR SECOND ITEM</OfferCaption>
+        </Offer>
 
-        <Caption>ON YOUR SECOND ITEM</Caption>
       </Content>
 
       <Decoration>
@@ -51,7 +53,7 @@ const ChristmasGreeting = () => {
 export default ChristmasGreeting;
 
 /* =========================
-   STYLES
+   BANNER
 ========================= */
 
 const Banner = styled.div`
@@ -60,21 +62,22 @@ const Banner = styled.div`
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: clamp(105px, 11vw, 116px);
+  min-height: 146px;
+  padding: 0px 12px;
   margin-bottom: 12px;
-  padding: 12px 10px;
   overflow: hidden;
-
-  background: linear-gradient(
-    110deg,
-    #eee3ce 0%,
-    #e8d8b8 50%,
-    #eee4d1 100%
-  );
-
-  border: 1px solid #d5c3a1;
-  border-radius: 3px;
   box-sizing: border-box;
+
+  background: #f0e7cd;
+    
+
+  border: 1px solid #DED5C8;
+  border-radius: 4px;
+
+  @media (max-width: 600px) {
+    min-height: 140px;
+    padding: 15px 8px;
+  }
 `;
 
 const Accent = styled.div`
@@ -86,26 +89,36 @@ const Accent = styled.div`
 
   background: linear-gradient(
     180deg,
-    #a99a68,
-    #82854c,
-    #a99a68
+    #C7B394,
+    #A68A5B,
+    #C7B394
   );
 `;
 
+/* =========================
+   SANTA DETAIL
+========================= */
+
 const SantaHat = styled.svg`
   position: absolute;
-  top: clamp(3px, 1vw, 6px);
-  right: clamp(7px, 2vw, 12px);
+  top: clamp(5px, 1vw, 9px);
+  right: clamp(8px, 2vw, 17px);
 
-  width: clamp(34px, 5vw, 54px);
+  width: clamp(35px, 5vw, 49px);
   height: auto;
 
   transform: rotate(12deg);
+  z-index: 2;
   pointer-events: none;
 `;
 
+/* =========================
+   CONTENT
+========================= */
+
 const Content = styled.div`
   position: relative;
+  z-index: 1;
 
   display: flex;
   flex-direction: column;
@@ -113,10 +126,13 @@ const Content = styled.div`
   justify-content: center;
 
   width: 100%;
+  padding: 0 40px;
+  box-sizing: border-box;
   text-align: center;
 
-  padding: 0 clamp(12px, 7vw, 65px);
-  box-sizing: border-box;
+  @media (max-width: 600px) {
+    padding: 0 28px;
+  }
 `;
 
 const Eyebrow = styled.div`
@@ -125,71 +141,136 @@ const Eyebrow = styled.div`
   justify-content: center;
   gap: 5px;
 
-  color: #82854c;
+  margin-bottom: 7px;
 
-  font-size: clamp(7px, 0.85vw, 8px);
+  color: #a16e16;
+
+  font-size: clamp(8px, 0.85vw, 9px);
   font-weight: 700;
-  letter-spacing: clamp(1px, 0.2vw, 1.8px);
+  letter-spacing: 1.5px;
   line-height: 1.4;
 
-  margin-bottom: 5px;
-
   svg {
-    font-size: clamp(11px, 1.2vw, 13px);
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+    margin-bottom: 6px;
   }
 `;
 
 const Main = styled.h3`
   margin: 0;
 
-  color: #37352e;
+  color: #292824;
 
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(19px, 2.2vw, 25px);
+  font-size: clamp(17px, 2vw, 20px);
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.5px;
+
+  @media (max-width: 600px) {
+    line-height: 1.2;
+  }
 `;
 
 const Highlight = styled.span`
-  color: #82854c;
+  color: #a16e16;
   font-style: italic;
 `;
 
-const Offer = styled.div`
-  margin-top: 6px;
+const SubText = styled.p`
+  margin: 5px 0 0;
 
-  color: #71613f;
+  color: #746C60;
 
-  font-size: clamp(10px, 1.05vw, 12px);
-  font-weight: 800;
-  letter-spacing: clamp(1px, 0.2vw, 2px);
-  line-height: 1.3;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(10px, 1vw, 12px);
+  font-style: italic;
+  line-height: 1.4;
+
+  @media (max-width: 600px) {
+    font-size: 11px;
+  }
 `;
 
-const Caption = styled.div`
+/* =========================
+   OFFER
+========================= */
+
+const Offer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  margin-top: 11px;
+  padding: 7px 19px 6px;
+
+  border-top: 1px solid rgba(166, 138, 91, 0.45);
+  border-bottom: 1px solid rgba(166, 138, 91, 0.45);
+
+  @media (max-width: 600px) {
+    margin-top: 9px;
+    padding: 6px 16px 5px;
+  }
+`;
+
+const OfferMain = styled.div`
+  color: #292824;
+
+  font-size: clamp(12px, 1.20vw, 14px);
+  font-weight: 800;
+  letter-spacing: 1.7px;
+  line-height: 1.45;
+
+  @media (max-width: 600px) {
+    font-size: 12px;
+    letter-spacing: 1.3px;
+  }
+`;
+
+const OfferCaption = styled.div`
   margin-top: 2px;
 
-  color: #8c8069;
+  color: #a16e16;
 
-  font-size: clamp(7px, 0.75vw, 8px);
+  font-size: 8px;
   font-weight: 600;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.5px;
+  line-height: 1.50;
+`;
+
+/* =========================
+   BRAND DETAIL
+========================= */
+
+const Brand = styled.div`
+  margin-top: 9px;
+
+  color: #A68A5B;
+
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2px;
   line-height: 1.3;
 `;
 
 const Decoration = styled.div`
   position: absolute;
-  right: clamp(12px, 3vw, 28px);
-  bottom: 12px;
+  right: clamp(12px, 3vw, 25px);
+  bottom: 15px;
 
-  color: rgba(130, 133, 76, 0.55);
+  color: rgba(166, 138, 91, 0.65);
   pointer-events: none;
 `;
 
 const Star = styled.span`
   display: block;
-  font-size: clamp(13px, 1.7vw, 19px);
+  font-size: 17px;
 `;
 
 const SmallStar = styled.span`
@@ -197,5 +278,5 @@ const SmallStar = styled.span`
   top: -13px;
   left: -12px;
 
-  font-size: clamp(9px, 1vw, 12px);
+  font-size: 11px;
 `;
