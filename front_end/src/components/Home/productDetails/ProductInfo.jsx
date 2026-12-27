@@ -334,7 +334,7 @@ function ProductInfo({
     <Container dir={i18n.language === "ar" ? "rtl" : "ltr"}>
 
       <ProductHeader>
-                     <ChristmasGreeting/>
+                     <ChristmasGreeting productData={productData}/>
 
         <ProductTitle>{productName}</ProductTitle>
 

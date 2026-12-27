@@ -3,7 +3,7 @@ import React from "react";
 import styled from "styled-components";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 
-const ChristmasGreeting = () => {
+const ChristmasGreeting = ({productData}) => {
   return (
     <Banner>
       <Accent />
@@ -34,12 +34,12 @@ const ChristmasGreeting = () => {
           <Highlight> Christmas.</Highlight>
         </Main>
 
-        
+        { productData?.bundle_offers?.enabled === true ?(
         <Offer>
           <OfferMain>BUY 2 · GET EXTRA 25% OFF</OfferMain>
           <OfferCaption>ON YOUR SECOND ITEM</OfferCaption>
-        </Offer>
-
+        </Offer>):<Offer><OfferMain>ENJOY UP 25% OFF</OfferMain></Offer>
+}
       </Content>
 
       <Decoration>
