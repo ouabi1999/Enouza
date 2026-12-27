@@ -338,8 +338,9 @@ function ProductInfo({
 
         <ProductTitle>{productName}</ProductTitle>
 
-        {hasRating && (
           <RatingRow type="button" onClick={handleReviewsClick}>
+        {hasRating && (
+          <>
             <Stars aria-label={`${averageRating} out of 5 stars`}>
               {stars.map((_, index) => (
                 <StarIcon
@@ -368,8 +369,9 @@ function ProductInfo({
                   )}{" "}
               ({ratingCount})
             </RatingCount>
-          </RatingRow>
+            </>
         )}
+          </RatingRow>
       </ProductHeader>
       <PriceBlock>
         <PriceLine>
@@ -555,6 +557,7 @@ const Container = styled.div`
 
 const ProductHeader = styled.div`
   border-bottom: 1px solid #e9e3da;
+  padding-top:
 `;
 
 const ProductTitle = styled.h1`
@@ -579,7 +582,7 @@ const RatingRow = styled.button`
   flex-wrap: wrap;
   gap: 8px;
 
-  margin: 13px 0;
+  margin:13px 0;
   padding: 0;
   border: 0;
   font-family: inherit;
