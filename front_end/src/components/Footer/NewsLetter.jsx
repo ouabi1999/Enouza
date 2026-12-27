@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import CircularProgress from "@mui/material/CircularProgress";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useTranslation } from "react-i18next";
@@ -128,19 +128,10 @@ function NewsLetter() {
           </ErrorMessage>
         )}
 <div>
-  <ToastContainer
-    position={isRTL ? "top-right" : "top-left"}
-    autoClose={3000}
-    hideProgressBar={false}
-    newestOnTop
-    closeOnClick
-    pauseOnFocusLoss
-    draggable
-    pauseOnHover
-    style={{ zIndex: 4 }}
+  
    
 
-  />
+  
 </div>
       </Container>
 

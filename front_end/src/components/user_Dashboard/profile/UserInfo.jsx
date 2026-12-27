@@ -7,7 +7,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import EditIcon from '@mui/icons-material/Edit';
 import LockIcon from '@mui/icons-material/Lock';
 import FemaleIcon from '@mui/icons-material/Female';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import {useTranslation} from 'react-i18next'
 import ApiInstance from "../../../../common/baseUrl"
@@ -198,7 +198,6 @@ function UserInfo(props){
         }}
       >
         <Container>
-            <ToastContainer/>
           <Section>
             <ImageWrap>
               <AccountCircleIcon className="profile-icon" />

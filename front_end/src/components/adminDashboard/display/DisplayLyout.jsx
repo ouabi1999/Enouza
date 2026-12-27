@@ -7,7 +7,7 @@ import DisplayLogo from './DisplayLogo';
 import DisplaySlider from './DisplaySlider';
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import CircularProgress from '@mui/material/CircularProgress';
 import DisplayBanners from './DisplayBanners';
 import { useDispatch, useSelector } from 'react-redux';
@@ -146,18 +146,7 @@ export default function DisplayLyout() {
 
 
         <Container>
-          <ToastContainer
-            position="top-right"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            className='foo-bar'
-          />
+         
           <div className='button-container'>
             <button onClick={formData.id === null ? addNew : save} disabled={loading ? true : false}>
               {loading && (

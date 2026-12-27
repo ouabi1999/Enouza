@@ -1,11 +1,10 @@
 import React, { useLayoutEffect, useState } from "react";
 import styled from "styled-components";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import CircularProgress from "@mui/material/CircularProgress";
 import ApiInstance from "../../common/baseUrl";
 import { useTranslation } from "react-i18next";
 import SEO from "../components/SEO/SEO";
-
 function ContactUs() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -143,27 +142,9 @@ function ContactUs() {
         </Form>
       </ContactWrapper>
 
-      {/* =====================================================
-          TOAST
-      ===================================================== */}
-
-      <ToastContainer
-        position={
-          i18n.dir() === "rtl"
-            ? "top-left"
-            : "top-right"
-        }
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        rtl={i18n.dir() === "rtl"}
-         style={{ zIndex: 999999 }}
-      />
+    
     </Container>
+    
   );
 }
 

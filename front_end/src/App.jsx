@@ -12,6 +12,8 @@ import {
   Route,
   Routes,
 } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 import { useDispatch, useSelector } from "react-redux";
 
@@ -36,6 +38,8 @@ import { useTranslation } from "react-i18next";
 import "../public/i18n/index.jsx";
 import { fetchExchangeRates } from "./features/currencySlice.js";
 import EmailMarketing from "./components/adminDashboard/EmailMarketing/EmailMarketing.jsx";
+import { style } from "framer-motion/client";
+import zIndex from "@mui/material/styles/zIndex.js";
 
 
 /*
@@ -282,7 +286,29 @@ function App() {
         direction: i18n.dir(),
       }}
     >
+        {/* =====================================================
+                TOAST
+            ===================================================== */}
+      
+            <ToastContainer
+              position={
+                i18n.dir() === "rtl"
+                  ? "top-left"
+                  : "top-right"
+              }
+              autoClose={3000}
+              hideProgressBar={false}
+              newestOnTop
+              closeOnClick
+              pauseOnFocusLoss
+              draggable
+              style={{zIndex:4}}
+              
 
+            
+              
+              
+            />
       <Suspense fallback={null}>
 
         <OrderContext.Provider

@@ -2,8 +2,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import styled from "styled-components";
 
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 
 import CircularProgress from "@mui/material/CircularProgress";
 import { useSelector } from "react-redux";
@@ -523,15 +522,7 @@ if (formData.main_image instanceof File) {
   return (
     <Container>
 
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        newestOnTop
-        closeOnClick
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-      />
+     
 
 
       {/* Header */}
