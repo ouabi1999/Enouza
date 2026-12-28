@@ -1,9 +1,10 @@
 
-import React from "react";
 import styled from "styled-components";
-import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 
-const ChristmasGreeting = ({productData}) => {
+const ChristmasGreeting = ({ productData }) => {
+  const hasBundleOffer =
+    productData?.bundle_offers?.enabled === true;
+
   return (
     <Banner>
       <Accent />
@@ -27,19 +28,27 @@ const ChristmasGreeting = ({productData}) => {
       </SantaHat>
 
       <Content>
-        
+        <BrandHeader>
+          <BrandLine />
+          <BrandName>ENOUZA</BrandName>
+          <BrandLine />
+        </BrandHeader>
 
         <Main>
-          Wishing you a warm and wonderful 
+          Wishing you a warm and wonderful
           <Highlight> Christmas.</Highlight>
         </Main>
 
-        { productData?.bundle_offers?.enabled === true ?(
-        <Offer>
-          <OfferMain>BUY 2 · GET EXTRA 25% OFF</OfferMain>
-          <OfferCaption>ON YOUR SECOND ITEM</OfferCaption>
-        </Offer>):<Offer><OfferMain>ENJOY UP 25% OFF</OfferMain></Offer>
-}
+        {hasBundleOffer ? (
+          <Offer>
+            <OfferMain>BUY 2 · GET EXTRA 25% OFF</OfferMain>
+            <OfferCaption>ON YOUR SECOND ITEM</OfferCaption>
+          </Offer>
+        ) : (
+          <Offer>
+            <OfferMain>ENJOY UP TO 25% OFF</OfferMain>
+          </Offer>
+        )}
       </Content>
 
       <Decoration>
@@ -63,20 +72,18 @@ const Banner = styled.div`
   justify-content: center;
   width: 100%;
   min-height: 146px;
-  padding: 0px 12px;
+  padding: 12px;
   margin-bottom: 12px;
   overflow: hidden;
   box-sizing: border-box;
 
   background: #f0e7cd;
-    
-
   border: 1px solid #DED5C8;
   border-radius: 4px;
 
   @media (max-width: 600px) {
     min-height: 140px;
-    padding: 15px 8px;
+    padding: 12px 8px;
   }
 `;
 
@@ -135,36 +142,63 @@ const Content = styled.div`
   }
 `;
 
-const Eyebrow = styled.div`
+/* =========================
+   ENOUZA BRAND HEADER
+========================= */
+
+const BrandHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 12px;
 
-  margin-bottom: 7px;
-
-  color: #a16e16;
-
-  font-size: clamp(8px, 0.85vw, 9px);
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  line-height: 1.4;
-
-  svg {
-    font-size: 13px;
-    flex-shrink: 0;
-  }
+  width: 100%;
+  max-width: 230px;
+  margin-bottom: 9px;
 
   @media (max-width: 600px) {
-    font-size: 8px;
-    letter-spacing: 1.2px;
-    margin-bottom: 6px;
+    max-width: 190px;
+    gap: 9px;
+    margin-bottom: 8px;
+  }
+`;
+
+const BrandName = styled.span`
+  color: #80643b;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 5px;
+  line-height: 1;
+
+  @media (max-width: 600px) {
+    font-size: 11px;
+    letter-spacing: 4px;
+  }
+`;
+
+const BrandLine = styled.span`
+  flex: 1;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #b99a69
+  );
+
+  &:last-child {
+    background: linear-gradient(
+      90deg,
+      #b99a69,
+      transparent
+    );
   }
 `;
 
 const Main = styled.h3`
   margin: 0;
-
   color: #292824;
 
   font-family: Georgia, "Times New Roman", serif;
@@ -181,21 +215,6 @@ const Main = styled.h3`
 const Highlight = styled.span`
   color: #a16e16;
   font-style: italic;
-`;
-
-const SubText = styled.p`
-  margin: 5px 0 0;
-
-  color: #746C60;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(10px, 1vw, 12px);
-  font-style: italic;
-  line-height: 1.4;
-
-  @media (max-width: 600px) {
-    font-size: 11px;
-  }
 `;
 
 /* =========================
@@ -235,29 +254,17 @@ const OfferMain = styled.div`
 
 const OfferCaption = styled.div`
   margin-top: 2px;
-
   color: #a16e16;
 
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 1.5px;
-  line-height: 1.50;
+  line-height: 1.5;
 `;
 
 /* =========================
-   BRAND DETAIL
+   DECORATION
 ========================= */
-
-const Brand = styled.div`
-  margin-top: 9px;
-
-  color: #A68A5B;
-
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  line-height: 1.3;
-`;
 
 const Decoration = styled.div`
   position: absolute;

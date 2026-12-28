@@ -5,13 +5,15 @@ import { useTranslation } from "react-i18next";
 
 import CurrencyPrice from "../../../common/CurrencyPrice";
 import { getCartTotals } from "../../utilis/cartUtils";
+import { useSelector } from "react-redux";
 
 function ProductSubtotal(props) {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-
   const cartItems = props.cartItems || [];
-
+ const selectedCurrency = useSelector(
+    (state) => state.currency.selectedCurrency
+  );
   /* ================= CART TOTALS ================= */
 
   const {
@@ -37,7 +39,7 @@ function ProductSubtotal(props) {
     try {
       if (typeof window.gtag === "function") {
         window.gtag("event", "begin_checkout", {
-          currency: "USD",
+          currency: selectedCurrency,
 
           value: subtotal,
 

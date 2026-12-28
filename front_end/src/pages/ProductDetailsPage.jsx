@@ -469,9 +469,300 @@ function ProductDetailsPage({ footerRef }) {
      SAFE ANALYTICS
   ========================= */
 
-  const trackCartItem = (item) => {
+  
+const trackCartItem = (item) => {
+  try {
+    trackAddToCart({
+      productId: item.id,
+
+      name:
+        typeof item.name === "string"
+          ? item.name
+          : item.name?.en || "Product",
+
+      price: Number(item.price),
+
+      quantity: Number(item.quantity),
+
+      currency: selectedCurrency,
+    });
+  } catch (error) {
+    console.error("Add to cart tracking failed", error);
+  }
+};
+
+/* =====================================================
+   ADD NORMAL PRODUCT TO CART
+===================================================== */
+
+const add_item_to_cart = (
+  selectedSku,
+  productId,
+  shipping,
+  name,
+  requestedQuantity = quantity
+) => {
+  if (
+    !productData?.id ||
+    String(productData.id) !== String(productId)
+  ) {
+    return false;
+  }
+
+  /*
+    Inventory is managed at SKU level.
+    Do not block available variants using productData.in_stock.
+  */
+
+  const resolvedSku = resolveSku(selectedSku);
+
+  if (!resolvedSku) return false;
+
+  const itemQuantity = Number(requestedQuantity);
+  const itemPrice = Number(resolvedSku.sellingPrice);
+
+  /* Validate price and quantity */
+
+  if (
+    !Number.isInteger(itemQuantity) ||
+    itemQuantity < 1 ||
+    !Number.isFinite(itemPrice) ||
+    itemPrice <= 0
+  ) {
+    return false;
+  }
+
+  /* Prepare normal product */
+
+  const cartItem = {
+    id: productId,
+
+    selectedSku: resolvedSku,
+
+    name: name || productData.name,
+
+    available_shipping:
+      shipping || shippingInfo,
+
+    quantity: itemQuantity,
+
+    price: roundPrice(itemPrice),
+
+    subtotal: roundPrice(
+      roundPrice(itemPrice) * itemQuantity
+    ),
+  };
+
+  /* Validate shared inventory */
+
+  const hasEnoughStock = canIncreaseCartItems(
+    cartItems,
+    [cartItem]
+  );
+
+  if (!hasEnoughStock) {
+    setMaxOrderWorning(true);
+    return false;
+  }
+
+  /*
+    Redux automatically merges identical normal
+    products while keeping bundle items separate.
+  */
+
+  dispatch(addToCart(cartItem));
+
+  dispatch(setIsCartOpen(true));
+
+  setMaxOrderWorning(false);
+
+  /* One AddToCart event */
+
+  trackCartItem(cartItem);
+
+  return true;
+};
+
+/* =====================================================
+   ADD BUNDLE OFFER TO CART
+===================================================== */
+
+const add_bundle_to_cart = (
+  selectedSkus,
+  offerId
+) => {
+  try {
+    if (
+      !productData?.id ||
+      !productData?.bundle_offers?.enabled
+    ) {
+      return false;
+    }
+
+    if (
+      !Array.isArray(selectedSkus) ||
+      selectedSkus.length < 2
+    ) {
+      return false;
+    }
+
+    const offers =
+      productData.bundle_offers.offers;
+
+    if (!Array.isArray(offers)) {
+      return false;
+    }
+
+    /* Find configured offer */
+
+    const offer = offers.find(
+      (item) =>
+        String(item.id) === String(offerId)
+    );
+
+    if (!offer) return false;
+
+    const offerQuantity = Number(offer.quantity);
+
+    const discountPercentage = Number(
+      offer.discount_percentage
+    );
+
+    const discountType = offer.discount_type;
+
+    /* Validate configured offer */
+
+    if (
+      !Number.isInteger(offerQuantity) ||
+      offerQuantity < 2 ||
+      selectedSkus.length !== offerQuantity ||
+      !Number.isFinite(discountPercentage) ||
+      discountPercentage <= 0 ||
+      discountPercentage > 100 ||
+      ![
+        "additional_items",
+        "all_items",
+      ].includes(discountType)
+    ) {
+      return false;
+    }
+
+    /* Resolve all selected variants */
+
+    const resolvedSkus = selectedSkus.map(
+      (sku) => resolveSku(sku)
+    );
+
+    const hasInvalidSku = resolvedSkus.some(
+      (sku) =>
+        !sku ||
+        !Number.isFinite(Number(sku.sellingPrice)) ||
+        Number(sku.sellingPrice) <= 0
+    );
+
+    if (hasInvalidSku) return false;
+
+    /* Calculate bundle pricing */
+
+    const bundle = calculateBundle(
+      resolvedSkus,
+      discountPercentage,
+      discountType
+    );
+
+    if (
+      !Array.isArray(bundle?.items) ||
+      bundle.items.length !== offerQuantity
+    ) {
+      return false;
+    }
+
+    /* Generate unique bundle identifier */
+
+    const bundleId =
+      globalThis.crypto?.randomUUID?.() ||
+      `bundle-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 11)}`;
+
+    /* Prepare cart items */
+
+    const items = bundle.items.map(
+      (item, index) => ({
+        id: productData.id,
+
+        name: productData.name,
+
+        selectedSku: item.selectedSku,
+
+        available_shipping: shippingInfo,
+
+        quantity: 1,
+
+        price: roundPrice(Number(item.price)),
+
+        subtotal: roundPrice(Number(item.price)),
+
+        originalPrice: roundPrice(
+          Number(item.originalPrice)
+        ),
+
+        bundleId,
+
+        bundleOfferId: offer.id,
+
+        bundlePosition: index,
+
+        isBundle: true,
+      })
+    );
+
+    /* Validate calculated prices */
+
+    const hasInvalidPrice = items.some(
+      (item) =>
+        !Number.isFinite(item.price) ||
+        item.price < 0 ||
+        !Number.isFinite(item.originalPrice) ||
+        item.originalPrice < item.price
+    );
+
+    if (hasInvalidPrice) return false;
+
+    /*
+      Validate SKU stock, including normal products
+      and bundle products already in the cart.
+    */
+
+    const hasEnoughStock = canIncreaseCartItems(
+      cartItems,
+      items
+    );
+
+    if (!hasEnoughStock) {
+      setMaxOrderWorning(true);
+      return false;
+    }
+
+    /*
+      Redux merges identical bundles automatically.
+      Different bundle selections remain separate.
+    */
+
+    dispatch(addBundleToCart(items));
+
+    dispatch(setIsCartOpen(true));
+
+    setMaxOrderWorning(false);
+
+    /* =================================================
+       BUNDLE ANALYTICS
+
+       One AddToCart event for the entire bundle.
+    ================================================= */
+
     try {
-      trackAddToCart({
+      const analyticsItems = items.map((item) => ({
         productId: item.id,
 
         name:
@@ -482,427 +773,161 @@ function ProductDetailsPage({ footerRef }) {
         price: Number(item.price),
 
         quantity: Number(item.quantity),
+      }));
+
+      const bundleTotal = roundPrice(
+        analyticsItems.reduce(
+          (total, item) =>
+            total + item.price * item.quantity,
+          0
+        )
+      );
+
+      trackAddToCart({
+        productId: productData.id,
+
+        name:
+          typeof productData.name === "string"
+            ? productData.name
+            : productData.name?.en || "Product Bundle",
+
+        price: bundleTotal,
+
+        quantity: 1,
 
         currency: selectedCurrency,
+
+        items: analyticsItems,
+
+        value: bundleTotal,
       });
     } catch (error) {
       console.error(
-        "Add to cart tracking failed",
+        "Bundle add to cart tracking failed",
         error
       );
     }
-  };
-
-  /* =====================================================
-     ADD NORMAL PRODUCT TO CART
-  ===================================================== */
-
-  const add_item_to_cart = (
-    selectedSku,
-    productId,
-    shipping,
-    name,
-    requestedQuantity = quantity
-  ) => {
-    if (
-      !productData?.id ||
-      String(productData.id) !== String(productId)
-    ) {
-      return false;
-    }
-
-    /*
-      Inventory is managed at SKU level.
-
-      Do not block available variants using
-      productData.in_stock.
-    */
-
-    const resolvedSku = resolveSku(selectedSku);
-
-    if (!resolvedSku) return false;
-
-    const itemQuantity = Number(
-      requestedQuantity
-    );
-
-    const itemPrice = Number(
-      resolvedSku.sellingPrice
-    );
-
-    /* Validate price and quantity */
-
-    if (
-      !Number.isInteger(itemQuantity) ||
-      itemQuantity < 1 ||
-      !Number.isFinite(itemPrice) ||
-      itemPrice <= 0
-    ) {
-      return false;
-    }
-
-    /* Prepare normal product */
-
-    const cartItem = {
-      id: productId,
-
-      selectedSku: resolvedSku,
-
-      name: name || productData.name,
-
-      available_shipping:
-        shipping || shippingInfo,
-
-      quantity: itemQuantity,
-
-      price: roundPrice(itemPrice),
-
-      subtotal: roundPrice(
-        roundPrice(itemPrice) * itemQuantity
-      ),
-    };
-
-    /* Validate shared inventory */
-
-    const hasEnoughStock = canIncreaseCartItems(
-      cartItems,
-      [cartItem]
-    );
-
-    if (!hasEnoughStock) {
-      setMaxOrderWorning(true);
-      return false;
-    }
-
-    /*
-      Redux automatically merges identical normal
-      products while keeping bundle items separate.
-    */
-
-    dispatch(addToCart(cartItem));
-
-    dispatch(setIsCartOpen(true));
-
-    setMaxOrderWorning(false);
-
-    trackCartItem(cartItem);
 
     return true;
-  };
-
-  /* =====================================================
-     ADD BUNDLE OFFER TO CART
-  ===================================================== */
-
-  const add_bundle_to_cart = (
-    selectedSkus,
-    offerId
-  ) => {
-    try {
-      if (
-        !productData?.id ||
-        !productData?.bundle_offers?.enabled
-      ) {
-        return false;
-      }
-
-      if (
-        !Array.isArray(selectedSkus) ||
-        selectedSkus.length < 2
-      ) {
-        return false;
-      }
-
-      const offers =
-        productData.bundle_offers.offers;
-
-      if (!Array.isArray(offers)) {
-        return false;
-      }
-
-      /* Find configured offer */
-
-      const offer = offers.find(
-        (item) =>
-          String(item.id) === String(offerId)
-      );
-
-      if (!offer) return false;
-
-      const offerQuantity = Number(
-        offer.quantity
-      );
-
-      const discountPercentage = Number(
-        offer.discount_percentage
-      );
-
-      const discountType =
-        offer.discount_type;
-
-      /* Validate configured offer */
-
-      if (
-        !Number.isInteger(offerQuantity) ||
-        offerQuantity < 2 ||
-        selectedSkus.length !== offerQuantity ||
-        !Number.isFinite(discountPercentage) ||
-        discountPercentage <= 0 ||
-        discountPercentage > 100 ||
-        ![
-          "additional_items",
-          "all_items",
-        ].includes(discountType)
-      ) {
-        return false;
-      }
-
-      /* Resolve all selected variants */
-
-      const resolvedSkus = selectedSkus.map(
-        (sku) => resolveSku(sku)
-      );
-
-      const hasInvalidSku = resolvedSkus.some(
-        (sku) =>
-          !sku ||
-          !Number.isFinite(
-            Number(sku.sellingPrice)
-          ) ||
-          Number(sku.sellingPrice) <= 0
-      );
-
-      if (hasInvalidSku) {
-        return false;
-      }
-
-      /* Calculate bundle pricing */
-
-      const bundle = calculateBundle(
-        resolvedSkus,
-
-        discountPercentage,
-
-        discountType
-      );
-
-      if (
-        !Array.isArray(bundle?.items) ||
-        bundle.items.length !== offerQuantity
-      ) {
-        return false;
-      }
-
-      /* Generate unique bundle identifier */
-
-      const bundleId =
-        globalThis.crypto?.randomUUID?.() ||
-        `bundle-${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2, 11)}`;
-
-      /* Prepare cart items */
-
-      const items = bundle.items.map(
-        (item, index) => ({
-          id: productData.id,
-
-          name: productData.name,
-
-          selectedSku: item.selectedSku,
-
-          available_shipping: shippingInfo,
-
-          quantity: 1,
-
-          price: roundPrice(
-            Number(item.price)
-          ),
-
-          subtotal: roundPrice(
-            Number(item.price)
-          ),
-
-          originalPrice: roundPrice(
-            Number(item.originalPrice)
-          ),
-
-          bundleId,
-
-          bundleOfferId: offer.id,
-
-          bundlePosition: index,
-
-          isBundle: true,
-        })
-      );
-
-      /* Validate calculated prices */
-
-      const hasInvalidPrice = items.some(
-        (item) =>
-          !Number.isFinite(item.price) ||
-          item.price < 0 ||
-          !Number.isFinite(item.originalPrice) ||
-          item.originalPrice < item.price
-      );
-
-      if (hasInvalidPrice) {
-        return false;
-      }
-
-      /*
-        Validate SKU stock, including normal products
-        and bundle products already in the cart.
-      */
-
-      const hasEnoughStock = canIncreaseCartItems(
-        cartItems,
-        items
-      );
-
-      if (!hasEnoughStock) {
-        setMaxOrderWorning(true);
-        return false;
-      }
-
-      /*
-        Redux merges identical bundles automatically.
-        Different bundle selections remain separate.
-      */
-
-      dispatch(addBundleToCart(items));
-
-      dispatch(setIsCartOpen(true));
-
-      setMaxOrderWorning(false);
-
-      /* Analytics */
-
-      items.forEach((item) => {
-        trackCartItem(item);
-      });
-
-      return true;
-    } catch (error) {
-      console.error(
-        "Failed to add bundle to cart",
-        error
-      );
-
-      return false;
-    }
-  };
-
-  /* =====================================================
-     BUY NOW
-  ===================================================== */
-
-  const buy_Now_item = (
-    selectedSku,
-    productId,
-    shipping,
-    name
-  ) => {
-    if (
-      !productData?.id ||
-      String(productData.id) !== String(productId)
-    ) {
-      return false;
-    }
-
-    const resolvedSku = resolveSku(selectedSku);
-
-    if (!resolvedSku) return false;
-
-    const itemPrice = Number(
-      resolvedSku.sellingPrice
+  } catch (error) {
+    console.error(
+      "Failed to add bundle to cart",
+      error
     );
 
-    const itemQuantity = Number(quantity);
+    return false;
+  }
+};
 
-    if (
-      !Number.isFinite(itemPrice) ||
-      itemPrice <= 0 ||
-      !Number.isInteger(itemQuantity) ||
-      itemQuantity < 1
-    ) {
-      return false;
-    }
+/* =====================================================
+   BUY NOW
+===================================================== */
 
-    const cartItem = {
-      id: productId,
+const buy_Now_item = (
+  selectedSku,
+  productId,
+  shipping,
+  name
+) => {
+  if (
+    !productData?.id ||
+    String(productData.id) !== String(productId)
+  ) {
+    return false;
+  }
 
-      selectedSku: resolvedSku,
+  const resolvedSku = resolveSku(selectedSku);
 
-      name: name || productData.name,
+  if (!resolvedSku) return false;
 
-      available_shipping:
-        shipping || shippingInfo,
+  const itemPrice = Number(resolvedSku.sellingPrice);
 
-      quantity: itemQuantity,
+  const itemQuantity = Number(quantity);
 
-      price: roundPrice(itemPrice),
+  if (
+    !Number.isFinite(itemPrice) ||
+    itemPrice <= 0 ||
+    !Number.isInteger(itemQuantity) ||
+    itemQuantity < 1
+  ) {
+    return false;
+  }
 
-      subtotal: roundPrice(
-        roundPrice(itemPrice) * itemQuantity
-      ),
-    };
+  const cartItem = {
+    id: productId,
 
-    /*
-      Preserve existing Buy Now behavior.
+    selectedSku: resolvedSku,
 
-      Buy Now replaces the current cart,
-      so validate against an empty cart.
-    */
+    name: name || productData.name,
 
-    const hasEnoughStock = canIncreaseCartItems(
-      [],
-      [cartItem]
-    );
+    available_shipping:
+      shipping || shippingInfo,
 
-    if (!hasEnoughStock) {
-      setMaxOrderWorning(true);
-      return false;
-    }
+    quantity: itemQuantity,
 
-    dispatch(buyNowItem(cartItem));
+    price: roundPrice(itemPrice),
 
-    dispatch(setIsCartOpen(false));
-
-    setMaxOrderWorning(false);
-
-    try {
-      trackBeginCheckout({
-        items: [
-          {
-            productId,
-
-            name:
-              typeof cartItem.name === "string"
-                ? cartItem.name
-                : cartItem.name?.en ||
-                  "Product",
-
-            price: cartItem.price,
-
-            quantity: cartItem.quantity,
-          },
-        ],
-
-        currency: selectedCurrency,
-      });
-    } catch (error) {
-      console.error(
-        "Checkout tracking failed",
-        error
-      );
-    }
-
-    navigate("/checkout");
-
-    return true;
+    subtotal: roundPrice(
+      roundPrice(itemPrice) * itemQuantity
+    ),
   };
+
+  /*
+    Preserve existing Buy Now behavior.
+
+    Buy Now replaces the current cart,
+    so validate against an empty cart.
+  */
+
+  const hasEnoughStock = canIncreaseCartItems(
+    [],
+    [cartItem]
+  );
+
+  if (!hasEnoughStock) {
+    setMaxOrderWorning(true);
+    return false;
+  }
+
+  dispatch(buyNowItem(cartItem));
+
+  dispatch(setIsCartOpen(false));
+
+  setMaxOrderWorning(false);
+
+  /* Track checkout initiation */
+
+  try {
+    trackBeginCheckout({
+      items: [
+        {
+          productId,
+
+          name:
+            typeof cartItem.name === "string"
+              ? cartItem.name
+              : cartItem.name?.en || "Product",
+
+          price: cartItem.price,
+
+          quantity: cartItem.quantity,
+        },
+      ],
+
+      currency: selectedCurrency,
+    });
+  } catch (error) {
+    console.error(
+      "Checkout tracking failed",
+      error
+    );
+  }
+
+  navigate("/checkout");
+
+  return true;
+};
+
 
   /* =========================
      CLOSE CART

@@ -34,7 +34,7 @@ function SlideOutShoppingCart({ isOpen, onClose }) {
   const selectedCurrency = useSelector(
     (state) => state.currency.selectedCurrency
   );
-
+ 
   const groups = useMemo(
     () => groupCartItems(cartItems),
     [cartItems]
@@ -45,22 +45,30 @@ function SlideOutShoppingCart({ isOpen, onClose }) {
   useEffect(() => {
     if (!isOpen || !cartItems?.length) return;
 
+    try {
     trackViewCart({
       currency: selectedCurrency,
+
+      value: Number(totals.subtotal),
 
       items: cartItems.map((item) => ({
         productId:
           item?.selectedSku?.sku_attr ||
-          item?.product_id ||
           item?.id,
 
-        name: item?.name?.en || "Product",
+        name:
+          typeof item?.name === "string"
+            ? item.name
+            : item?.name?.en || "Product",
 
         price: Number(item?.price || 0),
 
         quantity: Number(item?.quantity || 1),
       })),
     });
+  } catch (error) {
+    console.error("View cart tracking failed", error);
+  }
   }, [isOpen, cartItems, selectedCurrency]);
 
   /* ================= ESCAPE ================= */

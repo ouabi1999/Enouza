@@ -35,7 +35,9 @@ function ShoppingCart() {
   const cartItems = useSelector(
     (state) => state.cart.cartItems
   );
-
+ const selectedCurrency = useSelector(
+    (state) => state.currency.selectedCurrency
+  );
   const groups = useMemo(
     () => groupCartItems(cartItems),
     [cartItems]
@@ -57,31 +59,36 @@ function ShoppingCart() {
 
   /* ================= ANALYTICS ================= */
 
-  useEffect(() => {
-    if (
-      typeof window.gtag !== "function" ||
-      !cartItems.length
-    ) {
-      return;
-    }
+ /* ================= ANALYTICS ================= */
 
-    window.gtag("event", "view_cart", {
-      currency: "USD",
-      value: totals.subtotal,
+useEffect(() => {
+  if (!cartItems.length) return;
+
+  try {
+    trackViewCart({
+      currency: selectedCurrency,
+
+      value: Number(totals.subtotal),
 
       items: cartItems.map((item) => ({
-        item_id: String(
-          item.selectedSku?.sku_attr || item.id
-        ),
+        productId:
+          item?.selectedSku?.sku_attr ||
+          item?.id,
 
-        item_name: item.name?.en || "Product",
+        name:
+          typeof item?.name === "string"
+            ? item.name
+            : item?.name?.en || "Product",
 
-        price: Number(item.price),
+        price: Number(item?.price || 0),
 
-        quantity: Number(item.quantity),
+        quantity: Number(item?.quantity || 1),
       })),
     });
-  }, [cartItems, totals.subtotal]);
+  } catch (error) {
+    console.error("View cart tracking failed", error);
+  }
+}, [cartItems, totals.subtotal, selectedCurrency]);
 
   /* ================= QUANTITY CONTROL ================= */
 

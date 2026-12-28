@@ -157,24 +157,40 @@ const Shipping = forwardRef(({ t }, ref) => {
       shippingMethods.indexOf(selectedMethod)
     );
 
-    /* GA4 SHIPPING INFORMATION */
+   /* =====================================================
+   GA4 + META SHIPPING INFORMATION
+===================================================== */
 
-    trackAddShippingInfo({
-      currency: selectedCurrency,
-      value: totalPrice / 100,
-      shipping: shippingPrice,
+try {
+  trackAddShippingInfo({
+    currency: selectedCurrency,
 
-      items: (formData.cartItems || []).map((item) => ({
-        productId:
-          item?.selectedSku?.sku_attr ||
-          item?.product_id ||
-          item?.id,
+    value: Number(totalPrice) / 100,
 
-        name: item?.name?.en || "Luxury Lamp",
-        price: Number(item?.price || 0),
-        quantity: Number(item?.quantity || 1),
-      })),
-    });
+    shipping: Number(shippingPrice) / 100,
+
+    items: (formData.cartItems || []).map((item) => ({
+      productId:
+        item?.selectedSku?.sku_attr ||
+        item?.product_id ||
+        item?.id,
+
+      name:
+        typeof item?.name === "string"
+          ? item.name
+          : item?.name?.en || "Luxury Lamp",
+
+      price: Number(item?.price || 0),
+
+      quantity: Number(item?.quantity || 1),
+    })),
+  });
+} catch (error) {
+  console.error(
+    "Add shipping info tracking failed",
+    error
+  );
+}
 
     setActiveStepIndex((prev) => prev + 1);
 
