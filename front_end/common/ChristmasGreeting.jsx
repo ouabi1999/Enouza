@@ -115,7 +115,6 @@ const SantaHat = styled.svg`
   height: auto;
 
   transform: rotate(12deg);
-  z-index: 2;
   pointer-events: none;
 `;
 
@@ -125,7 +124,6 @@ const SantaHat = styled.svg`
 
 const Content = styled.div`
   position: relative;
-  z-index: 1;
 
   display: flex;
   flex-direction: column;
