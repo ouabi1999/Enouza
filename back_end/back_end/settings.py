@@ -6,10 +6,8 @@ from dotenv import load_dotenv
 import dj_database_url
 import certifi
 
-
 # Load environment variables
 load_dotenv()
-os.environ["SSL_CERT_FILE"] = certifi.where()
 
 # Configuration for Cloudinary
 cloudinary.config(
@@ -29,7 +27,7 @@ DEBUG = os.getenv("DEBUG")
 ENVIRONMENT = os.getenv("DJANGO_ENV", "development")  # default to development
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET")
-STRIPE_LIVE_MODE = (os.getenv("STRIPE_LIVE_MODE", "False").strip().lower() == "true")
+STRIPE_LIVE_MODE = os.getenv("STRIPE_LIVE_MODE", "False").strip().lower() == "true"
 
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -46,10 +44,7 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 
 SERVER_EMAIL = EMAIL_HOST_USER
 
-ORDER_NOTIFICATION_EMAIL = os.environ.get(
-    "ORDER_NOTIFICATION_EMAIL",
-    EMAIL_HOST_USER
-)
+ORDER_NOTIFICATION_EMAIL = os.environ.get("ORDER_NOTIFICATION_EMAIL", EMAIL_HOST_USER)
 CORS_ALLOW_CREDENTIALS = True
 
 DEFAULT_FROM_EMAIL = "Enouza <hello@enouza.com>"
@@ -62,7 +57,6 @@ if ENVIRONMENT == "production":
         "www.enouza.com",
         "enouza-wlvkc.ondigitalocean.app",
         "enouza-h0mx.onrender.com",
-        
     ]
 
     CSRF_TRUSTED_ORIGINS = [
@@ -87,7 +81,13 @@ if ENVIRONMENT == "production":
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 else:
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "enouza.com", 'www.enouza.com', "5184-2a0c-5a87-8c04-d700-75f7-8b4d-eb9f-cdb4.ngrok-free.app" ]
+    ALLOWED_HOSTS = [
+        "localhost",
+        "127.0.0.1",
+        "enouza.com",
+        "www.enouza.com",
+        "b9cb-2a0c-5a87-8c04-d700-31ee-7bbc-a11a-1e51.ngrok-free.app",
+    ]
 
     CSRF_TRUSTED_ORIGINS = [
         "http://localhost:5173",

@@ -1,21 +1,17 @@
-
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
-import { loadStripe } from "@stripe/stripe-js";
-
 import SEO from "../SEO/SEO";
+import { useEffect, useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import { trackPurchase } from "../../utilis/analytics";
-
-// Use the same publishable key as your checkout.
-const stripePromise = loadStripe(
-  import.meta.env.VITE_STRIPE_PUBLIC_KEY
-);
+import { setCartItems } from "../../features/cartSlice";
 
 const OrderSuccess = () => {
-  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const trackingStarted = useRef(false);
+  const location = useLocation();
 
   const cartItems = useSelector(
     (state) => state.cart.cartItems
@@ -25,197 +21,91 @@ const OrderSuccess = () => {
     (state) => state.currency.selectedCurrency
   );
 
-  const [paymentStatus, setPaymentStatus] = useState("loading");
-  const [errorMessage, setErrorMessage] = useState("");
+  const { t } = useTranslation();
 
-  const trackingStarted = useRef(false);
+  const orderTotal =
+    cartItems?.reduce(
+      (total, item) =>
+        total + Number(item.price) * Number(item.quantity),
+      0
+    ) || 0;
 
   useEffect(() => {
-    let isMounted = true;
+    if (trackingStarted.current) return;
 
-    const verifyAndTrackPurchase = async () => {
-      if (trackingStarted.current) return;
+    const params = new URLSearchParams(location.search);
 
-      const params = new URLSearchParams(window.location.search);
+    const paymentIntent = params.get("payment_intent");
+    const redirectStatus = params.get("redirect_status");
 
-      const paymentIntentId = params.get("payment_intent");
-      const clientSecret = params.get(
-        "payment_intent_client_secret"
-      );
+    // Only track successful Stripe redirects.
+    if (
+      redirectStatus !== "succeeded" ||
+      !paymentIntent ||
+      !cartItems?.length
+    ) {
+      return;
+    }
 
-      if (!paymentIntentId || !clientSecret) {
-        if (isMounted) {
-          setPaymentStatus("error");
-          setErrorMessage("Payment information is missing.");
-        }
+    const storageKey = `enouza_purchase_${paymentIntent}`;
+
+    try {
+      // Prevent duplicate Purchase events for the same payment.
+      if (localStorage.getItem(storageKey)) {
+        trackingStarted.current = true;
+        dispatch(setCartItems([]));
         return;
       }
 
-      // Remove Stripe's client secret from the visible URL.
-      window.history.replaceState(
-        {},
-        document.title,
-        window.location.pathname
-      );
+      trackingStarted.current = true;
 
-      try {
-        const stripe = await stripePromise;
+      const items = cartItems.map((item) => ({
+        productId: item.id,
+        name: item.name,
+        price: Number(item.price),
+        quantity: Number(item.quantity),
+      }));
 
-        if (!stripe) {
-          throw new Error("Stripe could not be initialized.");
-        }
+      trackPurchase({
+        transactionId: paymentIntent,
+        items,
+        currency: selectedCurrency || "EUR",
+        value: orderTotal,
+      });
 
-        const { paymentIntent, error } =
-          await stripe.retrievePaymentIntent(clientSecret);
+      // Save the transaction ID to prevent repeat tracking.
+      localStorage.setItem(storageKey, "true");
 
-        if (error) {
-          throw new Error(error.message);
-        }
+      // Clear Redux cart and persisted localStorage cart.
+      dispatch(setCartItems([]));
 
-        if (!paymentIntent ||
-            paymentIntent.id !== paymentIntentId) {
-          throw new Error("Payment verification failed.");
-        }
-
-        if (paymentIntent.status !== "succeeded") {
-          if (isMounted) {
-            setPaymentStatus(paymentIntent.status);
-          }
-          return;
-        }
-
-        if (isMounted) {
-          setPaymentStatus("success");
-        }
-
-        // Prevent duplicate tracking on refresh or React remount.
-        const storageKey = `enouza_purchase_${paymentIntent.id}`;
-
-        if (localStorage.getItem(storageKey)) {
-          return;
-        }
-
-        if (trackingStarted.current) return;
-        trackingStarted.current = true;
-
-        const currency = (
-          paymentIntent.currency || selectedCurrency || "usd"
-        ).toUpperCase();
-
-        // Convert Stripe's smallest currency unit into major units.
-        const fractionDigits = new Intl.NumberFormat("en", {
-          style: "currency",
-          currency,
-        }).resolvedOptions().maximumFractionDigits;
-
-        const purchaseValue =
-          Number(paymentIntent.amount_received) /
-          Math.pow(10, fractionDigits);
-
-        const items = (cartItems || []).map((item) => ({
-          productId: String(
-            item.selectedSku?.sku_attr ||
-            item.id
-          ),
-
-          name:
-            typeof item.name === "string"
-              ? item.name
-              : item.name?.en || "Product",
-
-          price: Number(item.price),
-          quantity: Number(item.quantity),
-        }));
-
-        if (!items.length) {
-          console.warn(
-            "Purchase verified, but cart items are unavailable for tracking."
-          );
-          return;
-        }
-
-        trackPurchase({
-          transactionId: paymentIntent.id,
-          items,
-          currency,
-          value: purchaseValue,
-        });
-
-        localStorage.setItem(
-          storageKey,
-          "tracked"
-        );
-
-      } catch (error) {
-        console.error(
-          "Purchase verification failed:",
-          error
-        );
-
-        if (isMounted) {
-          setPaymentStatus("error");
-          setErrorMessage(error.message);
-        }
-      }
-    };
-
-    verifyAndTrackPurchase();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [cartItems, selectedCurrency]);
+    } catch (error) {
+      trackingStarted.current = false;
+      console.error("Purchase tracking failed:", error);
+    }
+  }, [
+    location.search,
+    cartItems,
+    selectedCurrency,
+    orderTotal,
+    dispatch,
+  ]);
 
   return (
     <SuccessContainer>
       <SEO title="Order Confirmation" />
 
-      {paymentStatus === "loading" && (
-        <>
-          <Message>Verifying your payment...</Message>
-          <SubText>
-            Please wait while we confirm your order.
-          </SubText>
-        </>
-      )}
+      <Message>
+        {t("orderSuccess.orderPlacedSuccessfully")}
+      </Message>
 
-      {paymentStatus === "success" && (
-        <>
-          <Message>
-            {t("orderSuccess.orderPlacedSuccessfully")}
-          </Message>
+      <SubText>
+        {t("orderSuccess.orderProcessingMessage")}
+      </SubText>
 
-          <SubText>
-            {t("orderSuccess.orderProcessingMessage")}
-          </SubText>
-
-          <Button to="/">
-            {t("orderSuccess.backToHome")}
-          </Button>
-        </>
-      )}
-
-      {paymentStatus === "error" && (
-        <>
-          <Message>Payment verification required</Message>
-          <SubText>
-            {errorMessage ||
-              "We could not verify your payment. Please contact us."}
-          </SubText>
-        </>
-      )}
-
-      {paymentStatus !== "loading" &&
-        paymentStatus !== "success" &&
-        paymentStatus !== "error" && (
-          <>
-            <Message>Payment is processing</Message>
-            <SubText>
-              Your payment has not been confirmed yet.
-              Please check again shortly.
-            </SubText>
-          </>
-        )}
+      <Button to="/">
+        {t("orderSuccess.backToHome")}
+      </Button>
     </SuccessContainer>
   );
 };
@@ -227,8 +117,7 @@ const SuccessContainer = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  padding: 24px;
+  height: 100vh;
   background: #f9f9f9;
   text-align: center;
 `;

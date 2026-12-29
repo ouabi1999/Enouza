@@ -1,14 +1,9 @@
-
 // src/utils/analytics.js
 
 /**
  * Enouza Analytics
- * Google Analytics 4 + Meta Pixel through Google Tag
- *
- * No separate Meta Pixel script or fbq calls.
+ * Google Analytics 4 + Meta Pixel
  */
-
-const META_PIXEL_ID = "974306721992814";
 
 // ======================================================
 // CORE TRACKING
@@ -21,38 +16,11 @@ export const trackGAEvent = (eventName, parameters = {}) => {
   window.gtag("event", eventName, parameters);
 };
 
-const generateEventID = () => {
-  if (
-    typeof crypto !== "undefined" &&
-    typeof crypto.randomUUID === "function"
-  ) {
-    return crypto.randomUUID();
-  }
+export const trackMetaEvent = (eventName, parameters = {}) => {
+  if (typeof window === "undefined") return;
+  if (typeof window.fbq !== "function") return;
 
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-};
-
-/**
- * Send a Meta standard event through the connected Google Tag.
- *
- * eventID must match the event_id sent by Django CAPI
- * when the same event is also sent server-side.
- */
-export const trackMetaEvent = (
-  eventName,
-  parameters = {},
-  eventID = generateEventID()
-) => {
-  if (typeof window === "undefined") return eventID;
-  if (typeof window.gtag !== "function") return eventID;
-
-  window.gtag("event", eventName, {
-    ...parameters,
-    send_to: META_PIXEL_ID,
-    eventID,
-  });
-
-  return eventID;
+  window.fbq("track", eventName, parameters);
 };
 
 // ======================================================
@@ -107,7 +75,9 @@ const getItem = ({
 };
 
 const getItems = (items = []) =>
-  items.map((item) => getItem(item)).filter(Boolean);
+  items
+    .map((item) => getItem(item))
+    .filter(Boolean);
 
 const getTotalValue = (items = []) =>
   items.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -122,10 +92,6 @@ const getMetaContents = (items = []) =>
     item_price: item.price,
   }));
 
-// ======================================================
-// ECOMMERCE EVENT HELPER
-// ======================================================
-
 const trackEcommerceEvent = ({
   gaEvent,
   metaEvent,
@@ -134,41 +100,32 @@ const trackEcommerceEvent = ({
   value,
   extraGA = {},
   extraMeta = {},
-  eventID,
 }) => {
   const validItems = getItems(items);
 
   if (!validItems.length) return;
 
   const totalValue =
-    value !== undefined && Number.isFinite(Number(value))
+    Number.isFinite(Number(value)) && value !== undefined
       ? Number(value)
       : getTotalValue(validItems);
 
-  // Google Analytics 4
-  if (gaEvent) {
-    trackGAEvent(gaEvent, {
-      currency,
-      value: totalValue,
-      items: validItems,
-      ...extraGA,
-    });
-  }
+  trackGAEvent(gaEvent, {
+    currency,
+    value: totalValue,
+    items: validItems,
+    ...extraGA,
+  });
 
-  // Meta through the connected Google Tag
   if (metaEvent) {
-    trackMetaEvent(
-      metaEvent,
-      {
-        content_ids: getMetaProductIds(validItems),
-        contents: getMetaContents(validItems),
-        content_type: "product",
-        value: totalValue,
-        currency,
-        ...extraMeta,
-      },
-      eventID
-    );
+    trackMetaEvent(metaEvent, {
+      content_ids: getMetaProductIds(validItems),
+      contents: getMetaContents(validItems),
+      content_type: "product",
+      value: totalValue,
+      currency,
+      ...extraMeta,
+    });
   }
 };
 
@@ -185,7 +142,6 @@ export const trackViewItem = ({
   currency = "USD",
   category,
   variant,
-  eventID,
 }) => {
   const item = getItem({
     productId,
@@ -210,10 +166,9 @@ export const trackViewItem = ({
       variant,
     }],
     currency,
-    eventID,
     extraMeta: {
       content_name: item.item_name,
-      ...(category ? { content_category: category } : {}),
+      content_category: category,
     },
   });
 };
@@ -281,7 +236,6 @@ export const trackAddToCart = ({
   currency = "USD",
   category,
   variant,
-  eventID,
 }) => {
   trackEcommerceEvent({
     gaEvent: "add_to_cart",
@@ -295,7 +249,6 @@ export const trackAddToCart = ({
       variant,
     }],
     currency,
-    eventID,
   });
 };
 
@@ -354,7 +307,6 @@ export const trackBeginCheckout = ({
   currency = "USD",
   value,
   coupon,
-  eventID,
 }) => {
   trackEcommerceEvent({
     gaEvent: "begin_checkout",
@@ -362,7 +314,6 @@ export const trackBeginCheckout = ({
     items,
     currency,
     value,
-    eventID,
     extraGA: coupon ? { coupon } : {},
     extraMeta: {
       num_items: items?.reduce(
@@ -409,7 +360,6 @@ export const trackAddPaymentInfo = ({
   value,
   paymentType,
   coupon,
-  eventID,
 }) => {
   trackEcommerceEvent({
     gaEvent: "add_payment_info",
@@ -417,7 +367,6 @@ export const trackAddPaymentInfo = ({
     items,
     currency,
     value,
-    eventID,
     extraGA: {
       ...(paymentType ? { payment_type: paymentType } : {}),
       ...(coupon ? { coupon } : {}),
@@ -431,7 +380,6 @@ export const trackAddPaymentInfo = ({
 // Meta: Purchase
 //
 // IMPORTANT: Call only after the order is confirmed.
-// Purchase eventID = transactionId.
 // ======================================================
 
 export const trackPurchase = ({
@@ -459,7 +407,6 @@ export const trackPurchase = ({
   const numericTax = Number(tax) || 0;
   const numericShipping = Number(shipping) || 0;
 
-  // GA4 Purchase
   trackGAEvent("purchase", {
     transaction_id: String(transactionId),
     currency,
@@ -470,23 +417,17 @@ export const trackPurchase = ({
     ...(coupon ? { coupon } : {}),
   });
 
-  // Meta Purchase through Google Tag
-  // Use the same transaction ID in Django CAPI.
-  trackMetaEvent(
-    "Purchase",
-    {
-      content_ids: getMetaProductIds(validItems),
-      contents: getMetaContents(validItems),
-      content_type: "product",
-      value: purchaseValue,
-      currency,
-      num_items: validItems.reduce(
-        (total, item) => total + item.quantity,
-        0
-      ),
-    },
-    String(transactionId)
-  );
+  trackMetaEvent("Purchase", {
+    content_ids: getMetaProductIds(validItems),
+    contents: getMetaContents(validItems),
+    content_type: "product",
+    value: purchaseValue,
+    currency,
+    num_items: validItems.reduce(
+      (total, item) => total + item.quantity,
+      0
+    ),
+  });
 };
 
 // ======================================================
@@ -521,7 +462,6 @@ export const trackRefund = ({
 export const trackSearch = ({
   searchTerm,
   currency = "USD",
-  eventID,
 }) => {
   if (!searchTerm || !String(searchTerm).trim()) return;
 
@@ -531,15 +471,11 @@ export const trackSearch = ({
     search_term: term,
   });
 
-  trackMetaEvent(
-    "Search",
-    {
-      search_string: term,
-      content_type: "product",
-      currency,
-    },
-    eventID
-  );
+  trackMetaEvent("Search", {
+    search_string: term,
+    content_type: "product",
+    currency,
+  });
 };
 
 // ======================================================
@@ -548,17 +484,13 @@ export const trackSearch = ({
 // Meta: CompleteRegistration
 // ======================================================
 
-export const trackSignUp = (method = "email", eventID) => {
+export const trackSignUp = (method = "email") => {
   trackGAEvent("sign_up", { method });
 
-  trackMetaEvent(
-    "CompleteRegistration",
-    {
-      content_name: "Account Registration",
-      status: true,
-    },
-    eventID
-  );
+  trackMetaEvent("CompleteRegistration", {
+    content_name: "Account Registration",
+    status: true,
+  });
 };
 
 // ======================================================
@@ -582,7 +514,6 @@ export const trackAddToWishlist = ({
   price,
   currency = "USD",
   category,
-  eventID,
 }) => {
   trackEcommerceEvent({
     gaEvent: "add_to_wishlist",
@@ -595,7 +526,6 @@ export const trackAddToWishlist = ({
       category,
     }],
     currency,
-    eventID,
   });
 };
 
@@ -620,32 +550,23 @@ export const trackApplyCoupon = ({
 
 // ======================================================
 // 17. CONTACT
-// GA4: contact
 // Meta: Contact
 // ======================================================
 
-export const trackContact = (eventID) => {
-  trackMetaEvent("Contact", {}, eventID);
+export const trackContact = () => {
+  trackMetaEvent("Contact");
   trackGAEvent("contact");
 };
 
 // ======================================================
 // 18. SUBMIT LEAD
-// GA4: generate_lead
 // Meta: Lead
 // ======================================================
 
-export const trackLead = (
-  { contentName = "Enouza Lead" } = {},
-  eventID
-) => {
-  trackMetaEvent(
-    "Lead",
-    {
-      content_name: contentName,
-    },
-    eventID
-  );
+export const trackLead = ({ contentName = "Enouza Lead" } = {}) => {
+  trackMetaEvent("Lead", {
+    content_name: contentName,
+  });
 
   trackGAEvent("generate_lead", {
     currency: "USD",
@@ -678,15 +599,12 @@ export const trackCustomEvent = ({
   parameters = {},
   metaEventName,
   metaParameters = {},
-  eventID,
 }) => {
-  if (!eventName && !metaEventName) return;
+  if (!eventName) return;
 
-  if (eventName) {
-    trackGAEvent(eventName, parameters);
-  }
+  trackGAEvent(eventName, parameters);
 
   if (metaEventName) {
-    trackMetaEvent(metaEventName, metaParameters, eventID);
+    trackMetaEvent(metaEventName, metaParameters);
   }
 };
