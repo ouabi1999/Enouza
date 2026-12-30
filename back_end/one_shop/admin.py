@@ -1,4 +1,3 @@
-
 from django.conf import settings
 from django.contrib import admin, messages
 from django.core.mail import EmailMultiAlternatives
@@ -17,10 +16,10 @@ from .models import (
     Users,
 )
 
-
 # --------------------------------------------------
 # USERS
 # --------------------------------------------------
+
 
 class TodoAdmin(admin.ModelAdmin):
     list_display = (
@@ -40,13 +39,16 @@ class TodoAdmin(admin.ModelAdmin):
 # RATINGS
 # --------------------------------------------------
 
+
 class RatingAdmin(admin.ModelAdmin):
     list_display = ("id", "stars", "review", "created_at")
+    list_filter = ("stars", "product", "created_at", "review", "id")
 
 
 # --------------------------------------------------
 # CONTACT MESSAGES
 # --------------------------------------------------
+
 
 @admin.register(Contact)
 class ContactAdmin(admin.ModelAdmin):
@@ -60,6 +62,7 @@ class ContactAdmin(admin.ModelAdmin):
 # --------------------------------------------------
 # NEWSLETTER SUBSCRIBERS
 # --------------------------------------------------
+
 
 @admin.register(Newsletter)
 class NewsletterAdmin(admin.ModelAdmin):
@@ -91,6 +94,7 @@ class NewsletterAdmin(admin.ModelAdmin):
 # SEND CAMPAIGN EMAILS
 # --------------------------------------------------
 
+
 def send_campaign_emails(campaign):
 
     if campaign.status != "draft":
@@ -99,16 +103,12 @@ def send_campaign_emails(campaign):
     subscribers = Newsletter.objects.filter(
         is_active=True,
         marketing_consent=True,
-    ).exclude(
-        unsubscribe_token__isnull=True
-    )
+    ).exclude(unsubscribe_token__isnull=True)
 
     recipient_count = subscribers.count()
 
     if recipient_count == 0:
-        raise ValueError(
-            "There are no eligible subscribers with marketing consent."
-        )
+        raise ValueError("There are no eligible subscribers with marketing consent.")
 
     # Mark campaign as sending before contacting SMTP.
     campaign.status = "sending"
@@ -141,8 +141,7 @@ def send_campaign_emails(campaign):
             continue
 
         unsubscribe_url = (
-            f"{frontend_url}/unsubscribe/"
-            f"{subscriber.unsubscribe_token}/"
+            f"{frontend_url}/unsubscribe/" f"{subscriber.unsubscribe_token}/"
         )
 
         html_content = campaign.content + f"""
@@ -176,9 +175,7 @@ def send_campaign_emails(campaign):
             result = email.send(fail_silently=False)
 
             if result != 1:
-                raise RuntimeError(
-                    "The SMTP backend did not confirm the email send."
-                )
+                raise RuntimeError("The SMTP backend did not confirm the email send.")
 
             log.status = "sent"
             log.sent_at = timezone.now()
@@ -206,19 +203,11 @@ def send_campaign_emails(campaign):
             )
 
     # Calculate final statistics from the actual email logs.
-    campaign.successful_sends = campaign.email_logs.filter(
-        status="sent"
-    ).count()
+    campaign.successful_sends = campaign.email_logs.filter(status="sent").count()
 
-    campaign.failed_sends = campaign.email_logs.filter(
-        status="failed"
-    ).count()
+    campaign.failed_sends = campaign.email_logs.filter(status="failed").count()
 
-    campaign.status = (
-        "failed"
-        if campaign.failed_sends > 0
-        else "sent"
-    )
+    campaign.status = "failed" if campaign.failed_sends > 0 else "sent"
 
     campaign.sent_at = timezone.now()
 
@@ -237,6 +226,7 @@ def send_campaign_emails(campaign):
 # --------------------------------------------------
 # EMAIL CAMPAIGNS
 # --------------------------------------------------
+
 
 @admin.register(EmailCampaign)
 class EmailCampaignAdmin(admin.ModelAdmin):
@@ -311,12 +301,14 @@ class EmailCampaignAdmin(admin.ModelAdmin):
             )
             return
 
-        recipient_count = Newsletter.objects.filter(
-            is_active=True,
-            marketing_consent=True,
-        ).exclude(
-            unsubscribe_token__isnull=True
-        ).count()
+        recipient_count = (
+            Newsletter.objects.filter(
+                is_active=True,
+                marketing_consent=True,
+            )
+            .exclude(unsubscribe_token__isnull=True)
+            .count()
+        )
 
         # First request: display confirmation page.
         if request.POST.get("confirm_send") != "1":
@@ -347,9 +339,7 @@ class EmailCampaignAdmin(admin.ModelAdmin):
                     f"Failed: {campaign.failed_sends}."
                 ),
                 level=(
-                    messages.SUCCESS
-                    if campaign.failed_sends == 0
-                    else messages.WARNING
+                    messages.SUCCESS if campaign.failed_sends == 0 else messages.WARNING
                 ),
             )
 
@@ -365,6 +355,7 @@ class EmailCampaignAdmin(admin.ModelAdmin):
 # --------------------------------------------------
 # EMAIL LOGS
 # --------------------------------------------------
+
 
 @admin.register(EmailLog)
 class EmailLogAdmin(admin.ModelAdmin):
