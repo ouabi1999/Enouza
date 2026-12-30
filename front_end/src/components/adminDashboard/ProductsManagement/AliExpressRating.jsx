@@ -20,7 +20,6 @@ export const AliExpressRating= ({ product }) => {
     user: {
       firstName: '',
       lastName:"",
-      avatar: '',
       country: '',
       countryCode:"",
     }

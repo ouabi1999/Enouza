@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import styled from "styled-components";
 
@@ -10,6 +11,8 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LinkOutlinedIcon from "@mui/icons-material/LinkOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
+import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
+import BulkRatingsModal from "../BulkRatingsModal";
 
 export default function AdminProducts(props) {
   const {
@@ -23,12 +26,10 @@ export default function AdminProducts(props) {
   } = props;
 
   const [showSourceModal, setShowSourceModal] = useState(false);
+  const [selectedBulkRatingProduct, setSelectedBulkRatingProduct] = useState(null);
 
   const handleAddProduct = (source) => {
     setShowSourceModal(false);
-
-    // Pass the selected source to your existing product modal handler.
-    // Expected values: "aliexpress", "cod_network", "manual"
     open_addProduct_Modal?.(source);
   };
 
@@ -46,10 +47,12 @@ export default function AdminProducts(props) {
   };
 
   const getProductSku = (product) => {
-    return product.skuInfo?.[0]?.sku ||
+    return (
+      product.skuInfo?.[0]?.sku ||
       product.sku ||
       product.product_sku ||
-      "—";
+      "—"
+    );
   };
 
   const totalProducts = products.length;
@@ -161,7 +164,13 @@ export default function AdminProducts(props) {
                   {products.map((product) => {
                     const image = getProductImage(product);
                     const price = getProductPrice(product);
-                    const quantity = Number(product.skuInfo.filter((sku) => sku.quantity !== undefined).map((sku) => sku.quantity).reduce((a, b) => a + b, 0) ?? 0);
+
+                    const quantity = Number(
+                      product.skuInfo
+                        .filter((sku) => sku.quantity !== undefined)
+                        .map((sku) => sku.quantity)
+                        .reduce((a, b) => a + b, 0) ?? 0
+                    );
 
                     return (
                       <tr key={product.id}>
@@ -172,7 +181,6 @@ export default function AdminProducts(props) {
                               className="product-image-button"
                               onClick={() => openModal?.(product)}
                               aria-label={`View ${product.name["en"]}`}
-
                             >
                               {image ? (
                                 <img
@@ -199,7 +207,9 @@ export default function AdminProducts(props) {
                         </td>
 
                         <td>
-                          <span className="sku">{getProductSku(product)}</span>
+                          <span className="sku">
+                            {getProductSku(product)}
+                          </span>
                         </td>
 
                         <td>
@@ -266,6 +276,19 @@ export default function AdminProducts(props) {
                                 Add rating
                               </button>
                             )}
+
+                            <button
+                              type="button"
+                              className="bulk-rating-button"
+                              onClick={() =>
+                                setSelectedBulkRatingProduct(product)
+                              }
+                              title="Import multiple ratings"
+                              aria-label="Import multiple ratings"
+                            >
+                              <RateReviewOutlinedIcon />
+                              <span>Bulk</span>
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -277,6 +300,13 @@ export default function AdminProducts(props) {
           )}
         </div>
       </ProductContainer>
+
+      {selectedBulkRatingProduct && (
+        <BulkRatingsModal
+          product={selectedBulkRatingProduct}
+          onClose={() => setSelectedBulkRatingProduct(null)}
+        />
+      )}
 
       {showSourceModal && (
         <SourceModalOverlay
@@ -817,6 +847,33 @@ const TableWrap = styled.div`
 
   .rating-button:hover {
     background: #ffefad;
+  }
+
+  .bulk-rating-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 6px 9px;
+    border: 1px solid #e8e3d9;
+    border-radius: 6px;
+    background: #f8f6f1;
+    color: #76664e;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s ease;
+  }
+
+  .bulk-rating-button svg {
+    font-size: 16px;
+  }
+
+  .bulk-rating-button:hover {
+    background: #eee9df;
+    border-color: #d6cbb9;
   }
 
   @media (max-width: 768px) {

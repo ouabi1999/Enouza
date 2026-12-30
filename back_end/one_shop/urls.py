@@ -15,6 +15,7 @@ from .apiViews import (
     aliExpressView,
     displayView,
     aliBabaView,
+    BulkCreateRatingsView
 )
 
 router = DefaultRouter()
@@ -149,6 +150,12 @@ path(
     "marketing/logs/",
     chatView.MarketingEmailLogsView.as_view(),
     name="marketing-email-logs",
+),
+
+path(
+    "ratings/bulk-create/",
+    BulkCreateRatingsView.BulkCreateRatingsView.as_view(),
+    name="bulk_create_ratings"
 ),
 
 ]

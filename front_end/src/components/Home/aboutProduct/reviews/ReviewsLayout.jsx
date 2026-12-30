@@ -105,6 +105,7 @@ let sum_stars = Number(productData?.average_rating).toFixed(1) || 0
         const count = Number(data?.count ?? 0);
 
         setRatings(results);
+        console.log(results)
         setTotalReviews(count);
         if (data.rating_counts) {
           setRatingSummary({ productId: productData.id, count, buckets: data.rating_counts });
