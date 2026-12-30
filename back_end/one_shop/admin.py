@@ -42,7 +42,7 @@ class TodoAdmin(admin.ModelAdmin):
 
 class RatingAdmin(admin.ModelAdmin):
     list_display = ("id", "stars", "review", "created_at")
-    list_filter = ("stars", "product", "created_at", "review", "id")
+    list_filter = ("product", "created_at", "user", "id")
 
 
 # --------------------------------------------------
