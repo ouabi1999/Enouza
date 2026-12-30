@@ -3,7 +3,7 @@ from django.contrib import admin, messages
 from django.core.mail import EmailMultiAlternatives
 from django.template.response import TemplateResponse
 from django.utils import timezone
-
+from django.db import transaction
 from .models import (
     Contact,
     Newsletter,
@@ -40,9 +40,160 @@ class TodoAdmin(admin.ModelAdmin):
 # --------------------------------------------------
 
 
+# --------------------------------------------------
+# RATINGS
+# --------------------------------------------------
+
+
+def find_duplicate_ratings():
+    groups = {}
+
+    ratings = Rating.objects.all().only(
+        "id",
+        "user",
+        "review",
+        "created_at",
+    )
+
+    for rating in ratings.iterator():
+        user = rating.user or {}
+        review = rating.review or {}
+
+        if not isinstance(user, dict) or not isinstance(review, dict):
+            continue
+
+        first_name = (user.get("firstName") or "").strip().casefold()
+        last_name = (user.get("lastName") or "").strip().casefold()
+        review_text = (review.get("text") or "").strip()
+
+        # Ignore incomplete reviewer information or empty reviews.
+        if not first_name or not last_name or not review_text:
+            continue
+
+        key = (
+            first_name,
+            last_name,
+            review_text,
+        )
+
+        groups.setdefault(key, []).append(rating)
+
+    duplicate_ids = []
+    duplicate_groups = []
+
+    for key, records in groups.items():
+        if len(records) <= 1:
+            continue
+
+        # Keep the oldest rating.
+        records.sort(key=lambda r: (r.created_at, r.id))
+
+        duplicate_records = records[1:]
+
+        duplicate_ids.extend(rating.id for rating in duplicate_records)
+
+        duplicate_groups.append(
+            {
+                "reviewer": f"{records[0].user.get('firstName')} "
+                f"{records[0].user.get('lastName')}",
+                "review": records[0].review.get("text"),
+                "kept_id": records[0].id,
+                "duplicate_ids": [rating.id for rating in duplicate_records],
+            }
+        )
+
+    return duplicate_ids, duplicate_groups
+
+
 class RatingAdmin(admin.ModelAdmin):
-    list_display = ("id", "stars", "review", "created_at")
-    list_filter = ("product", "created_at", "user", "id")
+
+    list_display = (
+        "id",
+        "stars",
+        "review",
+        "created_at",
+    )
+
+    list_filter = (
+        "product",
+        "created_at",
+        "user",
+        "id",
+    )
+
+    actions = (
+        "preview_duplicate_ratings",
+        "delete_duplicate_ratings",
+    )
+
+    @admin.action(description="1. Preview all duplicate ratings")
+    def preview_duplicate_ratings(self, request, queryset):
+
+        duplicate_ids, groups = find_duplicate_ratings()
+
+        if not duplicate_ids:
+            self.message_user(
+                request,
+                "No duplicate ratings found.",
+                messages.SUCCESS,
+            )
+            return
+
+        self.message_user(
+            request,
+            (
+                f"Found {len(groups)} duplicate groups and "
+                f"{len(duplicate_ids)} duplicate ratings. "
+                f"Oldest ratings will be kept. "
+                f"Review the results before using the delete action."
+            ),
+            messages.WARNING,
+        )
+
+        for group in groups[:10]:
+            self.message_user(
+                request,
+                (
+                    f"Reviewer: {group['reviewer']} | "
+                    f"Keep ID: {group['kept_id']} | "
+                    f"Delete IDs: {group['duplicate_ids']} | "
+                    f"Review: {group['review'][:100]}"
+                ),
+                messages.INFO,
+            )
+
+        if len(groups) > 10:
+            self.message_user(
+                request,
+                f"Showing first 10 of {len(groups)} duplicate groups.",
+                messages.INFO,
+            )
+
+    @admin.action(description="2. DELETE all duplicate ratings (keep oldest)")
+    def delete_duplicate_ratings(self, request, queryset):
+
+        duplicate_ids, groups = find_duplicate_ratings()
+
+        if not duplicate_ids:
+            self.message_user(
+                request,
+                "No duplicate ratings found. Nothing deleted.",
+                messages.SUCCESS,
+            )
+            return
+
+        with transaction.atomic():
+            deleted, _ = Rating.objects.filter(id__in=duplicate_ids).delete()
+
+        self.message_user(
+            request,
+            (
+                f"Successfully deleted {deleted} duplicate database "
+                f"objects from {len(groups)} duplicate groups. "
+                f"The oldest ratings were kept."
+            ),
+            messages.SUCCESS,
+        )
 
 
 # --------------------------------------------------
