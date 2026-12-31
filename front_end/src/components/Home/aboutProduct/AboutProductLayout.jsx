@@ -12,122 +12,59 @@ function AboutProductLayout({ isActive, setIsActive }) {
   const reviewsRef = useRef(null);
   const tabsWrapperRef = useRef(null);
 
-  const isManualScrolling = useRef(false);
-  const animationFrameRef = useRef(null);
-  const scrollTimeoutRef = useRef(null);
+  // Remembers the section selected by clicking.
+  const clickedSection = useRef(null);
 
   useEffect(() => {
-    let ticking = false;
-
-    const updateActiveTab = () => {
-      if (isManualScrolling.current) {
-        ticking = false;
-        return;
-      }
-
-      const reviewsElement = reviewsRef.current;
-      const tabsElement = tabsWrapperRef.current;
-
-      if (!reviewsElement || !tabsElement) {
-        ticking = false;
-        return;
-      }
-
-      const activationPoint =
-        tabsElement.getBoundingClientRect().bottom + 2;
-
-      const reviewsTop =
-        reviewsElement.getBoundingClientRect().top;
-
-      setIsActive(reviewsTop <= activationPoint ? 3 : 1);
-
-      ticking = false;
-    };
+    let scrollTimer;
 
     const handleScroll = () => {
-      if (isManualScrolling.current) return;
+      // If navigation was clicked, preserve its active state.
+      if (clickedSection.current !== null) {
+        clearTimeout(scrollTimer);
 
-      if (!ticking) {
-        window.requestAnimationFrame(updateActiveTab);
-        ticking = true;
+        // Release the selection after smooth scrolling finishes.
+        scrollTimer = setTimeout(() => {
+          clickedSection.current = null;
+        }, 200);
+
+        return;
       }
+
+      const reviews = reviewsRef.current;
+      const tabs = tabsWrapperRef.current;
+
+      if (!reviews || !tabs) return;
+
+      const activationPoint =
+        tabs.getBoundingClientRect().bottom;
+
+      const reviewsTop =
+        reviews.getBoundingClientRect().top;
+
+      setIsActive(reviewsTop <= activationPoint ? 3 : 1);
     };
 
     window.addEventListener("scroll", handleScroll, {
       passive: true,
     });
 
-    window.addEventListener("resize", updateActiveTab);
-
-    updateActiveTab();
-
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", updateActiveTab);
+      clearTimeout(scrollTimer);
     };
   }, [setIsActive]);
-
-  // Clean up pending navigation when the component unmounts.
-  useEffect(() => {
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-
-      clearTimeout(scrollTimeoutRef.current);
-    };
-  }, []);
 
   const scrollToSection = (ref, id) => {
     if (!ref.current) return;
 
-    // Stop any previous navigation.
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-    }
-
-    clearTimeout(scrollTimeoutRef.current);
-
-    isManualScrolling.current = true;
-
-    // Immediately activate the clicked tab.
+    clickedSection.current = id;
     setIsActive(id);
 
-    const target = ref.current;
-
-    const checkPosition = () => {
-      const tabsBottom =
-        tabsWrapperRef.current?.getBoundingClientRect().bottom ?? 0;
-
-      const targetTop = target.getBoundingClientRect().top;
-
-      // Wait until the section reaches the sticky navigation.
-      if (Math.abs(targetTop - tabsBottom) <= 5) {
-        isManualScrolling.current = false;
-        setIsActive(id);
-        animationFrameRef.current = null;
-        return;
-      }
-
-      animationFrameRef.current =
-        requestAnimationFrame(checkPosition);
-    };
-
-    target.scrollIntoView({
+    ref.current.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
-
-    animationFrameRef.current =
-      requestAnimationFrame(checkPosition);
-
-    // Safety fallback in case the browser does not reach
-    // the exact target position.
-    scrollTimeoutRef.current = setTimeout(() => {
-      isManualScrolling.current = false;
-      setIsActive(id);
-      animationFrameRef.current = null;
-    }, 2500);
   };
 
   return (
@@ -166,6 +103,7 @@ function AboutProductLayout({ isActive, setIsActive }) {
 }
 
 export default AboutProductLayout;
+
 
 const Container = styled.section`
   width: 100%;
