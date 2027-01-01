@@ -1,169 +1,316 @@
-import React, {useState } from 'react'
+
+import React, { useState } from "react";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import TextField from "@mui/material/TextField";
-import { useFormik } from 'formik';
-import styled from 'styled-components';
-import * as Yup from "yup"
+import { useFormik } from "formik";
+import styled from "styled-components";
+import * as Yup from "yup";
+import { Link } from "react-router-dom";
+import ApiInstance from "../../../common/baseUrl";
 
-import axios from 'axios';
+function ForgotPassword({ t, show }) {
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [hasError, setHasError] = useState(null);
 
+  const validationSchema = Yup.object({
+    email: Yup.string()
+      .email(t("common.error_invalid_email"))
+      .required(t("common.required")),
+  });
 
-  
-  
-function ForgotPassword({t}) {
+  const formik = useFormik({
+    initialValues: {
+      email: "",
+    },
 
+    validationSchema,
 
-    const [message, setMessage] = useState('');
-    const [email, setEmail] = useState("")
-    const [loading, setLoading] = useState(false)
-    const [hasError, setHasError] = useState(null)
+    onSubmit: async (values) => {
+      if (loading) return;
 
+      setLoading(true);
+      setMessage("");
+      setHasError(null);
 
-    const handleSubmit = (value) => {
-        console.log(value)      
-        setLoading(true)
-        axios.post('/reset_password', {email : value})
-            .then(res => {
-                if (res.status === 200) {
-                    setMessage(res.data.message);
-                    setLoading(false)
-                    setHasError(false)
-                }
-            })
-            .catch(err => {
-                console.log(err);
-                setMessage(err.response.data.error)
-                setLoading(false)
-                setHasError(true)
+      try {
+        const response = await ApiInstance.post("/password-reset/", {
+          email: values.email,
+        });
 
-            });
-    }
-   
+        if (response.status === 200) {
+          setMessage(response.data.message);
+          setHasError(false);
+        }
+      } catch (error) {
+        setMessage(
+          error.response?.data?.error ||
+            t(
+              "common.password_reset_error",
+              "Something went wrong. Please try again."
+            )
+        );
+        setHasError(true);
+      } finally {
+        setLoading(false);
+      }
+    },
+  });
 
-    const editSechema = Yup.object({
+  return (
+    <Wrapper>
+      <Card>
+        <Header>
+          <Eyebrow>ACCOUNT SECURITY</Eyebrow>
 
-        email: Yup.string().email(t("common.error_invalid_email")).required(t("common.required")),
-    })
+          <Heading>
+            {t("common.forgot_password", "Forgot password?")}
+          </Heading>
 
+          <Description>
+            {t("common.password_reset_text")}
+          </Description>
+        </Header>
 
+        {message && (
+          <Feedback $success={hasError === false}>
+            {message}
+          </Feedback>
+        )}
 
-    const formik = useFormik({
-        initialValues: { email: email },
-        validationSchema: editSechema,
-        onSubmit: values => {
+        <Form onSubmit={formik.handleSubmit}>
+          <TextField
+            fullWidth
+            name="email"
+            label={t("common.email")}
+            type="email"
+            value={formik.values.email}
+            onChange={(e) => {
+              formik.handleChange(e);
+              setMessage("");
+              setHasError(null);
+            }}
+            onBlur={formik.handleBlur}
+            error={
+              formik.touched.email &&
+              Boolean(formik.errors.email)
+            }
+            helperText={
+              formik.touched.email &&
+              formik.errors.email
+            }
+            autoComplete="email"
+            variant="outlined"
+          />
 
-            // same shape as initial values
-            setEmail(values.email)
-            handleSubmit(values.email)
-        }  
-    });
-
-    return (
-
-        <Container>
-        <PopUpEdit onSubmit={formik.handleSubmit}>
-
-                {hasError === true && (
-                    <div style={{ fontSize: "13px", background: "#ff9999", color: "#000", padding: "5px 10px" }}>
-                        <span>{message}</span>
-                    </div>
-                )
-                }
-                 {hasError === false && (
-                        <div style={{ fontSize: "13px", background: "#adebad", color: "#000", padding: "5px 10px" }}>
-                            <span>{message}</span>
-                        </div>
-                    )
-                    }
-            <div className='text'>
-                   
+          <SubmitButton
+            type="submit"
+            fullWidth
+            variant="contained"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <CircularProgress size={19} color="inherit" />
                 <span>
-                    {t("common.password_reset_text")}
+                  {t("common.loading", "Please wait...")}
                 </span>
+              </>
+            ) : (
+              t("common.send_password_reset_link")
+            )}
+          </SubmitButton>
+        </Form>
 
-            </div>
-            <div className="input">
-                <TextField
-                    label={t("common.email")}
-                    id="filled-size-small"
-                    fullWidth
-                    variant="filled"
-                    size="small"
-                    name="email"
-                    value={formik.values.email}
-                    onChange={formik.handleChange}
-                    error={formik.touched.email && Boolean(formik.errors.email)}
-                    helperText={formik.touched.email && formik.errors.email}
-                />
-            </div>
-            <div className='save-button'>
+        <BackToLogin  to="#"
+          onClick={(e) => {
+            e.preventDefault();
+            show("login");
+          }}>
+          <span aria-hidden="true">←</span>
+          {t("common.back_to_sign_in", "Back to Sign In")}
+        </BackToLogin>
 
-                <Button type="submit" variant="contained">
-                    <span> {t("common.send_password_reset_link")} </span>
-                    {loading && (
-
-                        <CircularProgress
-                            style = {{ marginLeft: "5px", color: "white" }}
-                            size={23}
-                            thickness={6}
-                            value={100}
-                        />
-                    )
-                    }
-                </Button>
-            </div>
-
-        </PopUpEdit>
-        </Container>
-    )
+        <Footer>
+          <span>ENOUZA</span>
+          <span>Designed for living.</span>
+        </Footer>
+      </Card>
+    </Wrapper>
+  );
 }
 
-export default ForgotPassword
+export default ForgotPassword;
 
+// STYLES
 
-const Container = styled.div`
+const Wrapper = styled.main`
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #f7f5f0;
+`;
 
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-`
-const PopUpEdit = styled.form`
-         box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
-         border:2px solid lightgray;
-         border-radius:6px;
-         min-width:280px;
-         background:#fff;
-         max-width:500px;
-         min-height:200px;
-         
-         
-    
-    
-         .edit-title{
-            border-radius: 4px 4px 0px 0px;
-            border-bottom:1px solid lightgray;
-            padding:8px 10px;
-            background-color:lightgray;
-            font-weight:900;
-            font-size:19px;
-            font-family:'Trebuchet MS', sans-serif;
-            display:flex;
-            justify-content:space-between;
-            
-           
-         }
-         .text{
-             font-size:14px;
-             margin:15px 10px;
-         }
-         .save-button{
-            padding:10px;
-            display:flex;
-            justify-content:flex-end;
-         }
-         .input{
-             margin-top:8px;
-         }
-    `
+const Card = styled.section`
+  width: 100%;
+  max-width: 460px;
+  padding: 48px;
+  background: #fff;
+  border: 1px solid #eae5dc;
+  box-shadow: 0 15px 50px rgba(29, 28, 26, 0.045);
+
+  @media (max-width: 500px) {
+    padding: 34px 22px;
+  }
+`;
+
+const Header = styled.div`
+  text-align: center;
+  margin-bottom: 34px;
+`;
+
+const Eyebrow = styled.div`
+  color: #a58a66;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  margin-bottom: 13px;
+`;
+
+const Heading = styled.h1`
+  margin: 0;
+  color: #1d1c1a;
+  font-family: Georgia, serif;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 400;
+  line-height: 1.25;
+`;
+
+const Description = styled.p`
+  margin: 14px 0 0;
+  color: #827d75;
+  font-size: 14px;
+  line-height: 1.8;
+`;
+
+const Feedback = styled.div`
+  padding: 13px 15px;
+  margin-bottom: 22px;
+  border: 1px solid
+    ${({ $success }) => ($success ? "#d5e5d7" : "#edd4d0")};
+  background: ${({ $success }) => ($success ? "#f5faf5" : "#fdf6f5")};
+  color: ${({ $success }) => ($success ? "#426b49" : "#a34d43")};
+  font-size: 13px;
+  line-height: 1.6;
+`;
+
+const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+
+  .MuiOutlinedInput-root {
+    border-radius: 2px;
+    background: #fff;
+    font-size: 14px;
+
+    fieldset {
+      border-color: #e5e0d8;
+    }
+
+    &:hover fieldset {
+      border-color: #b39a76;
+    }
+
+    &.Mui-focused fieldset {
+      border-color: #a58a66;
+      border-width: 1px;
+    }
+  }
+
+  .MuiInputLabel-root {
+    color: #827d75;
+    font-size: 14px;
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: #a58a66;
+  }
+
+  .MuiFormHelperText-root {
+    margin-left: 2px;
+    margin-right: 2px;
+    font-size: 11px;
+  }
+`;
+
+const SubmitButton = styled(Button)`
+  && {
+    min-height: 51px;
+    border-radius: 2px;
+    background: #1d1c1a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 200ms ease;
+
+    &:hover {
+      background: #39352f;
+      box-shadow: none;
+    }
+
+    &:disabled {
+      background: #77716a;
+      color: #fff;
+    }
+  }
+`;
+
+const BackToLogin = styled(Link)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  margin: 24px auto 0;
+  color: #81745f;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: color 200ms ease;
+
+  &:hover {
+    color: #1d1c1a;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+`;
+
+const Footer = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #eeeae4;
+  margin-top: 35px;
+  padding-top: 20px;
+  color: #a19a90;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+
+  span:first-child {
+    color: #81745f;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+  }
+`;

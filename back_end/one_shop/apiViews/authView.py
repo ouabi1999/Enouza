@@ -12,13 +12,22 @@ from rest_framework.views import APIView
 from ..serializer import UserSerializer, UserCreateSerializer, UserLoginSerializer, UserUpdateSerializer,  UpdatePasswordSerializer
 from ..models import Users
 from django.contrib.auth import get_user_model, login, logout, authenticate
+import logging
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.utils.encoding import force_str
+from rest_framework.permissions import AllowAny
 
 
 import os
 from django.views import View
 from pathlib import Path
 
-User = get_user_model
+logger = logging.getLogger(__name__)
+
+User = get_user_model()
 class UsersList(APIView):
     def get(self, request, format=None):
         users_data = Users.objects.all()
@@ -98,28 +107,121 @@ class LogoutView(APIView):
 
 
 
-class PasswordResetView(generics.CreateAPIView):
-    def post(self, request, *args, **kwargs):
-        email = request.data.get('email')
-        try:
-            user = Users.objects.get(email=email)
-        except Users.DoesNotExist:
-            return Response({'detail': 'User with this email does not exist.'}, status=400)
 
-        uidb64 = urlsafe_base64_encode(force_bytes(user.id))
-        token = default_token_generator.make_token(user)
 
-        reset_link = f'{settings.FRONTEND_URL}/password-reset/{uidb64}/{token}/'
 
-        send_mail(
-            'Password Reset',
-            f'Click the following link to reset your password: {reset_link}',
-            settings.DEFAULT_FROM_EMAIL,
-            [user.email],
-            fail_silently=False,
+
+class PasswordResetView(APIView):
+    """
+    Request a password reset email.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get("email", "").strip()
+
+        if not email:
+            return Response(
+                {"error": "Please provide an email address."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.filter(
+            email__iexact=email,
+            is_active=True
+        ).first()
+
+        if user:
+            uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+
+            reset_link = (
+                f"{settings.FRONTEND_URL.rstrip('/')}"
+                f"/password-reset/{uidb64}/{token}/"
+            )
+
+            try:
+                send_mail(
+                    subject="Reset Your ENOUZA Password",
+                    message=(
+                        "We received a request to reset your ENOUZA password.\n\n"
+                        f"Use the following link to reset your password:\n\n"
+                        f"{reset_link}\n\n"
+                        "If you did not request this, you can safely ignore "
+                        "this email."
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                    fail_silently=False,
+                )
+            except Exception:
+                logger.exception("Password reset email could not be sent.")
+
+        # Same response whether the email exists or not.
+        return Response(
+            {
+                "message": (
+                    "If an account exists with that email address, "
+                    "you will receive a password reset link shortly."
+                )
+            },
+            status=status.HTTP_200_OK,
         )
 
-        return Response({'detail': 'Password reset link sent to your email.'})
+
+class PasswordResetConfirmView(APIView):
+    """
+    Validate the reset token and update the user's password.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request, uidb64, token):
+        password = request.data.get("password")
+
+        if not password:
+            return Response(
+                {"error": "Please provide a new password."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            uid = force_str(urlsafe_base64_decode(uidb64))
+            user = User.objects.get(pk=uid, is_active=True)
+        except (
+            TypeError,
+            ValueError,
+            OverflowError,
+            User.DoesNotExist,
+        ):
+            return Response(
+                {"error": "This password reset link is invalid or has expired."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not default_token_generator.check_token(user, token):
+            return Response(
+                {"error": "This password reset link is invalid or has expired."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            validate_password(password, user=user)
+        except ValidationError as error:
+            return Response(
+                {"error": error.messages[0]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user.set_password(password)
+        user.save(update_fields=["password"])
+
+        return Response(
+            {"message": "Your password has been reset successfully."},
+            status=status.HTTP_200_OK,
+        )
+
 
 class UpdateUserView(generics.CreateAPIView):
     queryset = Users.objects.all()

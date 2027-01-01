@@ -1,245 +1,413 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
-import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
-import TextField from "@mui/material/TextField";
-import styled from 'styled-components';
-import {useFormik } from 'formik';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import {  useParams } from 'react-router-dom';
 
-import * as Yup from "yup"
-import { useTranslation } from 'react-i18next';
-const ResetPassword = (props) => {
-  const params = useParams()
-  const [password, setPassword] = useState('');
-  const [token, setToken] = useState(params.id);
-  const [message, setMessage] = useState('');
-  const [showNewPassword, setShowNewPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [hasError, setHasError] = useState(null)
-  const {t, i18n} = useTranslation()
-  const editSechema = Yup.object({
+import React, { useState } from "react";
+import axios from "axios";
+import styled from "styled-components";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
+import {
+  Button,
+  CircularProgress,
+  IconButton,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
+
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import ApiInstance from "../../../common/baseUrl";
+
+const ResetPassword = () => {
+  const { id } = useParams();
+  const { t, i18n } = useTranslation();
+  const { uidb64, token } = useParams();
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [hasError, setHasError] = useState(null);
+
+  const isRTL = i18n.dir() === "rtl";
+
+  const validationSchema = Yup.object({
     newPassword: Yup.string()
-      .required(t("common.please_enter_your_new_password"))
+      .required(t("errors.please_enter_your_new_password"))
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#\$%\^&\*])(?=.{8,})/,
-        t("common.error_weak_password")
+        t("errors.error_weak_password")
       ),
+
     confirmPassword: Yup.string()
-      .required(t("common.please_confirm_your_password"))
-      .oneOf([Yup.ref("newPassword")],  t("common.error_password_dont_match"))
-  })
+      .required(t("errors.please_confirm_your_password"))
+      .oneOf(
+        [Yup.ref("newPassword")],
+        t("errors.error_password_dont_match")
+      ),
+  });
 
   const formik = useFormik({
-
     initialValues: {
-      newPassword : "",
-      confirmPassword : ""
+      newPassword: "",
+      confirmPassword: "",
     },
 
-    validationSchema: editSechema,
-    onSubmit: values => {
+    validationSchema,
 
-     const handleSubmit = () => {
-      setLoading(true)
-      axios.post(`/reset_password/${token}`, {password:  values.newPassword })
-        .then(res => {
-          if (res.status === 200) {
-            setMessage(res.data.message);
-            setHasError(false)
-            window.location.href = "/"
-          } 
-          
-      })
-        .catch(err => {
-          console.log(err);
-          setMessage(err.response.data.message);
-          setHasError(true)
-          setLoading(false)
-        });
-    }
-        
-        handleSubmit()
+    onSubmit: async (values) => {
+      if (loading) return;
+
+      setLoading(true);
+      setMessage("");
+      setHasError(null);
+
+      try {
+        const response =  ApiInstance.post(
+  `/password-reset/confirm/${uidb64}/${token}/`,
+  { password: values.newPassword }
+);
+
+        if (response.status === 200) {
+          setMessage(
+            response.data?.message ||
+              t("success.password_reset_success", "Your password has been reset successfully.")
+          );
+
+          setHasError(false);
+
+          setTimeout(() => {
+            window.location.href = "/";
+          }, 1200);
+        }
+      } catch (error) {
+        setMessage(
+          error.response?.data?.message ||
+            t("error.password_reset_error", "Unable to reset your password. Please try again.")
+        );
+
+        setHasError(true);
+      } finally {
+        setLoading(false);
+      }
     },
   });
 
-  const handleClickShowPassword = (password) => {
-
-    if (password === "new") {
-      setShowNewPassword(!showNewPassword);
+  const clearServerMessage = () => {
+    if (hasError !== null) {
+      setHasError(null);
+      setMessage("");
     }
+  };
 
-    if (password === "confirm") {
-      setShowConfirmPassword(!showConfirmPassword);
-    }
-  } 
- 
-
+  const passwordAdornment = (visible, toggle) => (
+    <InputAdornment position="end">
+      <IconButton
+        onClick={toggle}
+        edge="end"
+        size="small"
+        aria-label="Toggle password visibility"
+      >
+        {visible ? (
+          <VisibilityOff />
+        ) : (
+          <Visibility />
+        )}
+      </IconButton>
+    </InputAdornment>
+  );
 
   return (
-    <Wrapp>
-      <Container onSubmit={formik.handleSubmit}>
-        <div className='edit-title'>
-          <span> {t("common.reset_your_password")}</span>
-        </div>
-          {hasError === true && (
-            <div style={{fontSize:"13px", background: "#ff9999", color: "#000", padding: "5px 10px" }}>
-              <span>{message}</span>
-            </div>
-          )
-          }
-        <div className='text'>
-          
+    <Wrapper>
+      <ResetCard dir={isRTL ? "rtl" : "ltr"}>
+        <Header>
+          <Heading>
+            {t("common.reset_your_password")}
+          </Heading>
 
-          <span>
+          <Description>
             {t("common.reset_password_text")}
-          </span>
+          </Description>
+        </Header>
 
-        </div>
-        <div className="input">
-          <TextField
-            label={t("common.new_password")}
-            fullWidth
-            variant="filled"
-            size="small"
-            name="newPassword"
-            value={formik.values.newPassword}
-            onChange={formik.handleChange}
-            onMouseDown={()=> setHasError(null)}
-            error={formik.touched.newPassword && Boolean(formik.errors.newPassword)}
-            helperText={formik.touched.newPassword && formik.errors.newPassword}
-            type={showNewPassword ? "text" : "password"}
-              
-            slotProps={{
-              inputLabel: {
-                sx: {
-                  textAlign: i18n.dir() === "rtl" ? "right" : "left",
-                  width: "100%", // important for text-align to work
-                }
-              },
-              input: {
-                endAdornment: <InputAdornment position="end">
-                  <IconButton
-                    aria-label="toggle password visibility"
-                    onClick={() => handleClickShowPassword("new")}
-                    
-                  >
-                    {showNewPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
+        {message && (
+          <Feedback $success={hasError === false}>
+            <span>
+              {message}
+            </span>
+          </Feedback>
+        )}
 
-                </InputAdornment>,
+        <Form onSubmit={formik.handleSubmit}>
+          <FieldGroup>
+            <TextField
+              fullWidth
+              name="newPassword"
+              label={t("common.new_password")}
+              type={showNewPassword ? "text" : "password"}
+              value={formik.values.newPassword}
+              onChange={(e) => {
+                formik.handleChange(e);
+                clearServerMessage();
+              }}
+              onBlur={formik.handleBlur}
+              error={
+                formik.touched.newPassword &&
+                Boolean(formik.errors.newPassword)
               }
-            }}
-          />
-        </div>
-        <div className="input">
-          <TextField
-            label={t("common.confirm_password")}
-            fullWidth
-            variant="filled"
-            size="small"
-            name="confirmPassword"
-            onMouseDown={()=> setHasError(null)}
-            value={formik.values.confirmPassword}
-            onChange={formik.handleChange}
-            error={formik.touched.confirmPassword && Boolean(formik.errors.confirmPassword)}
-            helperText={formik.touched.confirmPassword && formik.errors.confirmPassword}
-            type={showConfirmPassword ? "text" : "password"}
-            slotProps={{
-              inputLabel: {
-                sx: {
-                  textAlign: i18n.dir() === "rtl" ? "right" : "left",
-                  width: "100%", // important for text-align to work
-                }
-              },
-              input: {
-                endAdornment: <InputAdornment position="end">
-                  <IconButton
-                    aria-label="toggle password visibility"
-                    onClick={() => handleClickShowPassword("confirm")}
-                
-                  >
-                    {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-
-                </InputAdornment>,
+              helperText={
+                formik.touched.newPassword &&
+                formik.errors.newPassword
               }
-            }}
-          />
-        </div>
-        <div className='save-button'>
+              autoComplete="new-password"
+              variant="outlined"
+              slotProps={{
+                input: {
+                  endAdornment: passwordAdornment(
+                    showNewPassword,
+                    () => setShowNewPassword((prev) => !prev)
+                  ),
+                },
+                inputLabel: {
+                  sx: {
+                    textAlign: isRTL ? "right" : "left",
+                    width: "100%",
+                  },
+                },
+              }}
+            />
+          </FieldGroup>
 
-          <Button type="submit" variant="contained">
-            <span>{t("common.reset_password")}</span>
-            {loading && (
+          <FieldGroup>
+            <TextField
+              fullWidth
+              name="confirmPassword"
+              label={t("common.confirm_password")}
+              type={showConfirmPassword ? "text" : "password"}
+              value={formik.values.confirmPassword}
+              onChange={(e) => {
+                formik.handleChange(e);
+                clearServerMessage();
+              }}
+              onBlur={formik.handleBlur}
+              error={
+                formik.touched.confirmPassword &&
+                Boolean(formik.errors.confirmPassword)
+              }
+              helperText={
+                formik.touched.confirmPassword &&
+                formik.errors.confirmPassword
+              }
+              autoComplete="new-password"
+              variant="outlined"
+              slotProps={{
+                input: {
+                  endAdornment: passwordAdornment(
+                    showConfirmPassword,
+                    () => setShowConfirmPassword((prev) => !prev)
+                  ),
+                },
+                inputLabel: {
+                  sx: {
+                    textAlign: isRTL ? "right" : "left",
+                    width: "100%",
+                  },
+                },
+              }}
+            />
+          </FieldGroup>
 
-              <CircularProgress
-                style={{ marginLeft: "5px", color: "white" }}
-                size={23}
-                thickness={6}
+          <SubmitButton
+            type="submit"
+            fullWidth
+            variant="contained"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <CircularProgress size={19} color="inherit" />
+                <span>
+                  {t("common.loading", "Please wait...")}
+                </span>
+              </>
+            ) : (
+              t("common.reset_password")
+            )}
+          </SubmitButton>
+        </Form>
 
-                value={100}
-              />
-            )
-
-            }
-          </Button>
-        </div>
-      </Container>
-    </Wrapp>
+        <Footer>
+          <span>ENOUZA</span>
+          <span>Designed for living.</span>
+        </Footer>
+      </ResetCard>
+    </Wrapper>
   );
-}
+};
 
 export default ResetPassword;
-const  Wrapp = styled.div`
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
 
-`
+// STYLES
 
-const  Container = styled.form`
+const Wrapper = styled.main`
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #f7f5f0;
+`;
 
-     box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
-     border:2px solid lightgray;
-     border-radius:6px;
-     min-width:280px;
-     background:#fff;
-     
-     max-width:500px;
-    
+const ResetCard = styled.section`
+  width: 100%;
+  max-width: 460px;
+  padding: 48px;
+  background: #ffffff;
+  border: 1px solid #eae5dc;
+  box-shadow: 0 15px 50px rgba(29, 28, 26, 0.045);
 
-     .edit-title{
-        border-radius: 4px 4px 0px 0px;
-        border-bottom:1px solid lightgray;
-        padding:8px 10px;
-        background-color:lightgray;
-        font-weight:900;
-        font-size:19px;
-        font-family:'Trebuchet MS', sans-serif;
-        display:flex;
-        justify-content:space-between;
-        
-       
-     }
-     .text{
-         font-size:14px;
-         margin:15px 10px;
-         
-     }
-     .save-button{
-        padding:10px;
-        display:flex;
-        justify-content:flex-end;
-     }
-     .input{
-         margin-top:8px;
-     }
-`
+  @media (max-width: 500px) {
+    padding: 34px 22px;
+  }
+`;
+
+const Header = styled.div`
+  text-align: center;
+  margin-bottom: 34px;
+`;
+
+const Brand = styled.div`
+  color: #1d1c1a;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  margin-bottom: 34px;
+`;
+
+const Eyebrow = styled.div`
+  color: #a58a66;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  margin-bottom: 13px;
+`;
+
+const Heading = styled.h1`
+  margin: 0;
+  color: #1d1c1a;
+  font-family: Georgia, serif;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 400;
+  line-height: 1.25;
+`;
+
+const Description = styled.p`
+  margin: 14px 0 0;
+  color: #827d75;
+  font-size: 14px;
+  line-height: 1.8;
+`;
+
+const Feedback = styled.div`
+  padding: 13px 15px;
+  margin-bottom: 22px;
+  border: 1px solid
+    ${({ $success }) => ($success ? "#d5e5d7" : "#edd4d0")};
+  background: ${({ $success }) => ($success ? "#f5faf5" : "#fdf6f5")};
+  color: ${({ $success }) => ($success ? "#426b49" : "#a34d43")};
+  font-size: 13px;
+  line-height: 1.6;
+`;
+
+const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+
+  .MuiOutlinedInput-root {
+    border-radius: 2px;
+    background: #fff;
+    font-size: 14px;
+
+    fieldset {
+      border-color: #e5e0d8;
+    }
+
+    &:hover fieldset {
+      border-color: #b39a76;
+    }
+
+    &.Mui-focused fieldset {
+      border-color: #a58a66;
+      border-width: 1px;
+    }
+  }
+
+  .MuiInputLabel-root {
+    color: #827d75;
+    font-size: 14px;
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: #a58a66;
+  }
+
+  .MuiFormHelperText-root {
+    margin-left: 2px;
+    margin-right: 2px;
+    font-size: 11px;
+  }
+`;
+
+const FieldGroup = styled.div`
+  width: 100%;
+`;
+
+const SubmitButton = styled(Button)`
+  && {
+    min-height: 51px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background: #1d1c1a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 200ms ease;
+
+    &:hover {
+      background: #39352f;
+      box-shadow: none;
+    }
+
+    &:disabled {
+      background: #77716a;
+      color: #fff;
+    }
+  }
+`;
+
+const Footer = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #eeeae4;
+  margin-top: 35px;
+  padding-top: 20px;
+  color: #a19a90;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+
+  span:first-child {
+    color: #81745f;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+  }
+`;

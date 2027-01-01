@@ -474,10 +474,8 @@ function App() {
               ================================================= */}
 
               <Route
-                path="reset-password/:id/:token"
-                element={
-                  <ResetPassword />
-                }
+                path="/password-reset/:uidb64/:token"
+                element={<ResetPassword />}
               />
 
              

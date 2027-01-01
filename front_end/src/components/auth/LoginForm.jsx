@@ -1,347 +1,428 @@
-import React, {  useState } from 'react';
-import { useDispatch} from 'react-redux';
-import { Link, useLocation, useNavigate}  from 'react-router-dom'
-import Grid from "@mui/material/Grid";
-import TextField from "@mui/material/TextField";
-import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
-import styled from 'styled-components';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { useFormik } from 'formik';
-import * as Yup from "yup"
-import CircularProgress, {
-} from '@mui/material/CircularProgress';
-import { useLayoutEffect } from 'react';
-import ApiInstance from "../../../common/baseUrl"
-import { setLogin } from '../../features/authSlice';
 
-function LoginForm({show, t, i18n}) {
-  
-  
-  const dispatch = useDispatch()
-  const user =  null //useSelector(state => state.auth.auth) ||  []
-  const isAuth = window.localStorage.getItem("access_token") 
-  const [isLoading, setIsLoading] = useState(false)
-  const [error , setError] = useState(false)
-  const [showPassword , setShowPassword] = useState(false)
-  const [formData, setFormData] = useState({
-    email:"",
-    password:"",
-  })
-  
-  
+import React, { useState, useLayoutEffect } from "react";
+import { useDispatch } from "react-redux";
+import { Link } from "react-router-dom";
+import styled from "styled-components";
+import {
+  TextField,
+  Button,
+  IconButton,
+  InputAdornment,
+  CircularProgress,
+} from "@mui/material";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
-  const hideerror = () => {
-    setError(null)
-  }
-  const handleClickShowPassword = () => {
+import ApiInstance from "../../../common/baseUrl";
+import { setLogin } from "../../features/authSlice";
+import { useLocation, useNavigate } from "react-router-dom";
+function LoginForm({ show, t, i18n }) {
+  const dispatch = useDispatch();
+  const isAuth = window.localStorage.getItem("access_token");
+  const isRTL = i18n.dir() === "rtl";
+  const navigate = useNavigate();
+ const location = useLocation();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const getReturnTo = () => {
+    const from = location.state?.from;
 
+    if (
+      typeof from === "string" &&
+      from.startsWith("/") &&
+      !from.startsWith("//") &&
+      !from.startsWith("/login") &&
+      !from.startsWith("/register") &&
+      !from.startsWith("/signup")
+    ) {
+      return from;
+    }
 
-    setShowPassword(!showPassword);
-
-  }
-
-  const handleMouseDownPassword = (event) => {
-    event.preventDefault();
+    return "/";
   };
 
-
-  const sign_in = (values) =>{
-
-    setIsLoading(true)
-    ApiInstance.post("login/", 
-      values
-    ).then(response => {
-      console.log(response)
-      dispatch(setLogin(response.data))
-      setIsLoading(false);
-     window.location.href = "/"
-    
-    })
-
-      
-      .catch(error => {
-        console.log('There has been a problem with your fetch operation:', error.status);
-        if (error.status === 400){
-          setError(t("errors.error_invalid_credentials"))
-        }else if (error.status === 401){
-          setError(t("errors.error_user_not_found"))
-        }else{
-          setError(t("errors.error_something_went_wrong"))
-        }
-        setIsLoading(false)
-
-      });
-  
-
-  }
-
-
-  
- 
+  const returnTo = getReturnTo();
   useLayoutEffect(() => {
-    if(isAuth !== null) {
-      window.location.href = "/"
+    if (isAuth !== null) {
+      window.location.href = "/";
     }
-  
-  }, [])
+  }, [isAuth]);
 
-  const editSechema = Yup.object({
-    email: Yup.string().email(t('errors.error_invalid_email')).required(t('common.please_enter_your_email')),
-    password: Yup.string().required(t("common.please_enter_your_password"))
+  const editSchema = Yup.object({
+    email: Yup.string()
+      .email(t("errors.error_invalid_email"))
+      .required(t("common.please_enter_your_email")),
 
-  })
+    password: Yup.string()
+      .required(t("common.please_enter_your_password")),
+  });
 
+
+  const sign_in = async (values) => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await ApiInstance.post("login/", values);
+
+      dispatch(setLogin(response.data));
+
+      navigate(returnTo, { replace: true });
+
+    } catch (err) {
+      const status = err.response?.status;
+
+      if (status === 400) {
+        setError(t("errors.error_invalid_credentials"));
+      } else if (status === 401) {
+        setError(t("errors.error_user_not_found"));
+      } else {
+        setError(t("errors.error_something_went_wrong"));
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const formik = useFormik({
-    initialValues: formData,
-    validationSchema: editSechema, 
-    onSubmit: values => {
-
-      // same shape as initial values
-      setFormData({ ...values })
-      sign_in(values)
-    }
+    initialValues: {
+      email: "",
+      password: "",
+    },
+    validationSchema: editSchema,
+    onSubmit: sign_in,
   });
-  
+
+  if (isAuth !== null) return null;
+
   return (
-    <>
-      {isAuth == null && (
-      <Form onSubmit = {formik.handleSubmit}>
-          <div className='logo-img-container'>
-            
-        
-        <strong> {t("common.login")}</strong>
-        </div>
-        {user == null && (
-       <Grid container spacing={2}>
+    <Form onSubmit={formik.handleSubmit} dir={isRTL ? "rtl" : "ltr"}>
 
-            <Grid item xs={12}>
-              <TextField
-                label={t("common.email")}
-                id="filled-size-small"
-                fullWidth
-                variant="filled"
-               
-                name="email"
-                onMouseDown={hideerror}
-                value={formik.values.email}
-                onChange={formik.handleChange}
-                error={formik.touched.email && Boolean(formik.errors.email)}
-                helperText={formik.touched.email && formik.errors.email}
-                slotProps={{
-                  
-                  inputLabel: {
-                    sx: {
-                      textAlign: i18n.dir() === "rtl" ? "right" : "left",
-                      width: "100%", // important for text-align to work
-                    }
-                  }
-                }}
-                
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                
-                label= {t("common.password")}
-                id="filled-size-small"
-                fullWidth
-                variant="filled"
-                name="password"
-                value={formik.values.password}
-                onChange={formik.handleChange}
-                error={formik.touched.password && Boolean(formik.errors.password)}
-                helperText={formik.touched.password && formik.errors.password}
-                onMouseDown={hideerror}
-                type={showPassword ? "text" : "password"}
-                slotProps={{
-                  input: {
-                    endAdornment: <InputAdornment position="end">
-                      <IconButton
-                        aria-label="toggle password visibility"
-                        onClick={handleClickShowPassword}
-                        onMouseDown={handleMouseDownPassword}
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
+      <BrandHeader>
+        <BrandName src="https://res.cloudinary.com/dzpzy1o1y/image/upload/v1798158809/ENOUZA_Ornate_Serif_Wordmark_ekvu9m.png" alt="enouza"/>
+        <BrandLine />
+        <Eyebrow>{t("common.login")}</Eyebrow>
+      </BrandHeader>
 
-                    </InputAdornment>
-                  },
-                  inputLabel: {
-                    sx: {
-                      textAlign: i18n.dir() === "rtl" ? "right" : "left",
-                      
-                      width: "100%", // important for text-align to work
-                    }
-                  }
-                }}
-              />
-             
-            </Grid>
-            {error && (
-              <Grid item xs={12} container
-                justifyContent="center" >
-                <span style={{ color: "red", fontSize: "14px" }}>{error}</span>
-              </Grid>
-            )}
-            
-            <Grid item xs={12} 
-                    container    
-                    justifyContent="center"
-                    
-            
-            >
-              <Button type="submit" variant="contained" disabled={isLoading} >
+    
 
-               {isLoading ? (
-                    <>
-                     <span>{t("common.login")}</span>
-                      <CircularProgress 
-                        style={{marginLeft:"3px"}}
-                          size={22} 
-                          thickness={6} 
-                          value={100}
-                                    />
-                      </>) 
-                    : t("common.login")}
+      <Fields>
 
-              </Button>
-            </Grid>
-            <Grid item xs={12}
-                container 
-                justifyContent="space-evenly" 
-                className="other-info" >
-           
-              <Link to="#"  onClick={()=> show("reset")} className="f-password"> {t("common.forgot_password")}</Link>
-              <Link to="#" onClick={()=> show("sign-up")}> {t("common.create_an_account")}</Link>
+        <FieldGroup>
+          <FieldLabel>
+            {t("common.email")}
+          </FieldLabel>
 
-            </Grid>
-            
-          </Grid>
-           ) 
-           
-          }
-      
-        </Form>
+          <StyledTextField
+            fullWidth
+            name="email"
+            type="email"
+            placeholder="example@email.com"
+            value={formik.values.email}
+            onChange={(e) => {
+              setError(null);
+              formik.handleChange(e);
+            }}
+            onBlur={formik.handleBlur}
+            error={formik.touched.email && Boolean(formik.errors.email)}
+            helperText={formik.touched.email && formik.errors.email}
+            autoComplete="email"
+            variant="outlined"
+            size="medium"
+          />
+        </FieldGroup>
+
+        <FieldGroup>
+          <FieldLabel>
+            {t("common.password")}
+          </FieldLabel>
+
+          <StyledTextField
+            fullWidth
+            name="password"
+            placeholder="••••••••"
+            type={showPassword ? "text" : "password"}
+            value={formik.values.password}
+            onChange={(e) => {
+              setError(null);
+              formik.handleChange(e);
+            }}
+            onBlur={formik.handleBlur}
+            error={formik.touched.password && Boolean(formik.errors.password)}
+            helperText={formik.touched.password && formik.errors.password}
+            autoComplete="current-password"
+            variant="outlined"
+            size="medium"
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      edge="end"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </FieldGroup>
+
+      </Fields>
+
+      {error && (
+        <ErrorMessage role="alert">
+          {error}
+        </ErrorMessage>
       )}
-    </>
+
+      <ForgotWrapper>
+        <StyledLink
+          to="#"
+          onClick={(e) => {
+            e.preventDefault();
+            show("reset");
+          }}
+        >
+          {t("common.forgot_password")}
+        </StyledLink>
+      </ForgotWrapper>
+
+      <SubmitButton
+        type="submit"
+        variant="contained"
+        fullWidth
+        disabled={isLoading}
+      >
+        {isLoading ? (
+          <CircularProgress size={21} color="inherit" />
+        ) : (
+          t("common.login")
+        )}
+      </SubmitButton>
+
+      <RegisterText>
+        New to Enouza? {" "}
+        <StyledLink
+          to="#"
+          onClick={(e) => {
+            e.preventDefault();
+            show("sign-up");
+          }}
+        >
+          {t("common.create_an_account")}
+        </StyledLink>
+      </RegisterText>
+
+    
+
+    </Form>
   );
 }
 
-export default LoginForm
+export default LoginForm;
 
- 
 
+// --------------------------------------------------
+// STYLES
+// --------------------------------------------------
 
 const Form = styled.form`
-    margin:auto;
-    margin-top:4%;
-    width:33%;
-    min-width:360px;
-    min-height:480px;
-    border-radius:8px;
-    border-style:none;
-    box-shadow:0 5px 8px 6px rgba(27, 27, 27, 0.1);
-    background-color: #fff;
-    padding:0 10px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    @media only screen and (max-width: 490px) {
- 
-    &{
-        width:98%;
-        min-width:320px;
-      }
-    }
-  
-.logo{
-   width:100%;
-   
-}
-.logo-img-container{
-  width:90px;
-  margin:20px 0;
-  height:80px;
-}
-.other-info{
-  margin-top:25px;
-  margin-bottom:15px;
-}
-.other-info a{
-  font-size:0.8rem;
-  font-weight:bold;
-  color:rgb(30, 100, 80);
-  
-  
-}
-strong{
-    margin-bottom:15px;
-    font-family:sans-serif;
-    font-size:20px;
-    text-wrap:nowrap
-    }
-/* spinner/processing state, errors */
-.spinner,
-.spinner:before,
-.spinner:after {
-  border-radius: 50%;
-}
-.spinner {
-  color: #ffffff;
-  font-size: 22px;
-  text-indent: -99999px;
-  margin: 0px auto;
-  position: relative;
-  width: 20px;
-  height: 20px;
-  box-shadow: inset 0 0 0 2px;
-  -webkit-transform: translateZ(0);
-  -ms-transform: translateZ(0);
-  transform: translateZ(0);
-}
-.spinner:before,
-.spinner:after {
-  position: absolute;
-  content: '';
-}
-.spinner:before {
-  width: 10.4px;
-  height: 20.4px;
-  background: #5469d4;
-  border-radius: 20.4px 0 0 20.4px;
-  top: -0.2px;
-  left: -0.2px;
-  -webkit-transform-origin: 10.4px 10.2px;
-  transform-origin: 10.4px 10.2px;
-  -webkit-animation: loading 2s infinite ease 1.5s;
-  animation: loading 2s infinite ease 1.5s;
-}
-.spinner:after {
-  width: 10.4px;
-  height: 10.2px;
-  background: #5469d4;
-  border-radius: 0 10.2px 10.2px 0;
-  top: -0.1px;
-  left: 10.2px;
-  -webkit-transform-origin: 0px 10.2px;
-  transform-origin: 0px 10.2px;
-  -webkit-animation: loading 2s infinite ease;
-  animation: loading 2s infinite ease;
-}
-@keyframes loading {
-  0% {
-    -webkit-transform: rotate(0deg);
-    transform: rotate(0deg);
+  width: 100%;
+  max-width: 440px;
+  min-height: 0;
+  margin: 45px auto;
+  padding: 38px 42px 28px;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #fff;
+  border: 1px solid #eae5dd;
+  border-radius: 2px;
+
+  @media (max-width: 490px) {
+    width: calc(100% - 32px);
+    margin: 24px auto;
+    padding: 30px 22px 24px;
   }
-  100% {
-    -webkit-transform: rotate(360deg);
-    transform: rotate(360deg);
+`;
+
+const BrandHeader = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 32px;
+`;
+
+const BrandName = styled.img`
+  width: clamp(100px, 12vw, 150px);
+`;
+
+const BrandLine = styled.div`
+  width: 32px;
+  height: 1px;
+  background: #b39a76;
+  margin: 13px 0;
+`;
+
+const Eyebrow = styled.span`
+  color: #9a8b79;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+`;
+
+const Heading = styled.h2`
+  margin: 0;
+  text-align: center;
+  color: #211e1a;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 29px;
+`;
+
+const SubHeading = styled.p`
+  margin: 12px 0 32px;
+  text-align: center;
+  color: #8b8278;
+  font-size: 13px;
+  line-height: 1.7;
+`;
+
+const Fields = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+`;
+
+const FieldGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+`;
+
+const FieldLabel = styled.label`
+  color: #39342e;
+  font-size: 13px;
+  font-weight: 500;
+`;
+
+const StyledTextField = styled(TextField)`
+  & .MuiOutlinedInput-root {
+    border-radius: 2px;
+    background: #fff;
+    font-size: 14px;
+
+    & fieldset {
+      border-color: #e5dfd6;
+      transition: border-color 180ms ease;
+    }
+
+    &:hover fieldset {
+      border-color: #b39a76;
+    }
+
+    &.Mui-focused fieldset {
+      border-color: #9b8060;
+      border-width: 1px;
+    }
   }
-}
-`
-const FormWrapper = styled.div`
-`
+
+  & .MuiOutlinedInput-input {
+    padding: 14px 15px;
+    font-size: 16px;
+  }
+
+  & .MuiFormHelperText-root {
+    margin-left: 0;
+    margin-right: 0;
+    font-size: 11px;
+  }
+`;
+
+const ForgotWrapper = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin: 17px 0 23px;
+`;
+
+const StyledLink = styled(Link)`
+  color: #8b7355;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  transition: color 180ms ease;
+
+  &:hover {
+    color: #211e1a;
+    text-decoration: underline;
+  }
+`;
+
+const SubmitButton = styled(Button)`
+  && {
+    height: 49px;
+    border-radius: 2px;
+    background: #211e1a;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    box-shadow: none;
+
+    &:hover {
+      background: #39332b;
+      box-shadow: none;
+    }
+
+    &:disabled {
+      background: #8c857c;
+      color: #fff;
+    }
+  }
+`;
+
+const ErrorMessage = styled.div`
+  margin: 0 0 14px;
+  color: #bd3939;
+  font-size: 12px;
+  text-align: center;
+`;
+
+const RegisterText = styled.div`
+  margin-top: 25px;
+  text-align: center;
+  color: #827a71;
+  font-size: 12px;
+
+  a {
+    margin-inline-start: 4px;
+  }
+`;
+
+const Footer = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 36px;
+
+  color: #a69b8e;
+  font-size: 9px;
+  letter-spacing: 0.17em;
+`;
+
+const FooterLine = styled.div`
+  width: 27px;
+  height: 1px;
+  background: #e9e3da;
+`;

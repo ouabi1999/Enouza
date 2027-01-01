@@ -15,7 +15,7 @@ from .apiViews import (
     aliExpressView,
     displayView,
     aliBabaView,
-    BulkCreateRatingsView
+    BulkCreateRatingsView,
 )
 
 router = DefaultRouter()
@@ -29,6 +29,11 @@ urlpatterns = [
     path(
         "password-reset/", authView.PasswordResetView.as_view(), name="password-reset"
     ),
+    path(
+        "password-reset/confirm/<str:uidb64>/<str:token>/",
+        authView.PasswordResetConfirmView.as_view(),
+        name="password-reset-confirm",
+    ),
     # path('', index, name='HomePageView'),
     # path('', TemplateView.as_view(template_name='static/index.html')),
     path(
@@ -37,7 +42,6 @@ urlpatterns = [
         name="create_payment_intent",
     ),
     path("webhook/", stripeChechout.StripeWebhookView.as_view(), name="handel_webhook"),
-   
     path("product-api/", productView.ProductView.as_view(), name="product-api"),
     path(
         "product/<str:pk>/",
@@ -50,7 +54,6 @@ urlpatterns = [
         name="get_dashboard_products",
     ),
     path("create-order/", ordersView.OrderCreateView.as_view(), name="create-order"),
-    
     path("ratings/", productView.RatingView.as_view(), name="set-ratings"),
     path(
         "get_user_orders/<str:pk>/",
@@ -106,56 +109,54 @@ urlpatterns = [
         name="product-search",
     ),
     path("displayInfo/", displayView.DisplayInfoAPIView.as_view(), name="displayInfo"),
-    path("product_ratings", productView.ProductRatingsView.as_view(), name="productratings"),
-    
-    
-path(
-    "marketing/campaigns/",
-    chatView.EmailCampaignListCreateView.as_view(),
-    name="marketing-campaigns",
-),
-path(
-    "marketing/campaigns/<int:pk>/",
-    chatView.EmailCampaignDetailView.as_view(),
-    name="marketing-campaign-detail",
-),
-path(
-    "marketing/campaigns/<int:pk>/send/",
-    chatView.SendEmailCampaignView.as_view(),
-    name="send-email-campaign",
-),
-path(
-    "marketing/campaigns/<int:pk>/stats/",
-    chatView.EmailCampaignStatsView.as_view(),
-    name="email-campaign-stats",
-),
-path(
-    "marketing/unsubscribe/<str:token>/",
-    chatView.UnsubscribeNewsletterView.as_view(),
-    name="unsubscribe-newsletter",
-),
-path(
-    "marketing/overview/stats/",
-    chatView.EmailMarketingOverviewStatsView.as_view(),
-    name="email-marketing-overview-stats",
-),
-
-path(
-    "marketing/subscribers/",
-    chatView.MarketingSubscribersView.as_view(),
-    name="marketing-subscribers",
-),
-
-path(
-    "marketing/logs/",
-    chatView.MarketingEmailLogsView.as_view(),
-    name="marketing-email-logs",
-),
-
-path(
-    "ratings/bulk-create/",
-    BulkCreateRatingsView.BulkCreateRatingsView.as_view(),
-    name="bulk_create_ratings"
-),
-
+    path(
+        "product_ratings",
+        productView.ProductRatingsView.as_view(),
+        name="productratings",
+    ),
+    path(
+        "marketing/campaigns/",
+        chatView.EmailCampaignListCreateView.as_view(),
+        name="marketing-campaigns",
+    ),
+    path(
+        "marketing/campaigns/<int:pk>/",
+        chatView.EmailCampaignDetailView.as_view(),
+        name="marketing-campaign-detail",
+    ),
+    path(
+        "marketing/campaigns/<int:pk>/send/",
+        chatView.SendEmailCampaignView.as_view(),
+        name="send-email-campaign",
+    ),
+    path(
+        "marketing/campaigns/<int:pk>/stats/",
+        chatView.EmailCampaignStatsView.as_view(),
+        name="email-campaign-stats",
+    ),
+    path(
+        "marketing/unsubscribe/<str:token>/",
+        chatView.UnsubscribeNewsletterView.as_view(),
+        name="unsubscribe-newsletter",
+    ),
+    path(
+        "marketing/overview/stats/",
+        chatView.EmailMarketingOverviewStatsView.as_view(),
+        name="email-marketing-overview-stats",
+    ),
+    path(
+        "marketing/subscribers/",
+        chatView.MarketingSubscribersView.as_view(),
+        name="marketing-subscribers",
+    ),
+    path(
+        "marketing/logs/",
+        chatView.MarketingEmailLogsView.as_view(),
+        name="marketing-email-logs",
+    ),
+    path(
+        "ratings/bulk-create/",
+        BulkCreateRatingsView.BulkCreateRatingsView.as_view(),
+        name="bulk_create_ratings",
+    ),
 ]

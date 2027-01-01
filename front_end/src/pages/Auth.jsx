@@ -20,7 +20,7 @@ function Auth() {
 
       {pageActive === "login" && <LoginForm t = {t} i18n = {i18n} show={show} />}
       {pageActive === "sign-up" && <SignUpForm t = {t} i18n = {i18n} show={show} />}
-      {pageActive  === "reset"&& <ForgotPassword t = {t}i18n = {i18n}  show={show} />}
+      {pageActive  === "reset"&& <ForgotPassword t = {t} i18n = {i18n}  show={show} />}
 
 
 
