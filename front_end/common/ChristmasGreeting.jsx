@@ -14,7 +14,7 @@ const ChristmasGreeting = ({ productData }) => {
         <OfferText>
           {hasBundleOffer ? (
             <>
-              Buy 2, Get <strong>30% Off </strong> Your Second Item
+              Buy 2, Get Extra <strong>30% Off </strong> Your Second Item
              
             </>
           ) : (
