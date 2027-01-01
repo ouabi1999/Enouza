@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useMemo,
@@ -503,10 +502,10 @@ export default function ProductBundleOffer({
     return `${quantity} ${
       quantity === 1
         ? t("offersSection.items_one", {
-            defaultValue: "Item",
+            defaultValue: "Piece",
           })
         : t("offersSection.items_other", {
-            defaultValue: "Items",
+            defaultValue: "Pieces",
           })
     }`;
   };
@@ -517,10 +516,10 @@ export default function ProductBundleOffer({
     const description =
       offer.discount_type === "all_items"
         ? t("offersSection.allItemsDiscount", {
-            defaultValue: "off all items",
+            defaultValue: "off all pieces",
           })
         : t("offersSection.additionalDiscount", {
-            defaultValue: "off additional items",
+            defaultValue: "off additional pieces",
           });
 
     return `${discount} ${description}`;
@@ -677,18 +676,7 @@ export default function ProductBundleOffer({
     <Wrapper dir={i18n.dir()}>
       {/* ================= HEADING ================= */}
 
-      <Heading>
-        <Line />
-
-        <HeadingText>
-          {t("offersSection.chooseOffer", {
-            defaultValue:
-              "Exclusive Holiday Offer",
-          })}
-        </HeadingText>
-
-        <Line />
-      </Heading>
+    
 
       {/* ================= OFFER CARDS ================= */}
 
@@ -863,7 +851,7 @@ export default function ProductBundleOffer({
                               {t(
                                 "offersSection.itemNumber",
                                 {
-                                  defaultValue: "Item",
+                                  defaultValue: "Piece",
                                 }
                               )}{" "}
                               {index + 1}
@@ -958,8 +946,6 @@ export default function ProductBundleOffer({
           );
         })}
       </Offers>
-
-     
 
       {/* ================= STOCK AND ERROR MESSAGES ================= */}
 
@@ -1082,7 +1068,6 @@ const OfferCard = styled.div`
       ? "#faf8f4"
       : "#fff"};
 
-  border-radius: 5px;
 
   transition:
     background 0.2s ease,
@@ -1162,9 +1147,9 @@ const RadioInput = styled.input`
   }
 `;
 
-/* =========================================================
+/* =====================================================
    OFFER DETAILS
-========================================================= */
+===================================================== */
 
 const OfferDetails = styled.div`
   flex: 1;
@@ -1206,9 +1191,9 @@ const Savings = styled.span`
   text-transform: capitalize;
 `;
 
-/* =========================================================
+/* =====================================================
    PRICES
-========================================================= */
+===================================================== */
 
 const Prices = styled.div`
   display: flex;
@@ -1257,9 +1242,9 @@ const Percentage = styled.span`
   white-space: nowrap;
 `;
 
-/* =========================================================
+/* =====================================================
    VARIANT LIST
-========================================================= */
+===================================================== */
 
 const VariantList = styled.div`
   display: flex;
@@ -1283,9 +1268,9 @@ const VariantRow = styled.div`
   min-width: 0;
 `;
 
-/* =========================================================
+/* =====================================================
    VARIANT THUMBNAIL
-========================================================= */
+===================================================== */
 
 const Thumbnail = styled.div`
   width: 54px;
@@ -1299,7 +1284,6 @@ const Thumbnail = styled.div`
 
   background: #f0ede7;
 
-  border-radius: 3px;
 
   img {
     display: block;
@@ -1311,9 +1295,9 @@ const Thumbnail = styled.div`
   }
 `;
 
-/* =========================================================
+/* =====================================================
    VARIANT CONTENT
-========================================================= */
+===================================================== */
 
 const VariantContent = styled.div`
   display: flex;
@@ -1345,7 +1329,6 @@ const VariantSelect = styled.select`
 
   border: 1px solid #ded9d1;
 
-  border-radius: 3px;
 
   color: #333;
 

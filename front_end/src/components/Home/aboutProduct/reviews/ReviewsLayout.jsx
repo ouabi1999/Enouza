@@ -182,7 +182,7 @@ let sum_stars = Number(productData?.average_rating).toFixed(1) || 0
           t={t}
           i18n={i18n}
         />
-      {user?.is_staff && (
+      
         <Feedback
           comment={comment}
           setComment={setComment}
@@ -196,7 +196,7 @@ let sum_stars = Number(productData?.average_rating).toFixed(1) || 0
           i18n={i18n}
         />
 
-      )}
+      
     </Container>
 
   )

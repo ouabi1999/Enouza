@@ -697,28 +697,18 @@ const ShippingLeft = styled.div`
 `;
 
 const IconBox = styled.div`
+  width: 42px;
+  height: 42px;
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
   flex-shrink: 0;
-
-  width: 30px;
-
-  height: 30px;
-
-  border: 1px solid #e6dfd6;
-
-  border-radius: 50%;
-
-  background: #faf8f5;
-
-  color: #9b815f;
+  border-radius: 6px;
+  background: #f4f0e9;
 
   svg {
-    font-size: 16px;
+    font-size: 21px;
+    color: #9a8060;
   }
 `;
 

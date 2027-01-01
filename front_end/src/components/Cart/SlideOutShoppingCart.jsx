@@ -486,43 +486,8 @@ function SlideOutShoppingCart({ isOpen, onClose }) {
                             </StockMessage>
                           )}
 
-                          <BundleDivider />
 
-                          {/* BUNDLE SAVINGS */}
-
-                          {group.savings > 0 && (
-                            <BundleSavings>
-                              <span>
-                                {t(
-                                  "bundle.bundleSavings",
-                                  {
-                                    defaultValue:
-                                      "Bundle savings",
-                                  }
-                                )}
-                              </span>
-
-                              <CurrencyPrice
-                                price={group.savings}
-                              />
-                            </BundleSavings>
-                          )}
-
-                          {/* BUNDLE TOTAL */}
-
-                          <BundleTotal>
-                            <span>
-                              {t("bundle.bundleTotal", {
-                                defaultValue:
-                                  "Bundle total",
-                              })}
-                            </span>
-
-                            <CurrencyPrice
-                              price={group.subtotal}
-                            />
-                          </BundleTotal>
-
+                        
                         </BundleFooter>
                       </BundleGroup>
                     );
@@ -1295,54 +1260,6 @@ const StockMessage = styled.span`
   }
 `;
 
-
-/* ============================================================
-   BUNDLE DIVIDER
-============================================================ */
-
-const BundleDivider = styled.div`
-  width: 100%;
-  height: 1px;
-
-  margin: 4px 0;
-
-  background: #e7e0d6;
-`;
-
-
-/* ============================================================
-   BUNDLE SAVINGS
-============================================================ */
-
-const BundleSavings = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 10px;
-
-  color: #52734d;
-
-  font-size: 12px;
-`;
-
-
-/* ============================================================
-   BUNDLE TOTAL
-============================================================ */
-
-const BundleTotal = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 10px;
-
-  color: #222;
-
-  font-size: 14px;
-  font-weight: 500;
-`;
 
 
 /* ============================================================

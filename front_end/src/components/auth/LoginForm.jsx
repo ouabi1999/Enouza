@@ -45,11 +45,11 @@ function LoginForm({ show, t, i18n }) {
   };
 
   const returnTo = getReturnTo();
-  useLayoutEffect(() => {
-    if (isAuth !== null) {
-      window.location.href = "/";
-    }
-  }, [isAuth]);
+ useLayoutEffect(() => {
+  if (isAuth) {
+    window.location.replace(returnTo);
+  }
+}, [isAuth, returnTo]);
 
   const editSchema = Yup.object({
     email: Yup.string()
@@ -69,9 +69,6 @@ function LoginForm({ show, t, i18n }) {
       const response = await ApiInstance.post("login/", values);
 
       dispatch(setLogin(response.data));
-
-      navigate(returnTo, { replace: true });
-
     } catch (err) {
       const status = err.response?.status;
 

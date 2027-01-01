@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
@@ -61,6 +61,10 @@ export default function FilterPageStyled() {
   const [count, setCount] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Used to scroll only after an explicit pagination click.
+  const controlsRef = useRef(null);
+  const shouldScrollToControlsRef = useRef(false);
 
   const storedSort = useSelector((state) => state.filter.sort);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -140,14 +144,17 @@ export default function FilterPageStyled() {
   }, [search, categories, sort]);
 
   /* ============================================================
-     SCROLL TO TOP WHEN PAGE CHANGES
+     SCROLL TO COLLECTION CONTROLS AFTER PAGINATION ONLY
   ============================================================ */
 
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "auto",
+    if (!shouldScrollToControlsRef.current) return;
+
+    shouldScrollToControlsRef.current = false;
+
+    controlsRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
     });
   }, [count]);
 
@@ -164,7 +171,7 @@ export default function FilterPageStyled() {
   return (
     <Page>
       <SEO
-        title="Lamps and Home Lighting Collection | Enouza"
+        title="Collection | Enouza"
         description="Explore Enouza's curated collection of luxury lamps and premium home lighting, including elegant table lamps, wall lamps, and statement lighting."
         canonical="/collections"
       />
@@ -195,6 +202,7 @@ export default function FilterPageStyled() {
       ===================================================== */}
 
       <ControlsSection
+        ref={controlsRef}
         as={motion.section}
         variants={pageReveal}
         initial="hidden"
@@ -333,7 +341,12 @@ export default function FilterPageStyled() {
           <Pagination
             count={totalPages}
             page={count}
-            onChange={(_, value) => setCount(value)}
+            onChange={(_, value) => {
+              if (value === count) return;
+
+              shouldScrollToControlsRef.current = true;
+              setCount(value);
+            }}
             shape="rounded"
             hidePrevButton
             hideNextButton

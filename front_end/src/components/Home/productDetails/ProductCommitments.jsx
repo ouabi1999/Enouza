@@ -50,33 +50,35 @@ export default ProductCommitments;
 const Section = styled.section`
   width: 100%;
   box-sizing: border-box;
-  padding: 0 16px;
-  color: #3d3a36;
-  background: #faf9f6;
-  border: 1px solid #e4ded4;
-  border-radius: 4px;
+  padding: 2px 0;
+  color: #292622;
+  background: transparent;
 `;
 
 const Commitment = styled.div`
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 15px 0;
+  padding: 13px 0;
 
   & + & {
-    border-top: 1px solid #e4ded4;
+    border-top: 1px solid #eeeae3;
   }
 `;
 
 const IconWrapper = styled.div`
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  border-radius: 6px;
+  background: #f4f0e9;
 
   svg {
-    font-size: 22px;
-    color: #9a8d78;
+    font-size: 21px;
+    color: #9a8060;
   }
 `;
 
@@ -87,14 +89,16 @@ const Content = styled.div`
 
 const Title = styled.div`
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: #292622;
   line-height: 1.4;
+  letter-spacing: 0.1px;
 `;
 
 const Description = styled.div`
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.5;
   color: #817b72;
 `;

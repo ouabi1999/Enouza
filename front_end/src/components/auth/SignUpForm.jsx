@@ -55,11 +55,11 @@ function SignUpForm({ show, t, i18n }) {
 
   const returnTo = getReturnTo();
 
-  useLayoutEffect(() => {
-    if (isAuth !== null) {
-      navigate("/", { replace: true });
-    }
-  }, [isAuth, navigate]);
+ useLayoutEffect(() => {
+  if (isAuth) {
+    window.location.replace(returnTo);
+  }
+}, [isAuth, returnTo]);
 
   const genders = [
     { gender: "male", icon: <MaleIcon fontSize="small" /> },
@@ -126,7 +126,6 @@ function SignUpForm({ show, t, i18n }) {
 
         dispatch(setSignUp(response.data));
 
-        navigate(returnTo, { replace: true });
       } catch (err) {
         const status = err.response?.status;
 

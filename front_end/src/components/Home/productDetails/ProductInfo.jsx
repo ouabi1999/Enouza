@@ -334,7 +334,6 @@ function ProductInfo({
     <Container dir={i18n.language === "ar" ? "rtl" : "ltr"}>
 
       <ProductHeader>
-                     <ChristmasGreeting productData={productData}/>
 
         <ProductTitle>{productName}</ProductTitle>
 
@@ -373,6 +372,7 @@ function ProductInfo({
         )}
           </RatingRow>
       </ProductHeader>
+
       <PriceBlock>
         <PriceLine>
           <ProductPrice>
@@ -414,6 +414,7 @@ function ProductInfo({
             )}
           </StockStatus>
         )}
+                            <ChristmasGreeting productData={productData}/>
       </PriceBlock>
 
       <AttributesWrapper>
@@ -508,9 +509,7 @@ function ProductInfo({
       </AttributesWrapper>
        
       <PurchaseInformation>
-        <PurchaseHeading>
-          
-        </PurchaseHeading>
+       
 
         <SideCart
           add_bundle_to_cart={add_bundle_to_cart}
@@ -652,8 +651,7 @@ const RatingCount = styled.span`
 ========================================================= */
 
 const PriceBlock = styled.div`
-  padding: 18px 0 17px;
-  border-bottom: 1px solid #e9e3da;
+  padding-top: 18px;
 `;
 
 const PriceLine = styled.div`
@@ -755,7 +753,9 @@ const AttributesWrapper = styled.div`
 `;
 
 const ProductAttribute = styled.div`
-  padding: 18px 0;
+      padding-top: 18px;
+
+
 `;
 
 const AttributeHeader = styled.div`
@@ -916,29 +916,3 @@ const PurchaseInformation = styled.section`
   padding-top: 2px;
 `;
 
-const PurchaseHeading = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  margin: 3px 0 0;
-
-  color: #262626;
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-
-  &::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: #e8e1d8;
-  }
-
-  @media (max-width: 600px) {
-    font-size: 0.68rem;
-    letter-spacing: 0.11em;
-  }
-`;
