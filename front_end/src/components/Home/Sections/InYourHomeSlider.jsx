@@ -12,9 +12,9 @@ function InYourHomeSlider() {
   const swiperRef = useRef(null);
 
   const images = [
+    "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1798842696/hf_20270101_222839_9a4ef478-0a56-4e52-bf90-05aee8cd501a_b7t9oy.png",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1798211799/image00001_gmtxao.jpg",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797801015/imgi_54_958232319_17965358952255903_8450517086140104141_n_jw4auf.jpg",
-    "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797800212/imgi_27_958294686_1198956912653637_8912994129783022291_n_is1zvz.png",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1791651539/enouza/products/imgi_509_VIOLA_MARBLE_PRODUCT_PAGE_4_d3b71aa0-0cc4-4fd0-afda-7c2ebc5fc876_z9ittr.jpg",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1797798995/IMG_4892_s4qu3g.heic",
     "https://res.cloudinary.com/dzpzy1o1y/image/upload/v1791651538/enouza/products/imgi_477_VIOLA_MARBLE_PRODUCT_PAGE_4_ryz7o8.jpg",
