@@ -1,7 +1,9 @@
+
 import React from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import StarIcon from "@mui/icons-material/Star";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 
 function Ratings({
   fiveStars = 0,
@@ -83,11 +85,13 @@ function Ratings({
           </ReviewCount>
 
           <Verified>
-
-            {t(
-              "productInfo.all_from_verified_purchases",
-              "Verified purchases"
-            )}
+            <VerifiedOutlinedIcon aria-hidden="true" />
+            <span>
+              {t(
+                "productInfo.all_from_verified_purchases",
+                "Verified purchases"
+              )}
+            </span>
           </Verified>
         </Summary>
 
@@ -130,7 +134,6 @@ const Container = styled.section`
   --rating-accent: #946a32;
   padding: clamp(16px, 4vw, 28px);
   border: 1px solid #e6e0d7;
-  border-radius: 10px;
   background: #fff;
   color: #29251f;
 
@@ -196,9 +199,25 @@ const ReviewCount = styled.span`
   font-size: 14px;
 `;
 
-const Verified = styled.span`
-  color: var(--rating-muted);
-  font-size: 12px;
+const Verified = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 6px 9px;
+  border: 1px solid #e9e2d7;
+  border-radius: 4px;
+  background: #faf8f4;
+  color: #806b4e;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  svg {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: #9a8060;
+  }
 `;
 
 const Breakdown = styled.div`

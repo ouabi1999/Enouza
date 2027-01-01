@@ -356,7 +356,6 @@ const ReviewCard = styled.article`
   min-width: 0;
   padding: clamp(16px, 4vw, 24px);
   border: 1px solid #e6e0d7;
-  border-radius: 10px;
   background: #fff;
 `;
 
@@ -476,7 +475,6 @@ const ReviewImageButton = styled.button`
   overflow: hidden;
   border: 1px solid
     ${({ $selected }) => ($selected ? "#a88a62" : "#ddd5cb")};
-  border-radius: 6px;
   background: #f7f3ee;
   cursor: pointer;
   transition:
@@ -560,7 +558,6 @@ const MoreImages = styled.span`
 const EmptyReviews = styled.div`
   padding: 24px 16px;
   border: 1px solid #e6e0d7;
-  border-radius: 10px;
   background: #fff;
   text-align: center;
 `;
