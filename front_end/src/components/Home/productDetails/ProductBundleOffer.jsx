@@ -628,6 +628,7 @@ export default function ProductBundleOffer({
   ===================================================== */
 
   useEffect(() => {
+    console.log(cartItems);
     selectionCallbackRef.current?.({
       quantity: Number(
         selectedOffer.quantity

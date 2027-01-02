@@ -16,6 +16,7 @@ from .apiViews import (
     displayView,
     aliBabaView,
     BulkCreateRatingsView,
+    shoppingCartView,
 )
 
 router = DefaultRouter()
@@ -159,4 +160,10 @@ urlpatterns = [
         BulkCreateRatingsView.BulkCreateRatingsView.as_view(),
         name="bulk_create_ratings",
     ),
+    
+    path(
+    "cart/synchronize/",
+    shoppingCartView.CartSynchronizeView.as_view(),
+    name="cart-synchronize",
+),
 ]
