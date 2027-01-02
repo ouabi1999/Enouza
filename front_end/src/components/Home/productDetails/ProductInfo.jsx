@@ -385,7 +385,7 @@ function ProductInfo({
             </ComparePrice>
           )}
 
-          {savePercentage !== null && (
+         {productData?.bundle_offers?.enabled === true && savePercentage !== null && (
             <SaveBadge dir={i18n.language === "ar" ? "rtl" : "ltr"}>
               {t("productInfo.save")}{" "}
               <bdi style={{ margin: "0 2px" }}>
