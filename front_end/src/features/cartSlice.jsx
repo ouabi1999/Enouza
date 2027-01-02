@@ -1,11 +1,20 @@
 
-import { createSlice } from "@reduxjs/toolkit";
+import {
+  createSlice,
+  createAsyncThunk,
+} from "@reduxjs/toolkit";
+
+import ApiInstance from "../../common/baseUrl"
 
 import {
   roundPrice,
   canIncreaseCartItems,
   groupCartItems,
 } from "../utilis/cartUtils";
+
+import {
+  calculateBundle,
+} from "../utilis/bundleUtils";
 
 /* ============================================================
    LOCAL STORAGE
@@ -78,11 +87,8 @@ const isValidCartItem = (item) => {
 const getShippingSignature = (item) =>
   JSON.stringify([
     item.available_shipping?.methodId ?? null,
-
     item.available_shipping?.methodName ?? null,
-
     item.available_shipping?.country ?? null,
-
     Number(item.available_shipping?.cost ?? 0),
   ]);
 
@@ -93,11 +99,8 @@ const getShippingSignature = (item) =>
 const getProductSignature = (item) =>
   JSON.stringify([
     String(item.id),
-
     String(item.selectedSku?.sku_attr),
-
     Number(item.price),
-
     getShippingSignature(item),
   ]);
 
@@ -111,17 +114,10 @@ const getBundleSignature = (items) =>
       .map((item) =>
         JSON.stringify([
           String(item.id),
-
           String(item.bundleOfferId),
-
           String(item.selectedSku?.sku_attr),
-
           Number(item.price),
-
-          Number(
-            item.originalPrice ?? item.price
-          ),
-
+          Number(item.originalPrice ?? item.price),
           getShippingSignature(item),
         ])
       )
@@ -172,13 +168,371 @@ const refreshSkuStock = (cartItems, incomingItems) => {
       if (isSameSku) {
         cartItem.selectedSku = {
           ...cartItem.selectedSku,
-
           available_stock: stock,
         };
       }
     });
   });
 };
+
+/* ============================================================
+   CART SYNCHRONIZATION HELPERS
+============================================================ */
+
+const getSkuKey = (productId, skuAttr) =>
+  `${String(productId)}::${String(skuAttr)}`;
+
+const markUnavailable = (item, reason) => {
+  item.cartUnavailable = true;
+  item.unavailableReason = reason;
+};
+
+const markAvailable = (item) => {
+  item.cartUnavailable = false;
+  delete item.unavailableReason;
+};
+
+/* ============================================================
+   APPLY SERVER SKU DATA
+============================================================ */
+
+const applyServerSku = (cartItem, serverItem) => {
+  if (!serverItem?.found || !serverItem?.sku) {
+    markUnavailable(cartItem, "variant_not_found");
+    return false;
+  }
+
+  const currentSku = serverItem.sku;
+
+  const sellingPrice = Number(currentSku.sellingPrice);
+  const comparePrice = Number(currentSku.comparePrice);
+
+  if (
+    !Number.isFinite(sellingPrice) ||
+    sellingPrice < 0 ||
+    !Number.isFinite(comparePrice) ||
+    comparePrice < 0
+  ) {
+    markUnavailable(cartItem, "invalid_server_price");
+    return false;
+  }
+
+  cartItem.selectedSku = {
+    ...cartItem.selectedSku,
+    ...currentSku,
+  };
+
+  cartItem.price = roundPrice(sellingPrice);
+
+  cartItem.comparePrice = roundPrice(
+    Math.max(comparePrice, sellingPrice)
+  );
+
+  if (serverItem.name) {
+    cartItem.name = serverItem.name;
+  }
+
+  cartItem.subtotal = roundPrice(
+    cartItem.price * Number(cartItem.quantity || 1)
+  );
+
+  if (serverItem.available !== true) {
+    markUnavailable(cartItem, "out_of_stock");
+  } else {
+    markAvailable(cartItem);
+  }
+
+  return true;
+};
+
+/* ============================================================
+   RECALCULATE BUNDLE FROM CURRENT SERVER PRICES
+============================================================ */
+
+const synchronizeBundle = (
+  bundleItems,
+  serverItemsMap
+) => {
+  if (!bundleItems.length) return;
+
+  const sortedItems = [...bundleItems].sort(
+    (a, b) =>
+      Number(a.bundlePosition ?? 0) -
+      Number(b.bundlePosition ?? 0)
+  );
+
+  const firstItem = sortedItems[0];
+
+  const serverItem = serverItemsMap.get(
+    getSkuKey(
+      firstItem.id,
+      firstItem.selectedSku?.sku_attr
+    )
+  );
+
+  const bundleOffers = serverItem?.bundle_offers;
+
+  const offer = Array.isArray(bundleOffers?.offers)
+    ? bundleOffers.offers.find(
+        (item) =>
+          String(item.id) ===
+          String(firstItem.bundleOfferId)
+      )
+    : null;
+
+  if (
+    bundleOffers?.enabled !== true ||
+    !offer ||
+    !["all_items", "additional_items"].includes(
+      offer.discount_type
+    )
+  ) {
+    sortedItems.forEach((item) => {
+      markUnavailable(item, "bundle_offer_unavailable");
+    });
+
+    return;
+  }
+
+  const discount = Number(offer.discount_percentage);
+
+  if (
+    !Number.isFinite(discount) ||
+    discount <= 0 ||
+    discount > 100
+  ) {
+    sortedItems.forEach((item) => {
+      markUnavailable(item, "invalid_bundle_offer");
+    });
+
+    return;
+  }
+
+  const allSkusFound = sortedItems.every((item) => {
+    const result = serverItemsMap.get(
+      getSkuKey(
+        item.id,
+        item.selectedSku?.sku_attr
+      )
+    );
+
+    return Boolean(
+      result?.found &&
+      result?.sku
+    );
+  });
+
+  if (!allSkusFound) {
+    sortedItems.forEach((item) => {
+      markUnavailable(item, "variant_not_found");
+    });
+
+    return;
+  }
+
+  /*
+    Use the existing bundle calculation logic.
+    Do not duplicate discount calculations here.
+  */
+
+  const calculation = calculateBundle(
+    sortedItems.map((item) => item.selectedSku),
+    discount,
+    offer.discount_type
+  );
+
+  sortedItems.forEach((item, index) => {
+    const calculatedItem = calculation.items[index];
+
+    const serverResult = serverItemsMap.get(
+      getSkuKey(
+        item.id,
+        item.selectedSku?.sku_attr
+      )
+    );
+
+    const quantity = Number(item.quantity || 1);
+
+    item.selectedSku = {
+      ...item.selectedSku,
+      ...serverResult.sku,
+    };
+
+    item.originalPrice = calculatedItem.originalPrice;
+
+    item.comparePrice = calculatedItem.comparePrice;
+
+    item.price = calculatedItem.price;
+
+    item.subtotal = roundPrice(
+      calculatedItem.price * quantity
+    );
+
+    if (serverResult.available !== true) {
+      markUnavailable(item, "out_of_stock");
+    } else {
+      markAvailable(item);
+    }
+  });
+};
+
+/* ============================================================
+   APPLY SYNCHRONIZATION RESPONSE TO CART
+============================================================ */
+
+const applyCartSynchronization = (
+  cartItems,
+  responseItems
+) => {
+  if (
+    !Array.isArray(cartItems) ||
+    !Array.isArray(responseItems)
+  ) {
+    return;
+  }
+
+  const serverItemsMap = new Map();
+
+  responseItems.forEach((serverItem) => {
+    if (
+      serverItem?.product_id == null ||
+      serverItem?.sku_attr == null
+    ) {
+      return;
+    }
+
+    serverItemsMap.set(
+      getSkuKey(
+        serverItem.product_id,
+        serverItem.sku_attr
+      ),
+      serverItem
+    );
+  });
+
+  /*
+    First update every cart row with its current SKU.
+  */
+
+  cartItems.forEach((cartItem) => {
+    const serverItem = serverItemsMap.get(
+      getSkuKey(
+        cartItem.id,
+        cartItem.selectedSku?.sku_attr
+      )
+    );
+
+    if (!serverItem) {
+      markUnavailable(cartItem, "sync_result_missing");
+      return;
+    }
+
+    applyServerSku(cartItem, serverItem);
+  });
+
+  /*
+    Recalculate each bundle only once.
+  */
+
+  const bundleGroups = new Map();
+
+  cartItems.forEach((item) => {
+    if (!item.bundleId) return;
+
+    if (!bundleGroups.has(item.bundleId)) {
+      bundleGroups.set(item.bundleId, []);
+    }
+
+    bundleGroups.get(item.bundleId).push(item);
+  });
+
+  bundleGroups.forEach((items) => {
+    synchronizeBundle(items, serverItemsMap);
+  });
+
+  saveCart(cartItems);
+};
+
+/* ============================================================
+   SYNCHRONIZE CART WITH DJANGO
+============================================================ */
+
+export const synchronizeCart = createAsyncThunk(
+  "cart/synchronizeCart",
+
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const cartItems =
+        getState().cart?.cartItems || [];
+
+      if (!cartItems.length) {
+        return { items: [] };
+      }
+
+      /*
+        Send each unique product + SKU only once.
+        Bundle rows sharing a SKU do not create duplicate requests.
+      */
+
+      const uniqueItems = new Map();
+
+      cartItems.forEach((item) => {
+        if (
+          item?.id == null ||
+          !item.selectedSku?.sku_attr
+        ) {
+          return;
+        }
+
+        const key = getSkuKey(
+          item.id,
+          item.selectedSku.sku_attr
+        );
+
+        if (!uniqueItems.has(key)) {
+          uniqueItems.set(key, {
+            product_id: item.id,
+            sku_attr: item.selectedSku.sku_attr,
+          });
+        }
+      });
+
+      if (!uniqueItems.size) {
+        return { items: [] };
+      }
+
+      const response = await ApiInstance.post(
+        "/cart/synchronize/",
+        {
+          items: Array.from(uniqueItems.values()),
+        }
+      );
+
+      const responseItems = response?.data?.items;
+
+      if (!Array.isArray(responseItems)) {
+        throw new Error(
+          "Invalid cart synchronization response."
+        );
+      }
+
+      return {
+        items: responseItems,
+      };
+    } catch (error) {
+      console.error(
+        "Cart synchronization failed:",
+        error
+      );
+
+      return rejectWithValue(
+        error?.response?.data ||
+          error.message ||
+          "Cart synchronization failed."
+      );
+    }
+  }
+);
 
 /* ============================================================
    INITIAL STATE
@@ -190,6 +544,10 @@ const initialCartState = {
   buySingleItem: [],
 
   isOpen: false,
+
+  syncStatus: "idle",
+
+  syncError: null,
 };
 
 /* ============================================================
@@ -225,26 +583,17 @@ export const cart_Slice = createSlice({
 
       if (!isValidCartItem(item)) return;
 
-      /* Prevent bundle items entering as normal products */
-
-      if (item.bundleId || item.isBundle) {
-        return;
-      }
+      if (item.bundleId || item.isBundle) return;
 
       const quantity = Number(item.quantity ?? 1);
       const price = roundPrice(Number(item.price));
 
       const incomingItem = {
         ...item,
-
         quantity,
-
         price,
-
         subtotal: roundPrice(price * quantity),
       };
-
-      /* Validate stock across the entire cart */
 
       const hasEnoughStock = canIncreaseCartItems(
         state.cartItems,
@@ -253,14 +602,10 @@ export const cart_Slice = createSlice({
 
       if (!hasEnoughStock) return;
 
-      /* Refresh stock information */
-
       refreshSkuStock(
         state.cartItems,
         [incomingItem]
       );
-
-      /* Find identical NORMAL product only */
 
       const incomingSignature =
         getProductSignature(incomingItem);
@@ -274,11 +619,8 @@ export const cart_Slice = createSlice({
       );
 
       if (existingItem) {
-        /* Merge identical normal products */
-
         existingItem.selectedSku = {
           ...existingItem.selectedSku,
-
           ...incomingItem.selectedSku,
         };
 
@@ -292,8 +634,6 @@ export const cart_Slice = createSlice({
           Number(existingItem.quantity) + quantity
         );
       } else {
-        /* Add as a separate normal product */
-
         state.cartItems.push(incomingItem);
       }
 
@@ -315,13 +655,9 @@ export const cart_Slice = createSlice({
       }
 
       const bundleId = items[0]?.bundleId;
-
-      const bundleOfferId =
-        items[0]?.bundleOfferId;
+      const bundleOfferId = items[0]?.bundleOfferId;
 
       if (!bundleId || !bundleOfferId) return;
-
-      /* Validate bundle structure */
 
       const isValidBundle = items.every(
         (item) =>
@@ -334,8 +670,6 @@ export const cart_Slice = createSlice({
 
       if (!isValidBundle) return;
 
-      /* Normalize bundle items */
-
       const incomingItems = items.map(
         (item, index) => {
           const price = roundPrice(
@@ -344,22 +678,15 @@ export const cart_Slice = createSlice({
 
           return {
             ...item,
-
             isBundle: true,
-
             bundlePosition:
               item.bundlePosition ?? index,
-
             quantity: 1,
-
             price,
-
             subtotal: price,
           };
         }
       );
-
-      /* Validate stock across normal and bundle products */
 
       const hasEnoughStock = canIncreaseCartItems(
         state.cartItems,
@@ -368,14 +695,10 @@ export const cart_Slice = createSlice({
 
       if (!hasEnoughStock) return;
 
-      /* Refresh stock information */
-
       refreshSkuStock(
         state.cartItems,
         incomingItems
       );
-
-      /* Find identical existing bundle */
 
       const incomingSignature =
         getBundleSignature(incomingItems);
@@ -397,8 +720,6 @@ export const cart_Slice = createSlice({
       );
 
       if (matchingBundle) {
-        /* Merge identical bundle */
-
         matchingBundle.items.forEach((item) => {
           const existingItem =
             state.cartItems[item.cartIndex];
@@ -409,8 +730,6 @@ export const cart_Slice = createSlice({
           );
         });
       } else {
-        /* Add a new bundle */
-
         const bundleIdExists =
           state.cartItems.some(
             (item) => item.bundleId === bundleId
@@ -433,21 +752,15 @@ export const cart_Slice = createSlice({
 
       if (!isValidCartItem(item)) return;
 
-      if (item.bundleId || item.isBundle) {
-        return;
-      }
+      if (item.bundleId || item.isBundle) return;
 
       const quantity = Number(item.quantity ?? 1);
-
       const price = roundPrice(Number(item.price));
 
       const incomingItem = {
         ...item,
-
         quantity,
-
         price,
-
         subtotal: roundPrice(price * quantity),
       };
 
@@ -457,8 +770,6 @@ export const cart_Slice = createSlice({
       );
 
       if (!hasEnoughStock) return;
-
-      /* Preserve existing Buy Now behavior */
 
       state.cartItems = [incomingItem];
 
@@ -471,21 +782,16 @@ export const cart_Slice = createSlice({
 
     removeFromCart(state, action) {
       const index = action.payload;
-
       const item = state.cartItems[index];
 
       if (!item) return;
 
       if (item.bundleId) {
-        /* Remove the complete bundle */
-
         state.cartItems = state.cartItems.filter(
           (cartItem) =>
             cartItem.bundleId !== item.bundleId
         );
       } else {
-        /* Remove only the normal product */
-
         state.cartItems.splice(index, 1);
       }
 
@@ -496,7 +802,6 @@ export const cart_Slice = createSlice({
 
     addQuantity(state, action) {
       const index = action.payload;
-
       const item = state.cartItems[index];
 
       if (!item) return;
@@ -508,12 +813,9 @@ export const cart_Slice = createSlice({
 
       if (!affectedItems.length) return;
 
-      /* Request one additional product or bundle */
-
       const requestedItems = affectedItems.map(
         (cartItem) => ({
           ...cartItem,
-
           quantity: 1,
         })
       );
@@ -524,8 +826,6 @@ export const cart_Slice = createSlice({
       );
 
       if (!hasEnoughStock) return;
-
-      /* Update all affected quantities */
 
       affectedItems.forEach((cartItem) => {
         updateItemQuantity(
@@ -541,7 +841,6 @@ export const cart_Slice = createSlice({
 
     subtractQuantity(state, action) {
       const index = action.payload;
-
       const item = state.cartItems[index];
 
       if (!item) return;
@@ -553,16 +852,12 @@ export const cart_Slice = createSlice({
 
       if (!affectedItems.length) return;
 
-      /* Minimum quantity is one */
-
       const canDecrease = affectedItems.every(
         (cartItem) =>
           Number(cartItem.quantity) > 1
       );
 
       if (!canDecrease) return;
-
-      /* Update all affected quantities */
 
       affectedItems.forEach((cartItem) => {
         updateItemQuantity(
@@ -574,6 +869,33 @@ export const cart_Slice = createSlice({
       saveCart(state.cartItems);
     },
   },
+
+  /* ========================================================
+     ASYNC SYNCHRONIZATION
+  ======================================================== */
+
+  extraReducers: (builder) => {
+    builder
+      .addCase(synchronizeCart.pending, (state) => {
+        state.syncStatus = "loading";
+        state.syncError = null;
+      })
+
+      .addCase(synchronizeCart.fulfilled, (state, action) => {
+        applyCartSynchronization(
+          state.cartItems,
+          action.payload.items
+        );
+
+        state.syncStatus = "succeeded";
+        state.syncError = null;
+      })
+
+      .addCase(synchronizeCart.rejected, (state, action) => {
+        state.syncStatus = "failed";
+        state.syncError = action.payload || action.error.message;
+      });
+  },
 });
 
 /* ============================================================
@@ -582,19 +904,12 @@ export const cart_Slice = createSlice({
 
 export const {
   setCartItems,
-
   setIsCartOpen,
-
   addToCart,
-
   addBundleToCart,
-
   buyNowItem,
-
   removeFromCart,
-
   addQuantity,
-
   subtractQuantity,
 } = cart_Slice.actions;
 

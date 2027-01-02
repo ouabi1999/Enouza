@@ -394,9 +394,8 @@ const CheckoutButton = styled.button`
     border-color 0.25s ease;
 
   &:hover:not(:disabled) {
-    background: #fff;
+    background: #3b3a3a;
 
-    color: #1b1b1b;
 
     border-color: #1b1b1b;
   }

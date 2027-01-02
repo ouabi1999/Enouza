@@ -114,7 +114,7 @@ function InYourHomeSlider() {
                       })}
                       alt={`Enouza lighting inspiration ${index + 1}`}
                       loading={index < 2 ? "eager" : "lazy"}
-                      fetchPriority={
+                      fetchpriority={
                         index === 0 ? "high" : "auto"
                       }
                       decoding="async"

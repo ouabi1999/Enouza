@@ -367,14 +367,14 @@ const ShippingText = styled.span`
 const ContinueButton = styled.button`
   width: 100%;
   height: 52px;
-
+  text-transform: uppercase;
   margin-top: 20px;
 
-  border: 2px solid #1b1b1b;
+  border: 2px solid #53452f;
 
-  background: transparent;
+  background: #ede4d5;
 
-  color: #111;
+  color: #3e322c;
 
   font-size: 13px;
   font-weight: 500;
@@ -388,8 +388,8 @@ const ContinueButton = styled.button`
     color 0.2s ease;
 
   &:hover {
-    background: #1b1b1b;
-    color: #fff;
+      background: #f4eee2;
+
   }
 `;
 
@@ -401,7 +401,7 @@ const ContinueButton = styled.button`
 const CheckoutButton = styled.button`
   width: 100%;
   height: 52px;
-
+  text-transform: uppercase;
   margin-top: 8px;
 
   display: flex;
@@ -432,8 +432,7 @@ const CheckoutButton = styled.button`
   }
 
   &:hover:not(:disabled) {
-    background: #fff;
-    color: #111;
+    background: #2f2f2f;
   }
 
   &:active:not(:disabled) {

@@ -16,7 +16,6 @@ export const location_Slice = createSlice({
 
     reducers:{
         setLocation(state, action){
-            console.log(action.payload)
              state.country = action.payload
              window.localStorage.setItem("country", action.payload);
 

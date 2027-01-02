@@ -30,6 +30,7 @@ import "./App.css";
 import HomePage from "./pages/HomePage.jsx";
 
 import { getUser } from "./features/authSlice";
+import {synchronizeCart} from "./features/cartSlice"
 
 import { useTranslation } from "react-i18next";
 
@@ -270,8 +271,15 @@ function App() {
   useEffect(() => {
     dispatch(getUser());
     dispatch(fetchExchangeRates());
+   
 
   }, [retry, dispatch]);
+
+ 
+
+  useEffect(() => {
+    dispatch(synchronizeCart());
+  }, [dispatch]);
 
 
   /*
